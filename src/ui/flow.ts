@@ -18,18 +18,46 @@ import type {
 } from '../domain/types'
 import type { BodySide } from './bodyMap/shapes'
 
+/**
+ * Every answer given so far for the selected region. It travels with the
+ * flow, so going back to an earlier step shows the answers already given
+ * instead of an empty form.
+ */
+export type FlowAnswers = {
+  redFlags: RedFlagAnswers
+  scope: ExclusionAnswers
+  irritability: IrritabilityAnswer[]
+}
+
+export const noAnswers: FlowAnswers = {
+  redFlags: {},
+  scope: {},
+  irritability: [],
+}
+
 export type FlowState =
   | { step: 'entry' }
   | { step: 'map' }
-  | { step: 'redFlags'; regionId: string; side: BodySide; answers: RedFlagAnswers }
-  | { step: 'scope'; regionId: string; side: BodySide; answers: ExclusionAnswers }
+  | { step: 'redFlags'; regionId: string; side: BodySide; answers: FlowAnswers }
+  | { step: 'scope'; regionId: string; side: BodySide; answers: FlowAnswers }
   | { step: 'referral'; regionId: string; side: BodySide; flag: RedFlag }
-  | { step: 'outOfScope'; regionId: string; side: BodySide; reason: ExclusionQuestion }
-  | { step: 'irritability'; regionId: string; side: BodySide; answers: IrritabilityAnswer[] }
+  | {
+      step: 'outOfScope'
+      regionId: string
+      side: BodySide
+      reason: ExclusionQuestion
+    }
+  | {
+      step: 'irritability'
+      regionId: string
+      side: BodySide
+      answers: FlowAnswers
+    }
   | {
       step: 'plan'
       regionId: string
       side: BodySide
+      answers: FlowAnswers
       current: LevelState
       lastDecision?: CheckInDecision
     }
@@ -37,6 +65,7 @@ export type FlowState =
       step: 'checkIn'
       regionId: string
       side: BodySide
+      answers: FlowAnswers
       current: LevelState
       lastDecision?: CheckInDecision
     }
@@ -74,7 +103,7 @@ export function flowReducer(state: FlowState, event: FlowEvent): FlowState {
           step: 'redFlags',
           regionId: event.regionId,
           side: event.side,
-          answers: {},
+          answers: noAnswers,
         }
       }
       return state
@@ -87,13 +116,19 @@ export function flowReducer(state: FlowState, event: FlowEvent): FlowState {
           return state
         return {
           ...state,
-          answers: { ...state.answers, [event.questionId]: event.value },
+          answers: {
+            ...state.answers,
+            redFlags: {
+              ...state.answers.redFlags,
+              [event.questionId]: event.value,
+            },
+          },
         }
       }
       if (event.type === 'SUBMIT_STEP') {
-        if (!region.redFlags.every((flag) => flag.id in state.answers))
+        if (!region.redFlags.every((flag) => flag.id in state.answers.redFlags))
           return state
-        const result = screenRedFlags(region, state.answers)
+        const result = screenRedFlags(region, state.answers.redFlags)
         if (result.result === 'refer') {
           return {
             step: 'referral',
@@ -102,13 +137,9 @@ export function flowReducer(state: FlowState, event: FlowEvent): FlowState {
             flag: result.flag,
           }
         }
-        return {
-          step: 'scope',
-          regionId: state.regionId,
-          side: state.side,
-          answers: {},
-        }
+        return { ...state, step: 'scope' }
       }
+      // The body map starts a new region, so the answers are not kept.
       if (event.type === 'BACK') return { step: 'map' }
       return state
     }
@@ -124,38 +155,31 @@ export function flowReducer(state: FlowState, event: FlowEvent): FlowState {
           return state
         return {
           ...state,
-          answers: { ...state.answers, [event.questionId]: event.value },
+          answers: {
+            ...state.answers,
+            scope: { ...state.answers.scope, [event.questionId]: event.value },
+          },
         }
       }
       if (event.type === 'SUBMIT_STEP') {
         if (
-          !region.exclusions.every((question) => question.id in state.answers)
+          !region.exclusions.every(
+            (question) => question.id in state.answers.scope,
+          )
         )
           return state
-        const result = checkScope(region, state.answers)
+        const result = checkScope(region, state.answers.scope)
         if (result.result === 'outOfScope') {
-            return {
-              step: 'outOfScope',
-              regionId: state.regionId,
-              side: state.side,
-              reason: result.reason,
-            }
-          }
           return {
-            step: 'irritability',
+            step: 'outOfScope',
             regionId: state.regionId,
             side: state.side,
-            answers: [],
+            reason: result.reason,
           }
-      }
-      if (event.type === 'BACK') {
-        return {
-          step: 'redFlags',
-          regionId: state.regionId,
-          side: state.side,
-          answers: {},
         }
+        return { ...state, step: 'irritability' }
       }
+      if (event.type === 'BACK') return { ...state, step: 'redFlags' }
       return state
     }
 
@@ -172,55 +196,46 @@ export function flowReducer(state: FlowState, event: FlowEvent): FlowState {
         if (question === undefined) return state
         if (!question.options.some((option) => option.label === event.value))
           return state
-        const answers = [
-          ...state.answers.filter(
+        const irritability = [
+          ...state.answers.irritability.filter(
             (answer) => answer.questionId !== event.questionId,
           ),
           { questionId: event.questionId, label: event.value },
         ]
-        return { ...state, answers }
+        return { ...state, answers: { ...state.answers, irritability } }
       }
       if (event.type === 'SUBMIT_STEP') {
         const allAnswered = region.irritabilityQuestions.every((question) =>
-          state.answers.some((answer) => answer.questionId === question.id),
+          state.answers.irritability.some(
+            (answer) => answer.questionId === question.id,
+          ),
         )
         if (!allAnswered) return state
-        const irritability = classifyIrritability(region, state.answers)
+        const irritability = classifyIrritability(
+          region,
+          state.answers.irritability,
+        )
         const level = startingLevel(region, irritability)
         return {
           step: 'plan',
           regionId: state.regionId,
           side: state.side,
+          answers: state.answers,
           current: { level, load: 'normal' },
         }
       }
-      if (event.type === 'BACK') {
-        return {
-          step: 'scope',
-          regionId: state.regionId,
-          side: state.side,
-          answers: {},
-        }
-      }
+      if (event.type === 'BACK') return { ...state, step: 'scope' }
       return state
     }
 
     case 'plan': {
-      if (event.type === 'SUBMIT_STEP') {
-        return {
-          step: 'checkIn',
-          regionId: state.regionId,
-          side: state.side,
-          current: state.current,
-          lastDecision: state.lastDecision,
-        }
-      }
+      if (event.type === 'SUBMIT_STEP') return { ...state, step: 'checkIn' }
       if (event.type === 'BACK') {
         return {
           step: 'irritability',
           regionId: state.regionId,
           side: state.side,
-          answers: [],
+          answers: state.answers,
         }
       }
       return state
@@ -231,22 +246,13 @@ export function flowReducer(state: FlowState, event: FlowEvent): FlowState {
       if (event.type === 'SUBMIT_CHECK_IN') {
         const result = evaluateCheckIn(region, state.current, event.checkIn)
         return {
+          ...state,
           step: 'plan',
-          regionId: state.regionId,
-          side: state.side,
           current: result.next,
           lastDecision: result.decision,
         }
       }
-      if (event.type === 'BACK') {
-        return {
-          step: 'plan',
-          regionId: state.regionId,
-          side: state.side,
-          current: state.current,
-          lastDecision: state.lastDecision,
-        }
-      }
+      if (event.type === 'BACK') return { ...state, step: 'plan' }
       return state
     }
   }

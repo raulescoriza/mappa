@@ -35,14 +35,14 @@ function App() {
       {state.step === 'redFlags' && (
         <RedFlagsScreen
           region={getRegion(state.regionId)}
-          answers={state.answers}
+          answers={state.answers.redFlags}
           dispatch={dispatch}
         />
       )}
       {state.step === 'scope' && (
         <ScopeScreen
           region={getRegion(state.regionId)}
-          answers={state.answers}
+          answers={state.answers.scope}
           dispatch={dispatch}
         />
       )}
@@ -55,7 +55,7 @@ function App() {
       {state.step === 'irritability' && (
         <IrritabilityScreen
           region={getRegion(state.regionId)}
-          answers={state.answers}
+          answers={state.answers.irritability}
           dispatch={dispatch}
         />
       )}
