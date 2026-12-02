@@ -608,7 +608,10 @@ button {
   fill: var(--primary);
   fill-opacity: 0.14;
   pointer-events: none;
-  transition: fill 150ms ease, fill-opacity 150ms ease, stroke 150ms ease;
+  transition:
+    fill 150ms ease,
+    fill-opacity 150ms ease,
+    stroke 150ms ease;
 }
 
 .map-region .region-dot {
@@ -697,7 +700,9 @@ button {
   overflow-y: auto;
   transform: translateY(100%);
   visibility: hidden;
-  transition: transform 220ms ease-out, visibility 0s linear 220ms;
+  transition:
+    transform 220ms ease-out,
+    visibility 0s linear 220ms;
 }
 
 .panel[data-state='list'],

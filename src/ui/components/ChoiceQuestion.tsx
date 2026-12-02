@@ -15,7 +15,9 @@ export function ChoiceQuestion({
   const labelId = useId()
   return (
     <fieldset className="card question" aria-labelledby={labelId}>
-      <p className="question-text" id={labelId}>{question}</p>
+      <p className="question-text" id={labelId}>
+        {question}
+      </p>
       <div className="pill-row">
         {options.map((label) => (
           <label key={label} className="pill">
