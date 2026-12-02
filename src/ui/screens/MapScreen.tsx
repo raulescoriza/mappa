@@ -1,13 +1,19 @@
 import { useState } from 'react'
 import { isRegisteredRegion } from '../../domain/regions'
 import { BodyMap } from '../components/BodyMap'
-import { SelectionPanel, type PanelSelection, type PanelState } from '../components/SelectionPanel'
+import {
+  SelectionPanel,
+  type PanelSelection,
+  type PanelState,
+} from '../components/SelectionPanel'
 import { frontShapes } from '../bodyMap/shapes'
 import type { BodySide, BodyView, RegionId } from '../bodyMap/shapes'
 import { CASE_STUDY_URL } from '../links'
 
 function labelFor(regionId: RegionId, side: BodySide): string {
-  const shape = frontShapes.find((entry) => entry.regionId === regionId && entry.side === side)
+  const shape = frontShapes.find(
+    (entry) => entry.regionId === regionId && entry.side === side,
+  )
   return shape?.label ?? regionId
 }
 
@@ -20,7 +26,8 @@ export function MapScreen({
   const [selected, setSelected] = useState<PanelSelection | null>(null)
   const [listOpen, setListOpen] = useState(false)
 
-  const state: PanelState = selected !== null ? 'selected' : listOpen ? 'list' : 'empty'
+  const state: PanelState =
+    selected !== null ? 'selected' : listOpen ? 'list' : 'empty'
 
   function choose(regionId: RegionId, side: BodySide, label?: string) {
     if (!isRegisteredRegion(regionId)) return
@@ -40,7 +47,12 @@ export function MapScreen({
       <header className="map-topbar">
         <span className="map-logo">Mappa</span>
         <div className="map-topbar-right">
-          <a className="map-casestudy" href={CASE_STUDY_URL} target="_blank" rel="noreferrer">
+          <a
+            className="map-casestudy"
+            href={CASE_STUDY_URL}
+            target="_blank"
+            rel="noreferrer"
+          >
             Case study ↗
           </a>
           <span className="map-demo-chip">Concept demo</span>
@@ -52,14 +64,22 @@ export function MapScreen({
           <div className="map-intro">
             <h1 className="map-title">Where does it hurt?</h1>
             <p className="map-lede">Tap a region on the body</p>
-            <button type="button" className="map-picklist" onClick={() => setListOpen(true)}>
+            <button
+              type="button"
+              className="map-picklist"
+              onClick={() => setListOpen(true)}
+            >
               Pick from a list →
             </button>
           </div>
 
           <BodyMap
             view={view}
-            selected={selected === null ? null : { regionId: selected.regionId, side: selected.side }}
+            selected={
+              selected === null
+                ? null
+                : { regionId: selected.regionId, side: selected.side }
+            }
             onToggleView={toggleView}
             onSelect={(regionId, side, label) => choose(regionId, side, label)}
           />

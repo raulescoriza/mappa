@@ -13,10 +13,16 @@ import type {
 
 const views: BodyView[] = ['front', 'back']
 
-function labelPlacement(shape: RegionShape): { x: number; y: number; anchor: 'start' | 'middle' | 'end' } {
+function labelPlacement(shape: RegionShape): {
+  x: number
+  y: number
+  anchor: 'start' | 'middle' | 'end'
+} {
   const { cx, cy } = shape.center
-  if (shape.side === 'center') return { x: cx, y: cy - shape.hitR - 8, anchor: 'middle' }
-  if (shape.side === 'right') return { x: cx - shape.hitR - 8, y: cy, anchor: 'end' }
+  if (shape.side === 'center')
+    return { x: cx, y: cy - shape.hitR - 8, anchor: 'middle' }
+  if (shape.side === 'right')
+    return { x: cx - shape.hitR - 8, y: cy, anchor: 'end' }
   return { x: cx + shape.hitR + 8, y: cy, anchor: 'start' }
 }
 
@@ -31,7 +37,13 @@ interface RegionProps {
 // A single interactive (or coming-soon) region: a transparent hit target that
 // is at least 44 px at the rendered size, the visible shape, and a hover /
 // focus label anchored to the body.
-function RegionGlyph({ shape, enabled, selected, onSelect, onHover }: RegionProps) {
+function RegionGlyph({
+  shape,
+  enabled,
+  selected,
+  onSelect,
+  onHover,
+}: RegionProps) {
   const { x, y, anchor } = labelPlacement(shape)
   const soon = !enabled
   const label = soon ? `${shape.name} – coming soon` : shape.label
@@ -65,7 +77,14 @@ function RegionGlyph({ shape, enabled, selected, onSelect, onHover }: RegionProp
         selected ? ' is-selected' : ''
       }`}
     >
-      {selected && <circle className="region-glow" cx={shape.center.cx} cy={shape.center.cy} r={shape.hitR + 8} />}
+      {selected && (
+        <circle
+          className="region-glow"
+          cx={shape.center.cx}
+          cy={shape.center.cy}
+          r={shape.hitR + 8}
+        />
+      )}
       <circle {...hitProps} />
       {shape.kind === 'path' ? (
         <path
@@ -137,7 +156,12 @@ export function BodyMap({
 
       <div className="map-stage">
         <div className="map-svg-wrap">
-          <svg className="body-map" viewBox={BODY_VIEWBOX} role="group" aria-label="Body map">
+          <svg
+            className="body-map"
+            viewBox={BODY_VIEWBOX}
+            role="group"
+            aria-label="Body map"
+          >
             <defs>
               <clipPath id="mappa-body-clip">
                 <path d={silhouette.body} />
@@ -170,13 +194,23 @@ export function BodyMap({
             ))}
 
             {silhouette.markers.map((marker) => (
-              <text key={marker.text} className="map-marker" x={marker.x} y={marker.y}>
+              <text
+                key={marker.text}
+                className="map-marker"
+                x={marker.x}
+                y={marker.y}
+              >
                 {marker.text}
               </text>
             ))}
 
             {view === 'back' && (
-              <text className="map-back-note" x="100" y="240" textAnchor="middle">
+              <text
+                className="map-back-note"
+                x="100"
+                y="240"
+                textAnchor="middle"
+              >
                 Back view coming soon
               </text>
             )}

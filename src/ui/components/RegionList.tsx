@@ -26,7 +26,8 @@ export function RegionList({
     <ul className="region-list" role="list">
       {regionList.map((item) => {
         const available = isRegisteredRegion(item.regionId)
-        const selectedHere = selected !== null && selected.regionId === item.regionId
+        const selectedHere =
+          selected !== null && selected.regionId === item.regionId
 
         if (available) {
           return (
@@ -35,7 +36,11 @@ export function RegionList({
                 {item.name} <Chip variant="primary">Available</Chip>
               </span>
               {item.sides.length > 0 && (
-                <div className="region-list-sides" role="group" aria-label={item.name}>
+                <div
+                  className="region-list-sides"
+                  role="group"
+                  aria-label={item.name}
+                >
                   {item.sides.map((side) => {
                     if (side === 'center') return null
                     const s = side as BodySide

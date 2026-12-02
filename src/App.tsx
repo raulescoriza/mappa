@@ -25,7 +25,9 @@ function App() {
   if (state.step === 'map') {
     return (
       <MapScreen
-        onSelect={(regionId, side) => dispatch({ type: 'SELECT_REGION', regionId, side })}
+        onSelect={(regionId, side) =>
+          dispatch({ type: 'SELECT_REGION', regionId, side })
+        }
       />
     )
   }

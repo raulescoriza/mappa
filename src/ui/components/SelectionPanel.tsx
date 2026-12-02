@@ -33,7 +33,9 @@ export function SelectionPanel({
       <div className="panel-top">
         <div className="panel-block panel-intro">
           <h2 className="panel-title">Where does it hurt?</h2>
-          <p className="panel-lede">Tap a region on the body, or pick it from the list.</p>
+          <p className="panel-lede">
+            Tap a region on the body, or pick it from the list.
+          </p>
         </div>
 
         <div className="panel-block panel-selected">
@@ -44,8 +46,8 @@ export function SelectionPanel({
                 <Chip variant="accent">Selected</Chip>
               </div>
               <p className="panel-next">
-                Next: a 5-question safety screen, then 3 questions on how irritable it is. About
-                1 minute.
+                Next: a 5-question safety screen, then 3 questions on how
+                irritable it is. About 1 minute.
               </p>
               <div className="panel-actions">
                 <PrimaryButton onClick={onContinue}>Continue</PrimaryButton>
@@ -60,7 +62,11 @@ export function SelectionPanel({
 
       <div className="panel-block panel-regionlist">
         <RegionList
-          selected={selected === null ? null : { regionId: selected.regionId, side: selected.side }}
+          selected={
+            selected === null
+              ? null
+              : { regionId: selected.regionId, side: selected.side }
+          }
           onSelect={onPick}
         />
       </div>

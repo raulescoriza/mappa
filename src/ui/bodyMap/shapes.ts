@@ -82,7 +82,17 @@ function pathShape(
   path: string,
   center: BodyPoint,
 ): PathShape {
-  return { kind: 'path', id, regionId, side, name, label, path, center, hitR: 26 }
+  return {
+    kind: 'path',
+    id,
+    regionId,
+    side,
+    name,
+    label,
+    path,
+    center,
+    hitR: 26,
+  }
 }
 
 function dotShape(
@@ -95,7 +105,17 @@ function dotShape(
   cy: number,
   r = 4,
 ): DotShape {
-  return { kind: 'dot', id, regionId, side, name, label, center: { cx, cy }, r, hitR: 16 }
+  return {
+    kind: 'dot',
+    id,
+    regionId,
+    side,
+    name,
+    label,
+    center: { cx, cy },
+    r,
+    hitR: 16,
+  }
 }
 
 // Available regions (have clinical content) for the front view.
@@ -105,25 +125,89 @@ const shoulderLeft =
   'M118,89 C120.0,87.7 126.5,90.5 130,92 C133.5,93.5 136.3,95.0 139,98 C141.7,101.0 144.5,105.3 146,110 C147.5,114.7 149.0,122.3 148,126 C147.0,129.7 142.7,132.3 140,132 C137.3,131.7 134.3,127.7 132,124 C129.7,120.3 128.3,114.0 126,110 C123.7,106.0 119.3,103.5 118,100 C116.7,96.5 116.0,90.3 118,89 Z'
 
 export const frontShapes: readonly RegionShape[] = [
-  pathShape('front-shoulder-right', 'shoulder', 'right', 'Shoulder', 'Right shoulder', shoulderRight, {
-    cx: 68,
-    cy: 110,
-  }),
-  pathShape('front-shoulder-left', 'shoulder', 'left', 'Shoulder', 'Left shoulder', shoulderLeft, {
-    cx: 132,
-    cy: 110,
-  }),
+  pathShape(
+    'front-shoulder-right',
+    'shoulder',
+    'right',
+    'Shoulder',
+    'Right shoulder',
+    shoulderRight,
+    {
+      cx: 68,
+      cy: 110,
+    },
+  ),
+  pathShape(
+    'front-shoulder-left',
+    'shoulder',
+    'left',
+    'Shoulder',
+    'Left shoulder',
+    shoulderLeft,
+    {
+      cx: 132,
+      cy: 110,
+    },
+  ),
   dotShape('front-neck', 'neck', 'center', 'Neck', 'Neck', 100, 79),
-  dotShape('front-elbow-right', 'elbow', 'right', 'Elbow', 'Right elbow', 57, 182),
-  dotShape('front-elbow-left', 'elbow', 'left', 'Elbow', 'Left elbow', 143, 182),
-  dotShape('front-wrist-hand-right', 'wrist-hand', 'right', 'Wrist & hand', 'Right wrist & hand', 51.5, 243),
-  dotShape('front-wrist-hand-left', 'wrist-hand', 'left', 'Wrist & hand', 'Left wrist & hand', 148.5, 243),
+  dotShape(
+    'front-elbow-right',
+    'elbow',
+    'right',
+    'Elbow',
+    'Right elbow',
+    57,
+    182,
+  ),
+  dotShape(
+    'front-elbow-left',
+    'elbow',
+    'left',
+    'Elbow',
+    'Left elbow',
+    143,
+    182,
+  ),
+  dotShape(
+    'front-wrist-hand-right',
+    'wrist-hand',
+    'right',
+    'Wrist & hand',
+    'Right wrist & hand',
+    51.5,
+    243,
+  ),
+  dotShape(
+    'front-wrist-hand-left',
+    'wrist-hand',
+    'left',
+    'Wrist & hand',
+    'Left wrist & hand',
+    148.5,
+    243,
+  ),
   dotShape('front-hip-right', 'hip', 'right', 'Hip', 'Right hip', 84, 228),
   dotShape('front-hip-left', 'hip', 'left', 'Hip', 'Left hip', 116, 228),
   dotShape('front-knee-right', 'knee', 'right', 'Knee', 'Right knee', 85, 333),
   dotShape('front-knee-left', 'knee', 'left', 'Knee', 'Left knee', 115, 333),
-  dotShape('front-ankle-right', 'ankle', 'right', 'Ankle', 'Right ankle', 87, 408),
-  dotShape('front-ankle-left', 'ankle', 'left', 'Ankle', 'Left ankle', 113, 408),
+  dotShape(
+    'front-ankle-right',
+    'ankle',
+    'right',
+    'Ankle',
+    'Right ankle',
+    87,
+    408,
+  ),
+  dotShape(
+    'front-ankle-left',
+    'ankle',
+    'left',
+    'Ankle',
+    'Left ankle',
+    113,
+    408,
+  ),
 ]
 
 export function shapesForView(view: BodyView): readonly RegionShape[] {
