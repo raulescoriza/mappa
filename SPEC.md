@@ -6,7 +6,10 @@ A small web prototype of the shoulder flow described in the case study
 and be demoable in about 2 minutes. It is a portfolio piece, not a product.
 
 ## Scope
-Only the shoulder. Six steps:
+Only the shoulder. The app opens on an **entry screen**: what the demo is, a
+"Portfolio demo, not for clinical use" notice, a "Start the demo" button and a link to the
+case study. "Start over" later returns to the body map, not to the entry screen.
+Then six steps:
 
 1. **Body map** – front/back toggle. Only the shoulders (left/right) are selectable;
    other regions are shown but disabled with a "coming soon" label.

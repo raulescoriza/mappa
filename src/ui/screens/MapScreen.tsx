@@ -4,8 +4,7 @@ import { BodyMap } from '../components/BodyMap'
 import { SelectionPanel, type PanelSelection, type PanelState } from '../components/SelectionPanel'
 import { frontShapes } from '../bodyMap/shapes'
 import type { BodySide, BodyView, RegionId } from '../bodyMap/shapes'
-
-const CASE_STUDY_URL = 'https://raulescoriza.github.io/rehab-case-study.html'
+import { CASE_STUDY_URL } from '../links'
 
 function labelFor(regionId: RegionId, side: BodySide): string {
   const shape = frontShapes.find((entry) => entry.regionId === regionId && entry.side === side)

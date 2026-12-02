@@ -3,6 +3,7 @@ import { useReducer } from 'react'
 import { getRegion } from './domain/regions'
 import { flowReducer, initialState } from './ui/flow'
 import { CheckInScreen } from './ui/screens/CheckInScreen'
+import { EntryScreen } from './ui/screens/EntryScreen'
 import { IrritabilityScreen } from './ui/screens/IrritabilityScreen'
 import { MapScreen } from './ui/screens/MapScreen'
 import { OutOfScopeScreen } from './ui/screens/OutOfScopeScreen'
@@ -13,6 +14,11 @@ import { ScopeScreen } from './ui/screens/ScopeScreen'
 
 function App() {
   const [state, dispatch] = useReducer(flowReducer, initialState)
+
+  // The entry screen has its own notice, so it skips the shared footer below.
+  if (state.step === 'entry') {
+    return <EntryScreen onStart={() => dispatch({ type: 'START' })} />
+  }
 
   // The body map step manages its own full-bleed layout (top bar, map, and
   // footer) so the body can be sized by the available height without scrolling.
