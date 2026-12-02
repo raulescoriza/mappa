@@ -2,7 +2,13 @@ import { describe, expect, it } from 'vitest'
 
 import { shoulder } from '../domain/regions/shoulder'
 import type { CheckIn } from '../domain/types'
-import { flowReducer, initialState, type FlowState } from './flow'
+import {
+  flowReducer,
+  initialState,
+  noAnswers,
+  type FlowAnswers,
+  type FlowState,
+} from './flow'
 
 const mapState: FlowState = { step: 'map' }
 
@@ -43,6 +49,33 @@ function toIrritability(): FlowState {
     })
   }
   return flowReducer(state, { type: 'SUBMIT_STEP' })
+}
+
+const redFlagsAllNo = Object.fromEntries(
+  shoulder.redFlags.map((flag) => [flag.id, false]),
+)
+
+const scopeAllNo = Object.fromEntries(
+  shoulder.exclusions.map((question) => [question.id, false]),
+)
+
+function irritabilityAnswers(
+  irritability: keyof typeof irritabilityLabels,
+): FlowAnswers['irritability'] {
+  return shoulder.irritabilityQuestions.map((question, index) => ({
+    questionId: question.id,
+    label: irritabilityLabels[irritability][index],
+  }))
+}
+
+function answersUntilPlan(
+  irritability: keyof typeof irritabilityLabels,
+): FlowAnswers {
+  return {
+    redFlags: redFlagsAllNo,
+    scope: scopeAllNo,
+    irritability: irritabilityAnswers(irritability),
+  }
 }
 
 const irritabilityLabels = {
@@ -109,7 +142,7 @@ describe('selecting a region', () => {
       step: 'redFlags',
       regionId: 'shoulder',
       side: 'right',
-      answers: {},
+      answers: noAnswers,
     })
   })
 
@@ -123,13 +156,17 @@ describe('selecting a region', () => {
       step: 'redFlags',
       regionId: 'shoulder',
       side: 'left',
-      answers: {},
+      answers: noAnswers,
     })
   })
 
   it('selecting a region that is not registered is ignored', () => {
     expect(
-      flowReducer(mapState, { type: 'SELECT_REGION', regionId: 'knee', side: 'left' }),
+      flowReducer(mapState, {
+        type: 'SELECT_REGION',
+        regionId: 'knee',
+        side: 'left',
+      }),
     ).toBe(mapState)
   })
 })
@@ -163,7 +200,7 @@ describe('the red-flag screen', () => {
       step: 'scope',
       regionId: 'shoulder',
       side: 'right',
-      answers: {},
+      answers: { ...noAnswers, redFlags: redFlagsAllNo },
     })
   })
 
@@ -247,7 +284,7 @@ describe('the exclusion screen', () => {
       step: 'irritability',
       regionId: 'shoulder',
       side: 'right',
-      answers: [],
+      answers: { ...noAnswers, redFlags: redFlagsAllNo, scope: scopeAllNo },
     })
   })
 
@@ -261,13 +298,45 @@ describe('the exclusion screen', () => {
     expect(flowReducer(state, { type: 'SUBMIT_STEP' })).toBe(state)
   })
 
-  it('a back from the exclusions goes to the red flags', () => {
+  it('a back from the exclusions goes to the red flags with their answers kept', () => {
     expect(flowReducer(toExclusions(), { type: 'BACK' })).toEqual({
       step: 'redFlags',
       regionId: 'shoulder',
       side: 'right',
-      answers: {},
+      answers: { ...noAnswers, redFlags: redFlagsAllNo },
     })
+  })
+
+  it('exclusion answers given before going back are kept when returning', () => {
+    let state = toExclusions()
+    state = flowReducer(state, {
+      type: 'ANSWER',
+      questionId: 'surgery',
+      value: false,
+    })
+    state = flowReducer(state, { type: 'BACK' })
+    state = flowReducer(state, { type: 'SUBMIT_STEP' })
+    expect(state).toEqual({
+      step: 'scope',
+      regionId: 'shoulder',
+      side: 'right',
+      answers: {
+        ...noAnswers,
+        redFlags: redFlagsAllNo,
+        scope: { surgery: false },
+      },
+    })
+  })
+
+  it('a red flag changed to yes after going back still refers', () => {
+    let state = flowReducer(toExclusions(), { type: 'BACK' })
+    state = flowReducer(state, {
+      type: 'ANSWER',
+      questionId: 'cardiac',
+      value: true,
+    })
+    state = flowReducer(state, { type: 'SUBMIT_STEP' })
+    expect(state.step).toBe('referral')
   })
 })
 
@@ -314,6 +383,7 @@ describe('the irritability questions', () => {
       step: 'plan',
       regionId: 'shoulder',
       side: 'right',
+      answers: answersUntilPlan('high'),
       current: { level: 1, load: 'normal' },
     })
   })
@@ -323,6 +393,7 @@ describe('the irritability questions', () => {
       step: 'plan',
       regionId: 'shoulder',
       side: 'right',
+      answers: answersUntilPlan('moderate'),
       current: { level: 2, load: 'normal' },
     })
   })
@@ -332,6 +403,7 @@ describe('the irritability questions', () => {
       step: 'plan',
       regionId: 'shoulder',
       side: 'right',
+      answers: answersUntilPlan('low'),
       current: { level: 2, load: 'normal' },
     })
   })
@@ -339,7 +411,11 @@ describe('the irritability questions', () => {
   it('the chosen side is kept until the plan', () => {
     let state = toRedFlags('left')
     for (const flag of shoulder.redFlags) {
-      state = flowReducer(state, { type: 'ANSWER', questionId: flag.id, value: false })
+      state = flowReducer(state, {
+        type: 'ANSWER',
+        questionId: flag.id,
+        value: false,
+      })
     }
     state = flowReducer(state, { type: 'SUBMIT_STEP' })
     for (const question of shoulder.exclusions) {
@@ -354,7 +430,7 @@ describe('the irritability questions', () => {
       step: 'irritability',
       regionId: 'shoulder',
       side: 'left',
-      answers: [],
+      answers: { ...noAnswers, redFlags: redFlagsAllNo, scope: scopeAllNo },
     })
   })
 
@@ -379,12 +455,12 @@ describe('the irritability questions', () => {
     ).toBe(state)
   })
 
-  it('a back from the irritability questions goes to the exclusions', () => {
+  it('a back from the irritability questions goes to the exclusions with their answers kept', () => {
     expect(flowReducer(toIrritability(), { type: 'BACK' })).toEqual({
       step: 'scope',
       regionId: 'shoulder',
       side: 'right',
-      answers: {},
+      answers: { ...noAnswers, redFlags: redFlagsAllNo, scope: scopeAllNo },
     })
   })
 })
@@ -395,12 +471,14 @@ describe('the plan and the weekly check-in', () => {
       step: 'plan',
       regionId: 'shoulder',
       side: 'right',
+      answers: noAnswers,
       current: { level: 2, load: 'reduced' },
     }
     expect(flowReducer(state, { type: 'SUBMIT_STEP' })).toEqual({
       step: 'checkIn',
       regionId: 'shoulder',
       side: 'right',
+      answers: noAnswers,
       current: { level: 2, load: 'reduced' },
     })
   })
@@ -410,6 +488,7 @@ describe('the plan and the weekly check-in', () => {
       step: 'checkIn',
       regionId: 'shoulder',
       side: 'right',
+      answers: noAnswers,
       current: { level: 1, load: 'normal' },
     }
     expect(
@@ -418,6 +497,7 @@ describe('the plan and the weekly check-in', () => {
       step: 'plan',
       regionId: 'shoulder',
       side: 'right',
+      answers: noAnswers,
       current: { level: 2, load: 'normal' },
       lastDecision: 'up',
     })
@@ -428,6 +508,7 @@ describe('the plan and the weekly check-in', () => {
       step: 'checkIn',
       regionId: 'shoulder',
       side: 'right',
+      answers: noAnswers,
       current: { level: 2, load: 'normal' },
     }
     const flare: CheckIn = { ...goodCheckIn, painDuring: 6 }
@@ -437,6 +518,7 @@ describe('the plan and the weekly check-in', () => {
       step: 'plan',
       regionId: 'shoulder',
       side: 'right',
+      answers: noAnswers,
       current: { level: 2, load: 'reduced' },
       lastDecision: 'reduceLoad',
     })
@@ -447,6 +529,7 @@ describe('the plan and the weekly check-in', () => {
       step: 'checkIn',
       regionId: 'shoulder',
       side: 'right',
+      answers: noAnswers,
       current: { level: 3, load: 'normal' },
     }
     expect(
@@ -455,6 +538,7 @@ describe('the plan and the weekly check-in', () => {
       step: 'plan',
       regionId: 'shoulder',
       side: 'right',
+      answers: noAnswers,
       current: { level: 3, load: 'normal' },
       lastDecision: 'up',
     })
@@ -465,6 +549,7 @@ describe('the plan and the weekly check-in', () => {
       step: 'checkIn',
       regionId: 'shoulder',
       side: 'right',
+      answers: noAnswers,
       current: { level: 2, load: 'reduced' },
     }
     const flare: CheckIn = { ...goodCheckIn, painDuring: 5 }
@@ -474,6 +559,7 @@ describe('the plan and the weekly check-in', () => {
       step: 'plan',
       regionId: 'shoulder',
       side: 'right',
+      answers: noAnswers,
       current: { level: 1, load: 'normal' },
       lastDecision: 'down',
     })
@@ -484,6 +570,7 @@ describe('the plan and the weekly check-in', () => {
       step: 'checkIn',
       regionId: 'shoulder',
       side: 'right',
+      answers: noAnswers,
       current: { level: 2, load: 'reduced' },
     }
     expect(
@@ -492,6 +579,7 @@ describe('the plan and the weekly check-in', () => {
       step: 'plan',
       regionId: 'shoulder',
       side: 'right',
+      answers: noAnswers,
       current: { level: 2, load: 'normal' },
       lastDecision: 'restoreLoad',
     })
@@ -502,6 +590,7 @@ describe('the plan and the weekly check-in', () => {
       step: 'checkIn',
       regionId: 'shoulder',
       side: 'right',
+      answers: noAnswers,
       current: { level: 2, load: 'normal' },
     }
     const notEnough: CheckIn = { ...goodCheckIn, allSetsCompleted: false }
@@ -511,6 +600,7 @@ describe('the plan and the weekly check-in', () => {
       step: 'plan',
       regionId: 'shoulder',
       side: 'right',
+      answers: noAnswers,
       current: { level: 2, load: 'normal' },
       lastDecision: 'stay',
     })
@@ -552,6 +642,7 @@ describe('the plan and the weekly check-in', () => {
       step: 'plan',
       regionId: 'shoulder',
       side: 'right',
+      answers: answersUntilPlan('low'),
       current: { level: 2, load: 'normal' },
     })
     state = flowReducer(state, { type: 'SUBMIT_STEP' })
@@ -559,6 +650,7 @@ describe('the plan and the weekly check-in', () => {
       step: 'checkIn',
       regionId: 'shoulder',
       side: 'right',
+      answers: answersUntilPlan('low'),
       current: { level: 2, load: 'normal' },
     })
     state = flowReducer(state, {
@@ -569,6 +661,7 @@ describe('the plan and the weekly check-in', () => {
       step: 'plan',
       regionId: 'shoulder',
       side: 'right',
+      answers: answersUntilPlan('low'),
       current: { level: 3, load: 'normal' },
       lastDecision: 'up',
     })
@@ -579,12 +672,14 @@ describe('the plan and the weekly check-in', () => {
       step: 'checkIn',
       regionId: 'shoulder',
       side: 'right',
+      answers: noAnswers,
       current: { level: 2, load: 'normal' },
     }
     expect(flowReducer(state, { type: 'BACK' })).toEqual({
       step: 'plan',
       regionId: 'shoulder',
       side: 'right',
+      answers: noAnswers,
       current: { level: 2, load: 'normal' },
     })
   })
@@ -594,6 +689,7 @@ describe('the plan and the weekly check-in', () => {
       step: 'checkIn',
       regionId: 'shoulder',
       side: 'right',
+      answers: noAnswers,
       current: { level: 2, load: 'normal' },
       lastDecision: 'up',
     }
@@ -601,6 +697,7 @@ describe('the plan and the weekly check-in', () => {
       step: 'plan',
       regionId: 'shoulder',
       side: 'right',
+      answers: noAnswers,
       current: { level: 2, load: 'normal' },
       lastDecision: 'up',
     })
@@ -613,23 +710,18 @@ describe('the plan and the weekly check-in', () => {
       step: 'plan',
       regionId: 'shoulder',
       side: 'right',
+      answers: answersUntilPlan('low'),
       current: { level: 2, load: 'normal' },
     })
     expect(plan.lastDecision).toBeUndefined()
   })
 
-  it('a back from the plan goes to the irritability questions', () => {
-    const state: FlowState = {
-      step: 'plan',
-      regionId: 'shoulder',
-      side: 'right',
-      current: { level: 1, load: 'normal' },
-    }
-    expect(flowReducer(state, { type: 'BACK' })).toEqual({
+  it('a back from the plan goes to the irritability questions with their answers kept', () => {
+    expect(flowReducer(toPlan('high'), { type: 'BACK' })).toEqual({
       step: 'irritability',
       regionId: 'shoulder',
       side: 'right',
-      answers: [],
+      answers: answersUntilPlan('high'),
     })
   })
 
@@ -665,6 +757,7 @@ describe('the plan and the weekly check-in', () => {
         step: 'checkIn',
         regionId: 'shoulder',
         side: 'right',
+        answers: noAnswers,
         current: { level: 2, load: 'normal' },
       },
     ]
