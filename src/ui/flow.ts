@@ -19,6 +19,7 @@ import type {
 import type { BodySide } from './bodyMap/shapes'
 
 export type FlowState =
+  | { step: 'entry' }
   | { step: 'map' }
   | { step: 'redFlags'; regionId: string; side: BodySide; answers: RedFlagAnswers }
   | { step: 'scope'; regionId: string; side: BodySide; answers: ExclusionAnswers }
@@ -41,6 +42,7 @@ export type FlowState =
     }
 
 export type FlowEvent =
+  | { type: 'START' }
   | { type: 'SELECT_REGION'; regionId: string; side: BodySide }
   | { type: 'ANSWER'; questionId: string; value: string | boolean }
   | { type: 'SUBMIT_STEP' }
@@ -48,12 +50,21 @@ export type FlowEvent =
   | { type: 'BACK' }
   | { type: 'RESTART' }
 
-export const initialState: FlowState = { step: 'map' }
+// The app opens on the entry screen, so the demo notice is read before any
+// question is asked.
+export const initialState: FlowState = { step: 'entry' }
 
 export function flowReducer(state: FlowState, event: FlowEvent): FlowState {
-  if (event.type === 'RESTART') return initialState
+  // A restart goes back to the body map, not the entry screen: the person has
+  // already read the notice in this session.
+  if (event.type === 'RESTART') return { step: 'map' }
 
   switch (state.step) {
+    case 'entry': {
+      if (event.type === 'START') return { step: 'map' }
+      return state
+    }
+
     case 'map': {
       if (
         event.type === 'SELECT_REGION' &&

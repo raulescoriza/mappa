@@ -4,6 +4,8 @@ import { shoulder } from '../domain/regions/shoulder'
 import type { CheckIn } from '../domain/types'
 import { flowReducer, initialState, type FlowState } from './flow'
 
+const mapState: FlowState = { step: 'map' }
+
 const goodCheckIn: CheckIn = {
   painDuring: 2,
   nextMorning: 'betterOrSame',
@@ -12,7 +14,7 @@ const goodCheckIn: CheckIn = {
 }
 
 function toRedFlags(side: 'left' | 'right' = 'right'): FlowState {
-  return flowReducer(initialState, {
+  return flowReducer(mapState, {
     type: 'SELECT_REGION',
     regionId: 'shoulder',
     side,
@@ -61,9 +63,44 @@ function toPlan(irritability: keyof typeof irritabilityLabels): FlowState {
   return flowReducer(state, { type: 'SUBMIT_STEP' })
 }
 
+describe('the entry screen', () => {
+  it('the app opens on the entry screen', () => {
+    expect(initialState).toEqual({ step: 'entry' })
+  })
+
+  it('starting the demo goes to the body map', () => {
+    expect(flowReducer(initialState, { type: 'START' })).toEqual({
+      step: 'map',
+    })
+  })
+
+  it('a region cannot be selected before the notice is accepted', () => {
+    expect(
+      flowReducer(initialState, {
+        type: 'SELECT_REGION',
+        regionId: 'shoulder',
+        side: 'right',
+      }),
+    ).toBe(initialState)
+  })
+
+  it('other events on the entry screen are ignored', () => {
+    expect(flowReducer(initialState, { type: 'SUBMIT_STEP' })).toBe(
+      initialState,
+    )
+    expect(flowReducer(initialState, { type: 'BACK' })).toBe(initialState)
+  })
+
+  it('start is ignored once the flow has begun', () => {
+    expect(flowReducer(mapState, { type: 'START' })).toBe(mapState)
+    const redFlags = toRedFlags()
+    expect(flowReducer(redFlags, { type: 'START' })).toBe(redFlags)
+  })
+})
+
 describe('selecting a region', () => {
   it('selecting the shoulder goes to the red-flag questions', () => {
-    const state = flowReducer(initialState, {
+    const state = flowReducer(mapState, {
       type: 'SELECT_REGION',
       regionId: 'shoulder',
       side: 'right',
@@ -77,7 +114,7 @@ describe('selecting a region', () => {
   })
 
   it('the selected side is kept on the red-flag screen', () => {
-    const state = flowReducer(initialState, {
+    const state = flowReducer(mapState, {
       type: 'SELECT_REGION',
       regionId: 'shoulder',
       side: 'left',
@@ -92,8 +129,8 @@ describe('selecting a region', () => {
 
   it('selecting a region that is not registered is ignored', () => {
     expect(
-      flowReducer(initialState, { type: 'SELECT_REGION', regionId: 'knee', side: 'left' }),
-    ).toBe(initialState)
+      flowReducer(mapState, { type: 'SELECT_REGION', regionId: 'knee', side: 'left' }),
+    ).toBe(mapState)
   })
 })
 
@@ -479,8 +516,9 @@ describe('the plan and the weekly check-in', () => {
     })
   })
 
-  it('walking through the whole flow from the map ends back on the plan screen', () => {
+  it('walking through the whole flow from the entry screen ends back on the plan screen', () => {
     let state = initialState
+    state = flowReducer(state, { type: 'START' })
     state = flowReducer(state, {
       type: 'SELECT_REGION',
       regionId: 'shoulder',
@@ -604,9 +642,10 @@ describe('the plan and the weekly check-in', () => {
     ).toBe(initialState)
   })
 
-  it('a restart from any screen goes to the body map', () => {
+  it('a restart from any screen goes to the body map, not the entry screen', () => {
     const screens: FlowState[] = [
       initialState,
+      mapState,
       toRedFlags(),
       toIrritability(),
       toPlan('high'),

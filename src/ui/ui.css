@@ -950,3 +950,51 @@ button {
     transition: none;
   }
 }
+
+/* Entry screen ------------------------------------------------------------ */
+
+/* Reuses the .app column (centred, max 480 px, min-height 100svh). One column
+   works at every width, so this screen needs no media query. */
+.entry {
+  gap: 20px;
+}
+
+.entry-brand {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: 22px;
+  letter-spacing: -0.01em;
+}
+
+.entry-lede {
+  margin: 0;
+  color: var(--muted);
+}
+
+.entry-notice-title {
+  margin: 0 0 8px;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.entry-notice-list {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 6px;
+  font-size: 15px;
+}
+
+.entry-link {
+  align-self: center;
+  padding: 10px 18px;
+  color: var(--primary);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.entry-link:hover {
+  text-decoration: underline;
+}
