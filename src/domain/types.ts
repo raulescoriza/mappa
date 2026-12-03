@@ -9,10 +9,14 @@ export interface Region {
   redFlags: RedFlag[]
   exclusions: ExclusionQuestion[]
   irritabilityQuestions: IrritabilityQuestion[]
+  /** Title of the irritability screen, in this region's words. */
+  irritabilityTitle: string
   levels: Level[]
   startingLevel: Record<Irritability, LevelNumber>
   startingLevelNote: string
   checkInThresholds: CheckInThresholds
+  /** Check-in question behind `CheckIn.allSetsCompleted`, in this region's words. */
+  allSetsQuestion: string
   planNote: string
   checkInMessages: CheckInMessages
 }
@@ -105,7 +109,7 @@ export interface CheckIn {
   painDuring: number
   /** Next morning compared with the usual: better or same, or worse. */
   nextMorning: 'betterOrSame' | 'worse'
-  /** Completed all sets without shrugging the shoulder. */
+  /** Completed all sets with good form (wording: `Region.allSetsQuestion`). */
   allSetsCompleted: boolean
   /** Worse the next morning in two sessions in a row. */
   worseNextMorningTwice: boolean
