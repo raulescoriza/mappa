@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
-import { isValidSide } from './shapes'
+import { regions } from '../../domain/regions'
+import { frontShapes, isValidSide, regionList } from './shapes'
 
 describe('isValidSide', () => {
   it('a paired region accepts left and right', () => {
@@ -20,4 +21,20 @@ describe('isValidSide', () => {
   it('an unknown region is never valid', () => {
     expect(isValidSide('tail', 'center')).toBe(false)
   })
+})
+
+describe('every registered region', () => {
+  it.each(regions.map((region) => region.id))(
+    '"%s" can be selected on the front view, on every side it has',
+    (id) => {
+      const item = regionList.find((entry) => entry.regionId === id)
+      expect(item).toBeDefined()
+      for (const side of item!.sides) {
+        const shape = frontShapes.find(
+          (entry) => entry.regionId === id && entry.side === side,
+        )
+        expect(shape?.kind).toBe('path')
+      }
+    },
+  )
 })

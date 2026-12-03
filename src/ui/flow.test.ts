@@ -164,7 +164,7 @@ describe('selecting a region', () => {
     expect(
       flowReducer(mapState, {
         type: 'SELECT_REGION',
-        regionId: 'knee',
+        regionId: 'elbow',
         side: 'left',
       }),
     ).toBe(mapState)

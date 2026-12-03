@@ -85,6 +85,9 @@ function pathShape(
   label: string,
   path: string,
   center: BodyPoint,
+  // 26 suits regions far apart (the shoulders). Regions close together (the
+  // knees) need a smaller radius so their tap targets do not overlap.
+  hitR = 26,
 ): PathShape {
   return {
     kind: 'path',
@@ -95,7 +98,7 @@ function pathShape(
     label,
     path,
     center,
-    hitR: 26,
+    hitR,
   }
 }
 
@@ -127,6 +130,11 @@ const shoulderRight =
   'M82,89 C80.0,87.7 73.5,90.5 70,92 C66.5,93.5 63.7,95.0 61,98 C58.3,101.0 55.5,105.3 54,110 C52.5,114.7 51.0,122.3 52,126 C53.0,129.7 57.3,132.3 60,132 C62.7,131.7 65.7,127.7 68,124 C70.3,120.3 71.7,114.0 74,110 C76.3,106.0 80.7,103.5 82,100 C83.3,96.5 84.0,90.3 82,89 Z'
 const shoulderLeft =
   'M118,89 C120.0,87.7 126.5,90.5 130,92 C133.5,93.5 136.3,95.0 139,98 C141.7,101.0 144.5,105.3 146,110 C147.5,114.7 149.0,122.3 148,126 C147.0,129.7 142.7,132.3 140,132 C137.3,131.7 134.3,127.7 132,124 C129.7,120.3 128.3,114.0 126,110 C123.7,106.0 119.3,103.5 118,100 C116.7,96.5 116.0,90.3 118,89 Z'
+
+const kneeRight =
+  'M76,333 C76,325 80,319 85,319 C90,319 94,325 94,333 C94,341 90,347 85,347 C80,347 76,341 76,333 Z'
+const kneeLeft =
+  'M106,333 C106,325 110,319 115,319 C120,319 124,325 124,333 C124,341 120,347 115,347 C110,347 106,341 106,333 Z'
 
 export const frontShapes: readonly RegionShape[] = [
   pathShape(
@@ -192,8 +200,26 @@ export const frontShapes: readonly RegionShape[] = [
   ),
   dotShape('front-hip-right', 'hip', 'right', 'Hip', 'Right hip', 84, 228),
   dotShape('front-hip-left', 'hip', 'left', 'Hip', 'Left hip', 116, 228),
-  dotShape('front-knee-right', 'knee', 'right', 'Knee', 'Right knee', 85, 333),
-  dotShape('front-knee-left', 'knee', 'left', 'Knee', 'Left knee', 115, 333),
+  pathShape(
+    'front-knee-right',
+    'knee',
+    'right',
+    'Knee',
+    'Right knee',
+    kneeRight,
+    { cx: 85, cy: 333 },
+    15,
+  ),
+  pathShape(
+    'front-knee-left',
+    'knee',
+    'left',
+    'Knee',
+    'Left knee',
+    kneeLeft,
+    { cx: 115, cy: 333 },
+    15,
+  ),
   dotShape(
     'front-ankle-right',
     'ankle',

@@ -1,7 +1,8 @@
 import type { Region } from '../types'
+import { knee } from './knee'
 import { shoulder } from './shoulder'
 
-export const regions: readonly Region[] = [shoulder]
+export const regions: readonly Region[] = [shoulder, knee]
 
 export function isRegisteredRegion(id: string): boolean {
   return regions.some((entry) => entry.id === id)
