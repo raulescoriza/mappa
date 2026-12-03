@@ -1,3 +1,4 @@
+import { regions } from '../../domain/regions'
 import { PrimaryButton } from '../components/PrimaryButton'
 import { CASE_STUDY_URL } from '../links'
 
@@ -6,12 +7,15 @@ export function EntryScreen({ onStart }: { onStart: () => void }) {
     <main className="app entry">
       <p className="entry-brand">Mappa</p>
       <h1 className="screen-title">
-        A physio&apos;s reasoning, turned into a shoulder exercise plan
+        A physio&apos;s reasoning, turned into an exercise plan
       </h1>
       <p className="entry-lede">
-        Pick the shoulder on a body map, answer a short safety screen and three
-        questions on how irritable it is, and get a starting exercise level with
-        weekly check-ins. It takes about 2 minutes.
+        Pick where it hurts on a body map, answer a short safety screen and a
+        few questions on how irritable it is, and get a starting exercise level
+        with weekly check-ins. It takes about 2 minutes.
+      </p>
+      <p className="entry-available">
+        Available now: {regions.map((region) => region.name).join(' · ')}
       </p>
 
       <section

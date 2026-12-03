@@ -12,8 +12,8 @@ function sideName(name: string, side: RegionSide): string {
 }
 
 // The accessible alternative to the body map: every region, head to toe.
-// Available regions are tinted rows; the shoulder (the only available region
-// with two sides) offers a right / left choice. Coming-soon regions are muted
+// Available regions are tinted rows with one button per side (right / left,
+// or a single one for a region without a side). Coming-soon regions are muted
 // and not clickable. Availability is decided by the region registry.
 export function RegionList({
   selected,

@@ -13,7 +13,8 @@ Read `SPEC.md` before any task. It is the source of truth for scope, clinical co
 ## Code rules
 - TypeScript strict. No `any`.
 - `src/domain/` must not import React or touch the DOM. It contains only types, data and pure functions.
-- All clinical content (questions, copy, thresholds, exercises) lives in `src/domain/regions/shoulder.ts`.
+- All clinical content (questions, copy, thresholds, exercises) lives in the region files,
+  `src/domain/regions/<region>.ts` (the source of truth; SPEC.md does not copy it).
   Never hard-code clinical text or thresholds in UI components.
 - Every rule in `engine.ts` needs a unit test. When you change a rule, update its test.
 - Do not add dependencies beyond Vite, React, TypeScript and Vitest without asking first.
