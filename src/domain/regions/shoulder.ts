@@ -1,4 +1,7 @@
-// ALL shoulder clinical content, confirmed by Raúl.
+// ALL shoulder clinical content, confirmed by Raúl, from his clinical practice.
+//
+// Scope: load-related shoulder pain. Recent surgery and a stiff / frozen
+// shoulder are screened out.
 // The engine reads thresholds from here; nothing clinical is hard-coded elsewhere.
 
 import type {

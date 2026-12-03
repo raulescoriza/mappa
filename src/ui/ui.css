@@ -977,6 +977,12 @@ button {
   color: var(--muted);
 }
 
+.entry-available {
+  margin: 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+
 .entry-notice-title {
   margin: 0 0 8px;
   font-size: 17px;
