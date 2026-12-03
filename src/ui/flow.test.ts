@@ -169,6 +169,16 @@ describe('selecting a region', () => {
       }),
     ).toBe(mapState)
   })
+
+  it('a side the region does not have is ignored', () => {
+    expect(
+      flowReducer(mapState, {
+        type: 'SELECT_REGION',
+        regionId: 'shoulder',
+        side: 'center',
+      }),
+    ).toBe(mapState)
+  })
 })
 
 describe('the red-flag screen', () => {

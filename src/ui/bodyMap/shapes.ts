@@ -11,6 +11,10 @@
 
 export type BodySide = 'left' | 'right'
 
+// Where a selection sits on the body: a side for paired regions (shoulder,
+// knee) or 'center' for midline regions that have no side (neck, lumbar).
+export type RegionSide = BodySide | 'center'
+
 export type BodyView = 'front' | 'back'
 
 export type RegionId =
@@ -48,7 +52,7 @@ export interface PathShape {
   kind: 'path'
   id: string
   regionId: RegionId
-  side: BodySide
+  side: RegionSide
   // Region base name ("Shoulder"); `label` is the side-specific full name.
   name: string
   label: string
@@ -63,7 +67,7 @@ export interface DotShape {
   kind: 'dot'
   id: string
   regionId: RegionId
-  side: BodySide | 'center'
+  side: RegionSide
   name: string
   label: string
   center: BodyPoint
@@ -76,7 +80,7 @@ export type RegionShape = PathShape | DotShape
 function pathShape(
   id: string,
   regionId: RegionId,
-  side: BodySide,
+  side: RegionSide,
   name: string,
   label: string,
   path: string,
@@ -98,7 +102,7 @@ function pathShape(
 function dotShape(
   id: string,
   regionId: RegionId,
-  side: BodySide | 'center',
+  side: RegionSide,
   name: string,
   label: string,
   cx: number,
@@ -221,7 +225,7 @@ export function shapesForView(view: BodyView): readonly RegionShape[] {
 export interface RegionListItem {
   regionId: RegionId
   name: string
-  sides: readonly (BodySide | 'center')[]
+  sides: readonly RegionSide[]
 }
 
 export const regionList: readonly RegionListItem[] = [
@@ -234,3 +238,11 @@ export const regionList: readonly RegionListItem[] = [
   { regionId: 'knee', name: 'Knee', sides: ['right', 'left'] },
   { regionId: 'ankle', name: 'Ankle', sides: ['right', 'left'] },
 ]
+
+// True when `side` is one the region actually has: left / right for paired
+// regions, 'center' for midline ones. Stops a "center shoulder" or a "left
+// neck" from ever reaching the flow.
+export function isValidSide(regionId: string, side: RegionSide): boolean {
+  const item = regionList.find((entry) => entry.regionId === regionId)
+  return item !== undefined && item.sides.includes(side)
+}

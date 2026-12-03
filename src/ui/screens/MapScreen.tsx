@@ -7,10 +7,10 @@ import {
   type PanelState,
 } from '../components/SelectionPanel'
 import { frontShapes } from '../bodyMap/shapes'
-import type { BodySide, BodyView, RegionId } from '../bodyMap/shapes'
+import type { BodyView, RegionId, RegionSide } from '../bodyMap/shapes'
 import { CASE_STUDY_URL } from '../links'
 
-function labelFor(regionId: RegionId, side: BodySide): string {
+function labelFor(regionId: RegionId, side: RegionSide): string {
   const shape = frontShapes.find(
     (entry) => entry.regionId === regionId && entry.side === side,
   )
@@ -20,7 +20,7 @@ function labelFor(regionId: RegionId, side: BodySide): string {
 export function MapScreen({
   onSelect,
 }: {
-  onSelect: (regionId: RegionId, side: BodySide) => void
+  onSelect: (regionId: RegionId, side: RegionSide) => void
 }) {
   const [view, setView] = useState<BodyView>('front')
   const [selected, setSelected] = useState<PanelSelection | null>(null)
@@ -29,7 +29,7 @@ export function MapScreen({
   const state: PanelState =
     selected !== null ? 'selected' : listOpen ? 'list' : 'empty'
 
-  function choose(regionId: RegionId, side: BodySide, label?: string) {
+  function choose(regionId: RegionId, side: RegionSide, label?: string) {
     if (!isRegisteredRegion(regionId)) return
     setSelected({ regionId, side, label: label ?? labelFor(regionId, side) })
     setListOpen(false)
