@@ -16,7 +16,8 @@ import type {
   RedFlag,
   RedFlagAnswers,
 } from '../domain/types'
-import type { BodySide } from './bodyMap/shapes'
+import { isValidSide } from './bodyMap/shapes'
+import type { RegionSide } from './bodyMap/shapes'
 
 /**
  * Every answer given so far for the selected region. It travels with the
@@ -38,25 +39,30 @@ export const noAnswers: FlowAnswers = {
 export type FlowState =
   | { step: 'entry' }
   | { step: 'map' }
-  | { step: 'redFlags'; regionId: string; side: BodySide; answers: FlowAnswers }
-  | { step: 'scope'; regionId: string; side: BodySide; answers: FlowAnswers }
-  | { step: 'referral'; regionId: string; side: BodySide; flag: RedFlag }
+  | {
+      step: 'redFlags'
+      regionId: string
+      side: RegionSide
+      answers: FlowAnswers
+    }
+  | { step: 'scope'; regionId: string; side: RegionSide; answers: FlowAnswers }
+  | { step: 'referral'; regionId: string; side: RegionSide; flag: RedFlag }
   | {
       step: 'outOfScope'
       regionId: string
-      side: BodySide
+      side: RegionSide
       reason: ExclusionQuestion
     }
   | {
       step: 'irritability'
       regionId: string
-      side: BodySide
+      side: RegionSide
       answers: FlowAnswers
     }
   | {
       step: 'plan'
       regionId: string
-      side: BodySide
+      side: RegionSide
       answers: FlowAnswers
       current: LevelState
       lastDecision?: CheckInDecision
@@ -64,7 +70,7 @@ export type FlowState =
   | {
       step: 'checkIn'
       regionId: string
-      side: BodySide
+      side: RegionSide
       answers: FlowAnswers
       current: LevelState
       lastDecision?: CheckInDecision
@@ -72,7 +78,7 @@ export type FlowState =
 
 export type FlowEvent =
   | { type: 'START' }
-  | { type: 'SELECT_REGION'; regionId: string; side: BodySide }
+  | { type: 'SELECT_REGION'; regionId: string; side: RegionSide }
   | { type: 'ANSWER'; questionId: string; value: string | boolean }
   | { type: 'SUBMIT_STEP' }
   | { type: 'SUBMIT_CHECK_IN'; checkIn: CheckIn }
@@ -97,7 +103,8 @@ export function flowReducer(state: FlowState, event: FlowEvent): FlowState {
     case 'map': {
       if (
         event.type === 'SELECT_REGION' &&
-        isRegisteredRegion(event.regionId)
+        isRegisteredRegion(event.regionId) &&
+        isValidSide(event.regionId, event.side)
       ) {
         return {
           step: 'redFlags',

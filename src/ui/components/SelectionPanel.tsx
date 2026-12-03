@@ -1,4 +1,4 @@
-import type { BodySide, RegionId } from '../bodyMap/shapes'
+import type { RegionId, RegionSide } from '../bodyMap/shapes'
 import { Chip } from './Chip'
 import { PrimaryButton } from './PrimaryButton'
 import { RegionList } from './RegionList'
@@ -7,7 +7,7 @@ export type PanelState = 'empty' | 'list' | 'selected'
 
 export interface PanelSelection {
   regionId: RegionId
-  side: BodySide
+  side: RegionSide
   label: string
 }
 
@@ -24,7 +24,7 @@ export function SelectionPanel({
 }: {
   state: PanelState
   selected: PanelSelection | null
-  onPick: (regionId: RegionId, side: BodySide) => void
+  onPick: (regionId: RegionId, side: RegionSide) => void
   onContinue: () => void
   onClear: () => void
 }) {

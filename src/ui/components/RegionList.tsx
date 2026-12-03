@@ -1,11 +1,11 @@
 import { isRegisteredRegion } from '../../domain/regions'
 import { regionList } from '../bodyMap/shapes'
-import type { BodySide, RegionId } from '../bodyMap/shapes'
+import type { RegionId, RegionSide } from '../bodyMap/shapes'
 import { Chip } from './Chip'
 
-export type SelectedRegion = { regionId: RegionId; side: BodySide } | null
+export type SelectedRegion = { regionId: RegionId; side: RegionSide } | null
 
-function sideName(name: string, side: BodySide): string {
+function sideName(name: string, side: RegionSide): string {
   if (side === 'right') return `Right ${name}`
   if (side === 'left') return `Left ${name}`
   return name
@@ -20,7 +20,7 @@ export function RegionList({
   onSelect,
 }: {
   selected: SelectedRegion
-  onSelect: (regionId: RegionId, side: BodySide) => void
+  onSelect: (regionId: RegionId, side: RegionSide) => void
 }) {
   return (
     <ul className="region-list" role="list">
@@ -41,9 +41,7 @@ export function RegionList({
                   role="group"
                   aria-label={item.name}
                 >
-                  {item.sides.map((side) => {
-                    if (side === 'center') return null
-                    const s = side as BodySide
+                  {item.sides.map((s) => {
                     const isSelected = selectedHere && selected!.side === s
                     return (
                       <button

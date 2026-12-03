@@ -3,12 +3,12 @@ import type { KeyboardEvent } from 'react'
 import { isRegisteredRegion } from '../../domain/regions'
 import { BODY_VIEWBOX, shapesForView, silhouette } from '../bodyMap/shapes'
 import type {
-  BodySide,
   BodyView,
   DotShape,
   PathShape,
   RegionId,
   RegionShape,
+  RegionSide,
 } from '../bodyMap/shapes'
 
 const views: BodyView[] = ['front', 'back']
@@ -114,9 +114,9 @@ export function BodyMap({
   onSelect,
 }: {
   view: BodyView
-  selected: { regionId: RegionId; side: BodySide } | null
+  selected: { regionId: RegionId; side: RegionSide } | null
   onToggleView: (view: BodyView) => void
-  onSelect: (regionId: RegionId, side: BodySide, label: string) => void
+  onSelect: (regionId: RegionId, side: RegionSide, label: string) => void
 }) {
   const [hoveredId, setHoveredId] = useState<string | null>(null)
 
@@ -133,7 +133,7 @@ export function BodyMap({
     hinted ?? (selected !== null ? 'Selected.' : 'Tap a region on the body.')
 
   function press(shape: RegionShape) {
-    if (isRegisteredRegion(shape.regionId) && shape.side !== 'center') {
+    if (isRegisteredRegion(shape.regionId)) {
       onSelect(shape.regionId, shape.side, shape.label)
     }
   }
