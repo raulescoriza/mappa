@@ -70,7 +70,11 @@ function App() {
         />
       )}
       {state.step === 'checkIn' && (
-        <CheckInScreen current={state.current} dispatch={dispatch} />
+        <CheckInScreen
+          region={getRegion(state.regionId)}
+          current={state.current}
+          dispatch={dispatch}
+        />
       )}
       <p className="app-footer">
         Concept prototype. Not intended to diagnose, and not a substitute for an

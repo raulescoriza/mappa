@@ -186,10 +186,12 @@ export const shoulder: Region = {
   redFlags,
   exclusions,
   irritabilityQuestions,
+  irritabilityTitle: 'How is the shoulder behaving?',
   levels,
   startingLevel,
   startingLevelNote: 'Level 3 if Level 2 feels easy',
   checkInThresholds,
+  allSetsQuestion: 'Completed all sets without shrugging the shoulder?',
   planNote: 'No improvement after about 6 weeks? Get an in-person assessment.',
   checkInMessages: {
     up: 'Good news: the shoulder is responding, so the plan moves to the next step.',

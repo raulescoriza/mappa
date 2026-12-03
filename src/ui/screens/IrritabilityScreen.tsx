@@ -17,7 +17,7 @@ export function IrritabilityScreen({
 }) {
   return (
     <Screen
-      title="How is the shoulder behaving?"
+      title={region.irritabilityTitle}
       step={3}
       tone="decision"
       onBack={() => dispatch({ type: 'BACK' })}

@@ -6,15 +6,17 @@ import { PainSlider } from '../components/PainSlider'
 import { PrimaryButton } from '../components/PrimaryButton'
 import { Screen } from '../components/Screen'
 import { YesNoQuestion } from '../components/YesNoQuestion'
-import type { CheckIn, LevelState } from '../../domain/types'
+import type { CheckIn, LevelState, Region } from '../../domain/types'
 import type { FlowEvent } from '../flow'
 
 type Dispatch = (event: FlowEvent) => void
 
 export function CheckInScreen({
+  region,
   current,
   dispatch,
 }: {
+  region: Region
   current: LevelState
   dispatch: Dispatch
 }) {
@@ -58,7 +60,7 @@ export function CheckInScreen({
         }
       />
       <YesNoQuestion
-        question="Completed all sets without shrugging the shoulder?"
+        question={region.allSetsQuestion}
         value={allSetsCompleted}
         onChange={setAllSetsCompleted}
       />
