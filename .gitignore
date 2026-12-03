@@ -24,6 +24,10 @@ coverage
 *.sln
 *.sw?
 
+# Playwright
+test-results
+playwright-report
+
 # Local tooling
 .opencode
 .vite

@@ -1,0 +1,61 @@
+import { expect, test } from '@playwright/test'
+
+import { answerAll, answerToPlan, pickOnMap, startDemo } from './helpers'
+
+test('shoulder: from the entry screen to a plan', async ({ page }) => {
+  await startDemo(page)
+  await pickOnMap(page, 'Right shoulder')
+  await answerToPlan(page)
+
+  // Low irritability starts the shoulder at Level 2.
+  await expect(page.getByRole('heading', { name: 'Light load' })).toBeVisible()
+  await expect(page.getByText('Band row')).toBeVisible()
+})
+
+test('knee: a good check-in moves the plan up a level', async ({ page }) => {
+  await startDemo(page)
+  await pickOnMap(page, 'Left knee')
+  await answerToPlan(page)
+
+  await expect(page.getByRole('heading', { name: 'Light load' })).toBeVisible()
+  await expect(page.getByText('Sit to stand')).toBeVisible()
+
+  // The check-in form starts at pain 2, same-or-better morning and all sets
+  // done: a good response.
+  await page.getByRole('button', { name: 'Weekly check-in' }).click()
+  await page.getByRole('button', { name: 'Save check-in' }).click()
+
+  await expect(
+    page.getByRole('heading', { name: 'Progressive load' }),
+  ).toBeVisible()
+  await expect(page.getByText('the knee is responding')).toBeVisible()
+})
+
+test('knee: a red flag stops the flow with its referral', async ({ page }) => {
+  await startDemo(page)
+  await pickOnMap(page, 'Right knee')
+
+  await answerAll(page, 'No')
+  await page
+    .getByRole('group', { name: /fall, blow or twisting injury/ })
+    .locator('label.pill', { hasText: /^Yes$/ })
+    .click()
+  await page.getByRole('button', { name: 'Check answers' }).click()
+
+  await expect(
+    page.getByRole('heading', {
+      name: 'Please do not start the exercises yet',
+    }),
+  ).toBeVisible()
+  await expect(page.getByText('Go to A&E / urgent care today.')).toBeVisible()
+})
+
+test('a coming-soon region cannot be selected', async ({ page }) => {
+  await startDemo(page)
+  await page
+    .locator('svg.body-map')
+    .getByRole('button', { name: 'Elbow – coming soon' })
+    .first()
+    .press('Enter')
+  await expect(page.getByRole('button', { name: 'Continue' })).toBeHidden()
+})
