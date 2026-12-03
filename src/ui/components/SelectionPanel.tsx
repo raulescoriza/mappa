@@ -1,4 +1,6 @@
+import { getRegion } from '../../domain/regions'
 import type { RegionId, RegionSide } from '../bodyMap/shapes'
+import { nextStepsCopy } from '../regionCopy'
 import { Chip } from './Chip'
 import { PrimaryButton } from './PrimaryButton'
 import { RegionList } from './RegionList'
@@ -46,8 +48,7 @@ export function SelectionPanel({
                 <Chip variant="accent">Selected</Chip>
               </div>
               <p className="panel-next">
-                Next: a 5-question safety screen, then 3 questions on how
-                irritable it is. About 1 minute.
+                {nextStepsCopy(getRegion(selected.regionId))}
               </p>
               <div className="panel-actions">
                 <PrimaryButton onClick={onContinue}>Continue</PrimaryButton>
