@@ -1,5 +1,7 @@
 import { getRegion } from '../../domain/regions'
+import { ProgressBar } from '../components/ProgressBar'
 import type { FlowEvent, FlowState } from '../flow'
+import { progressOf } from '../progress'
 import { CheckInScreen } from './CheckInScreen'
 import { IrritabilityScreen } from './IrritabilityScreen'
 import { OutOfScopeScreen } from './OutOfScopeScreen'
@@ -21,6 +23,11 @@ export function StepPanel({
   dispatch: Dispatch
 }) {
   if (state.step === 'entry' || state.step === 'map') return null
+  const progress = progressOf(state)
+  const asking =
+    state.step === 'redFlags' ||
+    state.step === 'scope' ||
+    state.step === 'irritability'
 
   return (
     <section
@@ -29,6 +36,7 @@ export function StepPanel({
       data-state="step"
       data-step={state.step}
     >
+      {asking && progress !== null && <ProgressBar parts={progress} />}
       {state.step === 'redFlags' && (
         <RedFlagsScreen
           region={getRegion(state.regionId)}
