@@ -21,33 +21,25 @@ export async function pickOnMap(page: Page, label: string) {
   await page.getByRole('button', { name: 'Continue' }).click()
 }
 
-// Clicks the pill with exactly this text in every question on the screen.
-export async function answerAll(page: Page, answer: 'Yes' | 'No') {
-  const pills = page.locator('label.pill', {
-    hasText: new RegExp(`^${answer}$`),
-  })
-  for (const pill of await pills.all()) await pill.click()
-}
-
-export async function choose(page: Page, label: string) {
-  await page
-    .locator('label.pill', { hasText: new RegExp(`^${label}$`) })
-    .click()
+// Answers the questions of one step, one screen at a time, in this order.
+// After each click it waits until the "Question n of N" line has changed,
+// because the next question appears after a short delay.
+export async function answerEach(page: Page, answers: string[]) {
+  for (const answer of answers) {
+    const counter = page.getByText(/^Question \d+ of \d+$/)
+    const before = (await counter.textContent()) ?? ''
+    await page.getByRole('button', { name: answer, exact: true }).click()
+    await expect(page.getByText(before, { exact: true })).toHaveCount(0)
+  }
 }
 
 // Red flags and scope all "No", irritability all low: the path to a plan.
-export async function answerToPlan(page: Page) {
+// `redFlags` and `scope` are how many questions each step has.
+export async function answerToPlan(page: Page, redFlags = 5, scope = 2) {
   await expect(
     page.getByRole('heading', { name: 'First, a few safety questions' }),
   ).toBeVisible()
-  await answerAll(page, 'No')
-  await page.getByRole('button', { name: 'Check answers' }).click()
-
-  await answerAll(page, 'No')
-  await page.getByRole('button', { name: 'Check answers' }).click()
-
-  await choose(page, 'No')
-  await choose(page, 'Rarely')
-  await choose(page, 'Minutes')
-  await page.getByRole('button', { name: 'Show my plan' }).click()
+  await answerEach(page, Array(redFlags).fill('No'))
+  await answerEach(page, Array(scope).fill('No'))
+  await answerEach(page, ['No', 'Rarely', 'Minutes'])
 }
