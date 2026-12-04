@@ -22,37 +22,47 @@ const redFlags: RedFlag[] = [
     // Adapted for patients from the Ottawa knee rules (weight bearing and
     // flexion to 90° after an injury).
     id: 'trauma',
-    question:
-      'After a fall, blow or twisting injury, could you not take 4 steps on the leg, or can you not bend the knee to a right angle?',
+    headline: 'Did a fall or twist leave you unable to walk on it?',
+    details: [
+      'After a fall, blow or twisting injury',
+      "You couldn't take 4 steps on the leg, or you can't bend the knee to a right angle",
+    ],
     urgency: 'urgent',
     referralCopy: 'Go to A&E / urgent care today.',
   },
   {
     id: 'dvt',
-    question:
-      'Is your calf swollen, warm and painful, especially after surgery, a long journey or a period of bed rest?',
+    headline: 'Is your calf swollen, warm and painful?',
+    details: ['Especially after surgery, a long journey or bed rest'],
     urgency: 'urgent',
     referralCopy:
       'See a doctor today. Call the emergency number (112) if you are also short of breath or have chest pain.',
   },
   {
     id: 'infection',
-    question:
-      'Do you have a fever, or is the knee red, hot and swollen without an injury?',
+    headline: 'Fever, or a red, hot, swollen knee?',
+    details: ['Without having injured it'],
     urgency: 'urgent',
     referralCopy: 'See a doctor today.',
   },
   {
     id: 'systemic',
-    question:
-      'Have you had cancer, lost weight without trying, or do you have constant pain at night that no position eases?',
+    headline: 'Cancer, weight loss or constant night pain?',
+    details: [
+      "You've had cancer",
+      'Or lost weight without trying',
+      "Or the pain at night doesn't ease in any position",
+    ],
     urgency: 'gp',
     referralCopy: 'Book an appointment with your GP.',
   },
   {
     id: 'neuro',
-    question:
-      'Do you have back pain spreading down the leg, or numbness, tingling or weakness in the leg or foot?',
+    headline: 'Numbness, tingling or weakness in the leg?',
+    details: [
+      'Numbness, tingling or weakness in the leg or foot',
+      'Or back pain spreading down the leg',
+    ],
     urgency: 'doctor',
     referralCopy: 'See a doctor before starting exercises.',
   },
@@ -61,20 +71,27 @@ const redFlags: RedFlag[] = [
 const exclusions: ExclusionQuestion[] = [
   {
     id: 'surgery',
-    question: 'Have you had knee surgery in the last few months?',
+    headline: 'Knee surgery recently?',
+    details: ['In the last few months'],
     outcomeCopy: "Follow your surgeon's rehab protocol.",
   },
   {
     id: 'mechanical',
-    question:
-      'Does the knee lock (get stuck so you cannot straighten it) or give way under you?',
+    headline: 'Does the knee lock or give way?',
+    details: [
+      "It gets stuck so you can't straighten it",
+      'Or it gives way under you',
+    ],
     outcomeCopy:
       'Get an in-person assessment: this needs a hands-on exam (possible meniscus or ligament injury).',
   },
   {
     id: 'acuteSwelling',
-    question:
-      'In the last 6 weeks, did the knee swell up within a few hours of a twisting or sports injury?',
+    headline: 'Fast swelling after an injury?',
+    details: [
+      'The knee swelled up within a few hours of a twisting or sports injury',
+      'In the last 6 weeks',
+    ],
     outcomeCopy:
       'Get an in-person assessment: fast swelling after an injury needs a hands-on exam (possible ligament injury).',
   },

@@ -37,7 +37,7 @@ test('knee: a red flag stops the flow with its referral', async ({ page }) => {
 
   await answerAll(page, 'No')
   await page
-    .getByRole('group', { name: /fall, blow or twisting injury/ })
+    .getByRole('group', { name: /fall or twist/ })
     .locator('label.pill', { hasText: /^Yes$/ })
     .click()
   await page.getByRole('button', { name: 'Check answers' }).click()

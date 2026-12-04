@@ -18,35 +18,49 @@ import type {
 const redFlags: RedFlag[] = [
   {
     id: 'trauma',
-    question:
-      'Did the pain start after a fall or blow, with a visible deformity or being unable to lift the arm?',
+    headline: "Fall or blow, and now the arm looks wrong or won't lift?",
+    details: [
+      'It started after a fall or a blow',
+      "And the shoulder looks deformed, or you can't lift the arm",
+    ],
     urgency: 'urgent',
     referralCopy: 'Go to A&E / urgent care today.',
   },
   {
     id: 'cardiac',
-    question:
-      'Does the pain come with exertion together with chest pain, shortness of breath or a cold sweat?',
+    headline: 'Does effort bring on chest pain or breathlessness too?',
+    details: [
+      'The pain comes on with exertion',
+      'Together with chest pain, shortness of breath or a cold sweat',
+    ],
     urgency: 'emergency',
     referralCopy: 'Call the emergency number (112) now.',
   },
   {
     id: 'infection',
-    question: 'Do you have a fever, or is the shoulder red, hot and swollen?',
+    headline: 'Fever, or a red, hot, swollen shoulder?',
+    details: [],
     urgency: 'urgent',
     referralCopy: 'See a doctor today.',
   },
   {
     id: 'systemic',
-    question:
-      'Have you had cancer, lost weight without trying, or do you have constant pain at night that no position eases?',
+    headline: 'Cancer, weight loss or constant night pain?',
+    details: [
+      "You've had cancer",
+      'Or lost weight without trying',
+      "Or the pain at night doesn't ease in any position",
+    ],
     urgency: 'gp',
     referralCopy: 'Book an appointment with your GP.',
   },
   {
     id: 'neuro',
-    question:
-      'Do you have tingling or numbness spreading down the arm, or weakness that is getting worse?',
+    headline: 'Tingling, numbness or weakness in the arm?',
+    details: [
+      'Tingling or numbness spreading down the arm',
+      'Or weakness that is getting worse',
+    ],
     urgency: 'doctor',
     referralCopy: 'See a doctor before starting exercises.',
   },
@@ -55,13 +69,17 @@ const redFlags: RedFlag[] = [
 const exclusions: ExclusionQuestion[] = [
   {
     id: 'surgery',
-    question: 'Have you had shoulder surgery in the last few months?',
+    headline: 'Shoulder surgery recently?',
+    details: ['In the last few months'],
     outcomeCopy: "Follow your surgeon's rehab protocol.",
   },
   {
     id: 'passiveRom',
-    question:
-      'Is the movement very limited even when someone else moves your arm, especially turning it outwards?',
+    headline: 'Very stiff, even when someone else moves it?',
+    details: [
+      'Movement is very limited even when someone else moves your arm',
+      'Especially turning it outwards',
+    ],
     outcomeCopy:
       'Get an in-person assessment: this needs a hands-on exam (possible stiff / frozen shoulder).',
   },

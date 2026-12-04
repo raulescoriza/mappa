@@ -26,6 +26,11 @@ describe.each(regions.map((region) => [region.id, region] as const))(
         expect(new Set(ids).size).toBe(ids.length)
     })
 
+    it('screening headlines are short enough to read at a glance', () => {
+      for (const question of [...region.redFlags, ...region.exclusions])
+        expect(question.headline.length).toBeLessThanOrEqual(60)
+    })
+
     it('the good-response pain is below the flare pain', () => {
       const { flarePain, goodResponsePain } = region.checkInThresholds
       expect(goodResponsePain).toBeLessThan(flarePain)

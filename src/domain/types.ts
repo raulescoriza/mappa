@@ -25,9 +25,20 @@ export interface Region {
 
 export type RedFlagUrgency = 'emergency' | 'urgent' | 'gp' | 'doctor'
 
-export interface RedFlag {
+/**
+ * A yes/no question shown as a short headline (read at a glance) plus the
+ * exact criteria as detail lines. The headline must not be broader than the
+ * details: together they are the clinical criterion.
+ */
+export interface ScreeningQuestion {
+  /** One short line, at most 60 characters (checked in regions.test.ts). */
+  headline: string
+  /** The precise criteria, one per line. May be empty. */
+  details: string[]
+}
+
+export interface RedFlag extends ScreeningQuestion {
   id: string
-  question: string
   urgency: RedFlagUrgency
   referralCopy: string
 }
@@ -40,9 +51,8 @@ export type RedFlagScreening =
 
 // --- Out-of-scope (exclusions) ----------------------------------------------
 
-export interface ExclusionQuestion {
+export interface ExclusionQuestion extends ScreeningQuestion {
   id: string
-  question: string
   outcomeCopy: string
 }
 
