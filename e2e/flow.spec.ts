@@ -31,13 +31,11 @@ test('knee: a good check-in moves the plan up a level', async ({ page }) => {
   await expect(page.getByText('the knee is responding')).toBeVisible()
 })
 
-test('knee: a red flag refers once every red flag is answered', async ({
-  page,
-}) => {
+test('knee: a yes to a red flag refers straight away', async ({ page }) => {
   await startDemo(page)
   await pickOnMap(page, 'Right knee')
 
-  await answerEach(page, ['Yes', 'No', 'No', 'No', 'No'])
+  await answerEach(page, ['Yes'])
 
   await expect(
     page.getByRole('heading', {

@@ -47,7 +47,9 @@ export interface RedFlag extends ScreeningQuestion {
 export type RedFlagAnswers = Record<string, boolean>
 
 export type RedFlagScreening =
-  { result: 'clear' } | { result: 'refer'; flag: RedFlag }
+  | { result: 'clear' }
+  | { result: 'refer'; flag: RedFlag }
+  | { result: 'incomplete' }
 
 // --- Out-of-scope (exclusions) ----------------------------------------------
 

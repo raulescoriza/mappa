@@ -148,9 +148,8 @@ export function flowReducer(state: FlowState, event: FlowEvent): FlowState {
         }
       }
       if (event.type === 'SUBMIT_STEP') {
-        if (!region.redFlags.every((flag) => flag.id in state.answers.redFlags))
-          return state
         const result = screenRedFlags(region, state.answers.redFlags)
+        if (result.result === 'incomplete') return state
         if (result.result === 'refer') {
           return {
             step: 'referral',

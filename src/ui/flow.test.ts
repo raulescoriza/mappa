@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
+import { redFlagsByUrgency } from '../domain/engine'
 import { shoulder } from '../domain/regions/shoulder'
 import type { CheckIn } from '../domain/types'
 import {
@@ -233,16 +234,31 @@ describe('the red-flag screen', () => {
     })
   })
 
-  it('submitting with unanswered questions stays on the screen', () => {
+  it('submitting with unanswered questions and no yes stays on the screen', () => {
     let state = toRedFlags()
-    for (const flag of shoulder.redFlags.slice(0, 3)) {
+    for (const flag of redFlagsByUrgency(shoulder).slice(0, 3)) {
       state = flowReducer(state, {
         type: 'ANSWER',
         questionId: flag.id,
-        value: true,
+        value: false,
       })
     }
     expect(flowReducer(state, { type: 'SUBMIT_STEP' })).toBe(state)
+  })
+
+  it('a yes refers straight away, without the questions after it', () => {
+    let state = toRedFlags()
+    state = flowReducer(state, {
+      type: 'ANSWER',
+      questionId: 'cardiac',
+      value: true,
+    })
+    expect(flowReducer(state, { type: 'SUBMIT_STEP' })).toEqual({
+      step: 'referral',
+      regionId: 'shoulder',
+      side: 'right',
+      flag: expect.objectContaining({ id: 'cardiac' }),
+    })
   })
 
   it('a back from the red flags goes to the body map with the region still picked', () => {
