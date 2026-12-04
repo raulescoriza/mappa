@@ -17,14 +17,14 @@ export function Screen({
 }) {
   return (
     <div className={`screen tone-${tone}`}>
-      {step !== undefined && <p className="eyebrow">Step {step} of 4</p>}
-      <h1 className="screen-title">{title}</h1>
-      <div className="screen-body">{children}</div>
       {onBack !== undefined && (
-        <button type="button" className="btn-ghost" onClick={onBack}>
+        <button type="button" className="btn-back" onClick={onBack}>
           ← Back
         </button>
       )}
+      {step !== undefined && <p className="eyebrow">Step {step} of 4</p>}
+      <h1 className="screen-title">{title}</h1>
+      <div className="screen-body">{children}</div>
     </div>
   )
 }

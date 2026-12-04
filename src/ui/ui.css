@@ -249,6 +249,24 @@ button {
   background: #c94e2b;
 }
 
+/* Back sits at the top left of a step, before the title, so it is also the
+   first thing reached with the keyboard. */
+.btn-back {
+  align-self: flex-start;
+  margin: 0 0 -4px;
+  padding: 10px 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-back:hover {
+  color: var(--ink);
+}
+
 .btn-ghost {
   display: block;
   margin: 4px auto 0;
@@ -1141,4 +1159,51 @@ button {
 
 .entry-link:hover {
   text-decoration: underline;
+}
+
+/* Step panel ---------------------------------------------------------------
+   Phone: a compact sheet. On the question steps the step title is a small
+   subtitle, so the question is the only large text.
+   >= 768px: a compact card next to the body that fits its content, centred
+   vertically, with a soft shadow and a larger step title.
+   Answers are white outlined cards side by side at every width. */
+.panel[data-state='step'] .screen {
+  flex: none;
+}
+
+.panel[data-step='redFlags'] .screen-title,
+.panel[data-step='scope'] .screen-title,
+.panel[data-step='irritability'] .screen-title {
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--muted);
+}
+
+.panel[data-state='step'] .answer-card {
+  box-shadow: 0 1px 2px rgba(20, 32, 28, 0.06);
+}
+
+@media (min-width: 768px) {
+  .panel[data-state='step'] {
+    align-self: center;
+    max-height: 100%;
+    padding: 28px 32px;
+    border: 0;
+    box-shadow: 0 12px 40px rgba(20, 32, 28, 0.1);
+  }
+
+  .panel[data-state='step'] .eyebrow {
+    font-size: 15px;
+  }
+
+  .panel[data-step='redFlags'] .screen-title,
+  .panel[data-step='scope'] .screen-title,
+  .panel[data-step='irritability'] .screen-title {
+    font-family: var(--font-heading);
+    font-size: 24px;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
 }
