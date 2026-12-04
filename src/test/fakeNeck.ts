@@ -15,13 +15,15 @@ export const fakeNeck: Region = {
   redFlags: [
     {
       id: 'fake-flag-a',
-      question: 'Fake red flag A?',
+      headline: 'Fake red flag A?',
+      details: ['Fake detail A'],
       urgency: 'emergency',
       referralCopy: 'Fake referral A.',
     },
     {
       id: 'fake-flag-b',
-      question: 'Fake red flag B?',
+      headline: 'Fake red flag B?',
+      details: [],
       urgency: 'gp',
       referralCopy: 'Fake referral B.',
     },
@@ -29,7 +31,8 @@ export const fakeNeck: Region = {
   exclusions: [
     {
       id: 'fake-exclusion',
-      question: 'Fake exclusion?',
+      headline: 'Fake exclusion?',
+      details: [],
       outcomeCopy: 'Fake out-of-scope copy.',
     },
   ],

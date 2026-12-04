@@ -25,7 +25,8 @@ export function RedFlagsScreen({
       {region.redFlags.map((flag) => (
         <YesNoQuestion
           key={flag.id}
-          question={flag.question}
+          question={flag.headline}
+          details={flag.details}
           value={answers[flag.id]}
           onChange={(value) =>
             dispatch({ type: 'ANSWER', questionId: flag.id, value })

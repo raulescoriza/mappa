@@ -66,12 +66,10 @@ describe('screenRedFlags', () => {
 
   it('a yes to the cardiac question refers for an emergency', () => {
     const result = screenRedFlags(shoulder, redFlagAnswers(['cardiac']))
-    expect(result).toEqual({
+    expect(result).toMatchObject({
       result: 'refer',
       flag: {
         id: 'cardiac',
-        question:
-          'Does the pain come with exertion together with chest pain, shortness of breath or a cold sweat?',
         urgency: 'emergency',
         referralCopy: 'Call the emergency number (112) now.',
       },

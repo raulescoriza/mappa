@@ -24,7 +24,8 @@ export function ScopeScreen({
       {region.exclusions.map((question) => (
         <YesNoQuestion
           key={question.id}
-          question={question.question}
+          question={question.headline}
+          details={question.details}
           value={answers[question.id]}
           onChange={(value) =>
             dispatch({ type: 'ANSWER', questionId: question.id, value })
