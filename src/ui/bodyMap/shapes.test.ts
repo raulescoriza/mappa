@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest'
 
 import { regions } from '../../domain/regions'
-import { isValidSide, regionList, shapeFor, zoomPoint } from './shapes'
+import {
+  isValidSide,
+  regionList,
+  shapeFor,
+  sideMarkers,
+  zoomPoint,
+} from './shapes'
 
 describe('isValidSide', () => {
   it('a paired region accepts left and right', () => {
@@ -54,5 +60,21 @@ describe('zoomPoint', () => {
 
   it('leaves a midline region where it is', () => {
     expect(zoomPoint({ cx: 100, cy: 80 })).toEqual({ cx: 100, cy: 80 })
+  })
+})
+
+describe('sideMarkers', () => {
+  it('the front view faces you: your right is on the left of the screen', () => {
+    expect(sideMarkers('front').map((marker) => marker.text)).toEqual([
+      'Your right',
+      'Your left',
+    ])
+  })
+
+  it('the back view is the other way round', () => {
+    expect(sideMarkers('back').map((marker) => marker.text)).toEqual([
+      'Your left',
+      'Your right',
+    ])
   })
 })

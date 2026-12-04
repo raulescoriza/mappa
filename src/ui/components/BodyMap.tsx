@@ -5,6 +5,7 @@ import {
   BODY_VIEWBOX,
   shapeFor,
   shapesForView,
+  sideMarkers,
   silhouette,
   zoomPoint,
 } from '../bodyMap/shapes'
@@ -227,12 +228,13 @@ export function BodyMap({
                 />
               ))}
 
-              {silhouette.markers.map((marker) => (
+              {sideMarkers(view).map((marker) => (
                 <text
                   key={marker.text}
                   className="map-marker"
                   x={marker.x}
-                  y={marker.y}
+                  y={11}
+                  textAnchor={marker.anchor}
                 >
                   {marker.text}
                 </text>

@@ -44,6 +44,7 @@ export function RedFlagsScreen({
       onBack={back}
     >
       <StepQuestion
+        key={flag.id}
         position={index + 1}
         total={flags.length}
         question={flag.headline}

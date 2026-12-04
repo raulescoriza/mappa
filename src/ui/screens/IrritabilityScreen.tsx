@@ -38,6 +38,7 @@ export function IrritabilityScreen({
       onBack={back}
     >
       <StepQuestion
+        key={question.id}
         position={index + 1}
         total={questions.length}
         question={question.question}
