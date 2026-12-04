@@ -28,6 +28,7 @@ export type RegionId =
   | 'ankle'
 
 export const BODY_VIEWBOX = '0 0 200 440'
+const BODY_MIDLINE = 100
 
 export interface BodyPoint {
   cx: number
@@ -249,6 +250,14 @@ export function shapeFor(
   return frontShapes.find(
     (shape) => shape.regionId === regionId && shape.side === side,
   )
+}
+
+// Where the stage zooms for a region. Vertically, the region itself.
+// Horizontally, halfway between the region and the middle of the body: the
+// region stays near the center, and the body fills the stage instead of
+// leaving an empty side (a shoulder sits far from the middle).
+export function zoomPoint(center: BodyPoint): BodyPoint {
+  return { cx: (center.cx + BODY_MIDLINE) / 2, cy: center.cy }
 }
 
 export function shapesForView(view: BodyView): readonly RegionShape[] {

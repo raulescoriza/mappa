@@ -80,6 +80,12 @@ export function FlowStage({
             </div>
           )}
 
+          {focus !== null && (
+            <p className="stage-caption">
+              {shapeFor(focus.regionId, focus.side)?.label}
+            </p>
+          )}
+
           <BodyMap
             view={onMap ? view : 'front'}
             selected={onMap ? picked : focus}

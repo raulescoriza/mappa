@@ -6,6 +6,7 @@ import {
   shapeFor,
   shapesForView,
   silhouette,
+  zoomPoint,
 } from '../bodyMap/shapes'
 import type {
   BodyView,
@@ -150,14 +151,15 @@ export function BodyMap({
   const hint =
     hinted ?? (selected !== null ? 'Selected.' : 'Tap a region on the body.')
 
-  // The zoom is pure CSS: the center of the focused region is passed as two
-  // custom properties, and `.is-zoomed` turns the transform on.
-  const center =
-    focus === null ? undefined : shapeFor(focus.regionId, focus.side)?.center
+  // The zoom is pure CSS: the point to zoom to is passed as two custom
+  // properties, and `.is-zoomed` turns the transform on.
+  const shape =
+    focus === null ? undefined : shapeFor(focus.regionId, focus.side)
+  const point = shape === undefined ? undefined : zoomPoint(shape.center)
   const zoomStyle =
-    center === undefined
+    point === undefined
       ? undefined
-      : ({ '--zx': center.cx, '--zy': center.cy } as CSSProperties)
+      : ({ '--zx': point.cx, '--zy': point.cy } as CSSProperties)
 
   function press(shape: RegionShape) {
     if (isRegisteredRegion(shape.regionId)) {
