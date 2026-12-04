@@ -56,8 +56,9 @@ src/
 ```
 
 ### Engine functions (signatures are a suggestion)
-- `screenRedFlags(region, answers) → { result: 'clear' } | { result: 'refer', flag: RedFlag }`
-  – returns the **most urgent** flag if several are "yes".
+- `redFlagsByUrgency(region) → RedFlag[]` – the order the flags are asked: most urgent first.
+- `screenRedFlags(region, answers) → { result: 'clear' } | { result: 'refer', flag: RedFlag } | { result: 'incomplete' }`
+  – walks the flags in that order and stops at the first "yes".
 - `checkScope(region, answers) → { result: 'inScope' } | { result: 'outOfScope', reason }`
 - `classifyIrritability(region, answers) → 'high' | 'moderate' | 'low'`
 - `startingLevel(region, irritability) → 1 | 2 | 3`
@@ -89,7 +90,8 @@ one does not compile:
 unique question ids, good-response pain below flare pain).
 
 ### Rules (same for every region, in `engine.ts`)
-- **Red flags**: any "yes" refers; the most urgent "yes" decides the copy.
+- **Red flags**: asked most urgent first (emergency > urgent > GP/doctor); the first "yes" refers
+  straight away. Because of the order, that is always the most urgent "yes".
 - **Scope**: any "yes" ends the flow on a calm "see a physio in person" screen.
 - **Irritability**: the category with most answers wins; on a tie the more irritable category wins (safety first).
 - **Weekly check-in** inputs: pain during exercise 0–10; next morning better-or-same / worse; all sets

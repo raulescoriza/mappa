@@ -1,5 +1,6 @@
 import { Screen } from '../components/Screen'
 import { StepQuestion } from '../components/StepQuestion'
+import { redFlagsByUrgency } from '../../domain/engine'
 import type { RedFlagAnswers, Region } from '../../domain/types'
 import type { FlowEvent } from '../flow'
 import { openingIndex } from '../stepper'
@@ -12,8 +13,8 @@ const yesNo = [
   { label: 'No', value: false },
 ]
 
-// Every red flag is asked, even after a "yes": the engine refers on the most
-// urgent "yes", and the most urgent flag is not always the first one.
+// The red flags are asked most urgent first, so the first "yes" is the most
+// urgent one: the questions stop there and the referral is shown.
 export function RedFlagsScreen({
   region,
   answers,
@@ -23,7 +24,7 @@ export function RedFlagsScreen({
   answers: RedFlagAnswers
   dispatch: Dispatch
 }) {
-  const flags = region.redFlags
+  const flags = redFlagsByUrgency(region)
   const { index, answered, back } = useStepper({
     count: flags.length,
     openAt: openingIndex(
@@ -51,7 +52,7 @@ export function RedFlagsScreen({
         value={answers[flag.id]}
         onAnswer={(value) => {
           dispatch({ type: 'ANSWER', questionId: flag.id, value })
-          answered()
+          answered(value)
         }}
       />
     </Screen>

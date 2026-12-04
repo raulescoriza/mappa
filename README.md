@@ -19,8 +19,8 @@ substitute for an assessment by a healthcare professional.
 
 1. **Body map**: regions with clinical content are selectable; the rest are
    marked "coming soon".
-2. **Red flags**: a few yes/no questions per region. Any "yes" ends the flow on a referral
-   screen; the most urgent flag decides the copy.
+2. **Red flags**: a few yes/no questions per region, most urgent first. The first "yes" ends
+   the flow on a referral screen.
 3. **Out of scope**: yes/no questions for cases that need a hands-on exam or a
    surgeon's protocol. A "yes" ends the flow with a calm "see a physio in person" message.
 4. **Irritability**: three questions, classified high, moderate or low by

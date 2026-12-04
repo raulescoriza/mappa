@@ -4,6 +4,7 @@ import {
   checkScope,
   classifyIrritability,
   evaluateCheckIn,
+  redFlagsByUrgency,
   screenRedFlags,
   startingLevel,
 } from './engine'
@@ -107,6 +108,40 @@ describe('screenRedFlags', () => {
       result: 'refer',
       flag: expect.objectContaining({ id: 'systemic' }),
     })
+  })
+})
+
+describe('the first yes in urgency order', () => {
+  it('stops at a yes: later questions do not need an answer', () => {
+    expect(screenRedFlags(shoulder, { cardiac: true })).toMatchObject({
+      result: 'refer',
+      flag: { id: 'cardiac' },
+    })
+  })
+
+  it('is not finished while a question before any yes is unanswered', () => {
+    expect(screenRedFlags(shoulder, {})).toEqual({ result: 'incomplete' })
+    expect(screenRedFlags(shoulder, { cardiac: false })).toEqual({
+      result: 'incomplete',
+    })
+  })
+
+  it('a yes to a later question does not count until the earlier ones are answered', () => {
+    expect(screenRedFlags(shoulder, { neuro: true })).toEqual({
+      result: 'incomplete',
+    })
+  })
+})
+
+describe('redFlagsByUrgency', () => {
+  it('asks the most urgent flags first, keeping the file order on ties', () => {
+    expect(redFlagsByUrgency(shoulder).map((flag) => flag.id)).toEqual([
+      'cardiac',
+      'trauma',
+      'infection',
+      'systemic',
+      'neuro',
+    ])
   })
 })
 

@@ -29,23 +29,32 @@ const URGENCY_RANK: Record<RedFlagUrgency, number> = {
 const IRRITABILITY_ORDER: Irritability[] = ['high', 'moderate', 'low']
 
 /**
- * Screen the red-flag answers. Any "yes" refers; if several are "yes",
- * the most urgent flag wins (emergency > urgent > gp/doctor).
+ * The red flags in the order they are asked: most urgent first
+ * (emergency > urgent > gp/doctor). Flags of equal urgency keep the order of
+ * the region file. Because of this order, the first "yes" is always the most
+ * urgent "yes", so the questions can stop there.
+ */
+export function redFlagsByUrgency(region: Region): RedFlag[] {
+  return [...region.redFlags].sort(
+    (a, b) => URGENCY_RANK[b.urgency] - URGENCY_RANK[a.urgency],
+  )
+}
+
+/**
+ * Screen the red-flag answers, in the order they are asked. The first "yes"
+ * refers. All "no" clears. A question left unanswered before any "yes"
+ * means the screening is not finished yet.
  */
 export function screenRedFlags(
   region: Region,
   answers: RedFlagAnswers,
 ): RedFlagScreening {
-  let mostUrgent: { rank: number; flag: RedFlag } | undefined
-  for (const flag of region.redFlags) {
-    if (!answers[flag.id]) continue
-    const rank = URGENCY_RANK[flag.urgency]
-    if (mostUrgent === undefined || rank > mostUrgent.rank) {
-      mostUrgent = { rank, flag }
-    }
+  for (const flag of redFlagsByUrgency(region)) {
+    const answer = answers[flag.id]
+    if (answer === undefined) return { result: 'incomplete' }
+    if (answer) return { result: 'refer', flag }
   }
-  if (mostUrgent === undefined) return { result: 'clear' }
-  return { result: 'refer', flag: mostUrgent.flag }
+  return { result: 'clear' }
 }
 
 /**

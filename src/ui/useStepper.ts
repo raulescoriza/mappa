@@ -8,7 +8,7 @@ const ADVANCE_DELAY_MS = 220
 /**
  * The index of the current question inside one step, plus the two moves:
  * `answered()` (go to the next question, or finish the step after the last
- * one) and `back()` (previous question, or leave the step from the first).
+ * one, or straight away with `answered(true)`) and `back()` (previous question, or leave the step from the first).
  */
 export function useStepper({
   count,
@@ -26,10 +26,10 @@ export function useStepper({
 
   useEffect(() => () => window.clearTimeout(timer.current), [])
 
-  function answered() {
+  function answered(finishStep = false) {
     window.clearTimeout(timer.current)
     timer.current = window.setTimeout(() => {
-      if (isLastQuestion(index, count)) onFinish()
+      if (finishStep || isLastQuestion(index, count)) onFinish()
       else setIndex(index + 1)
     }, ADVANCE_DELAY_MS)
   }
