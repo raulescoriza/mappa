@@ -17,7 +17,7 @@ export function ScopeScreen({
 }) {
   return (
     <Screen
-      title="Two more quick questions"
+      title="A few more quick questions"
       step={2}
       onBack={() => dispatch({ type: 'BACK' })}
     >
