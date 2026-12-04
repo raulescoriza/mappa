@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-import { answerAll, answerToPlan, pickOnMap, startDemo } from './helpers'
+import { answerEach, answerToPlan, pickOnMap, startDemo } from './helpers'
 
 test('shoulder: from the entry screen to a plan', async ({ page }) => {
   await startDemo(page)
@@ -15,7 +15,7 @@ test('shoulder: from the entry screen to a plan', async ({ page }) => {
 test('knee: a good check-in moves the plan up a level', async ({ page }) => {
   await startDemo(page)
   await pickOnMap(page, 'Left knee')
-  await answerToPlan(page)
+  await answerToPlan(page, 5, 3)
 
   await expect(page.getByRole('heading', { name: 'Light load' })).toBeVisible()
   await expect(page.getByText('Sit to stand')).toBeVisible()
@@ -31,16 +31,13 @@ test('knee: a good check-in moves the plan up a level', async ({ page }) => {
   await expect(page.getByText('the knee is responding')).toBeVisible()
 })
 
-test('knee: a red flag stops the flow with its referral', async ({ page }) => {
+test('knee: a red flag refers once every red flag is answered', async ({
+  page,
+}) => {
   await startDemo(page)
   await pickOnMap(page, 'Right knee')
 
-  await answerAll(page, 'No')
-  await page
-    .getByRole('group', { name: /fall or twist/ })
-    .locator('label.pill', { hasText: /^Yes$/ })
-    .click()
-  await page.getByRole('button', { name: 'Check answers' }).click()
+  await answerEach(page, ['Yes', 'No', 'No', 'No', 'No'])
 
   await expect(
     page.getByRole('heading', {
