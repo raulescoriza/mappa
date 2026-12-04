@@ -87,7 +87,7 @@
 .question-details {
   margin: -8px 0 14px;
   padding-left: 20px;
-  font-size: 15px;
+  font-size: 16px;
   color: var(--muted);
 }
 
@@ -700,6 +700,21 @@ button {
   overflow: hidden;
 }
 
+/* >= 768px the zoomed body may run past its column sideways, so it is never
+   cut with a hard edge: it goes into the page margin on the left and behind
+   the card on the right. It is still clipped at the top and bottom. */
+@media (min-width: 768px) {
+  .body-map.is-zoomed {
+    overflow: visible;
+    clip-path: inset(0 -100vw);
+  }
+
+  .panel[data-state='step'] {
+    position: relative;
+    z-index: 1;
+  }
+}
+
 .body-map.is-zoomed .map-zoom {
   transform: translate(100px, calc(var(--zoom-ty) * 1px)) scale(2.3)
     translate(calc(var(--zx) * -1px), calc(var(--zy) * -1px));
@@ -1051,8 +1066,8 @@ button {
 
   .map-main {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) clamp(320px, 40%, 560px);
-    gap: 24px;
+    grid-template-columns: minmax(0, 2fr) minmax(320px, 3fr);
+    gap: clamp(32px, 4vw, 64px);
     align-items: stretch;
   }
 
@@ -1173,8 +1188,10 @@ button {
 /* Step panel ---------------------------------------------------------------
    Phone: a compact sheet. On the question steps the step title is a small
    subtitle, so the question is the only large text.
-   >= 768px: a compact card next to the body that fits its content, centred
-   vertically, with a soft shadow and a larger step title.
+   >= 768px: a card next to the body (40 / 60 split) with a soft shadow and a
+   larger step title, centred vertically. On the question steps it has a
+   fixed height, so "Back" and the progress bar never move between
+   questions.
    Answers are white outlined cards side by side at every width. */
 .panel[data-state='step'] .screen {
   flex: none;
@@ -1197,10 +1214,21 @@ button {
 @media (min-width: 768px) {
   .panel[data-state='step'] {
     align-self: center;
+    justify-self: start;
+    width: 100%;
+    max-width: 720px;
     max-height: 100%;
     padding: 28px 32px;
     border: 0;
     box-shadow: 0 12px 40px rgba(20, 32, 28, 0.1);
+  }
+
+  /* The question steps get a fixed height, so a centred card does not move
+     when the next question is shorter or longer. */
+  .panel[data-step='redFlags'],
+  .panel[data-step='scope'],
+  .panel[data-step='irritability'] {
+    height: min(560px, 100%);
   }
 
   .panel[data-state='step'] .eyebrow {
@@ -1214,5 +1242,46 @@ button {
     font-size: 24px;
     letter-spacing: -0.01em;
     color: var(--ink);
+  }
+}
+
+/* Progress bar: three parts, one per question step. */
+.progress-bar {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  flex: none;
+}
+
+.progress-part {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.progress-part-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--primary);
+  transition: width 300ms ease-out;
+}
+
+/* Phone, body map: once a region is picked, its sheet takes its place below
+   the body instead of covering it, so the whole body stays visible and can
+   still be tapped. The body shrinks to fit the space above. */
+@media (max-width: 767.98px) {
+  .panel[data-state='selected'] {
+    position: static;
+    margin: 0 -24px;
+    max-height: none;
+    overflow: visible;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .progress-part-fill {
+    transition: none;
   }
 }
