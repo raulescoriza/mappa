@@ -240,6 +240,17 @@ export const frontShapes: readonly RegionShape[] = [
   ),
 ]
 
+// The front-view shape for one region and side, if the map has one. The
+// panel uses its label ("Left knee") and the stage zooms to its center.
+export function shapeFor(
+  regionId: string,
+  side: RegionSide,
+): RegionShape | undefined {
+  return frontShapes.find(
+    (shape) => shape.regionId === regionId && shape.side === side,
+  )
+}
+
 export function shapesForView(view: BodyView): readonly RegionShape[] {
   if (view === 'front') return frontShapes
   return []

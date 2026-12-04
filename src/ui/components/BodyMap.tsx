@@ -1,7 +1,12 @@
 import { useState } from 'react'
-import type { KeyboardEvent } from 'react'
+import type { CSSProperties, KeyboardEvent } from 'react'
 import { isRegisteredRegion } from '../../domain/regions'
-import { BODY_VIEWBOX, shapesForView, silhouette } from '../bodyMap/shapes'
+import {
+  BODY_VIEWBOX,
+  shapeFor,
+  shapesForView,
+  silhouette,
+} from '../bodyMap/shapes'
 import type {
   BodyView,
   DotShape,
@@ -28,6 +33,7 @@ function labelPlacement(shape: RegionShape): {
 
 interface RegionProps {
   shape: RegionShape
+  interactive: boolean
   enabled: boolean
   selected: boolean
   onSelect: (shape: RegionShape) => void
@@ -36,9 +42,11 @@ interface RegionProps {
 
 // A single interactive (or coming-soon) region: a transparent hit target that
 // is at least 44 px at the rendered size, the visible shape, and a hover /
-// focus label anchored to the body.
+// focus label anchored to the body. When the map is not interactive, only the
+// shape is drawn.
 function RegionGlyph({
   shape,
+  interactive,
   enabled,
   selected,
   onSelect,
@@ -85,7 +93,7 @@ function RegionGlyph({
           r={shape.hitR + 8}
         />
       )}
-      <circle {...hitProps} />
+      {interactive && <circle {...hitProps} />}
       {shape.kind === 'path' ? (
         <path
           className="region-shape"
@@ -107,14 +115,24 @@ function RegionGlyph({
   )
 }
 
+type Spot = { regionId: string; side: RegionSide }
+
+// The body map. On the map step it is interactive: regions can be tapped or
+// focused, and the front / back toggle and the hint are shown. On the later
+// steps it is a picture only (hidden from screen readers, since the panel
+// names the region) and zooms to `focus`.
 export function BodyMap({
   view,
   selected,
+  focus = null,
+  interactive = true,
   onToggleView,
   onSelect,
 }: {
   view: BodyView
-  selected: { regionId: RegionId; side: RegionSide } | null
+  selected: Spot | null
+  focus?: Spot | null
+  interactive?: boolean
   onToggleView: (view: BodyView) => void
   onSelect: (regionId: RegionId, side: RegionSide, label: string) => void
 }) {
@@ -132,6 +150,15 @@ export function BodyMap({
   const hint =
     hinted ?? (selected !== null ? 'Selected.' : 'Tap a region on the body.')
 
+  // The zoom is pure CSS: the center of the focused region is passed as two
+  // custom properties, and `.is-zoomed` turns the transform on.
+  const center =
+    focus === null ? undefined : shapeFor(focus.regionId, focus.side)?.center
+  const zoomStyle =
+    center === undefined
+      ? undefined
+      : ({ '--zx': center.cx, '--zy': center.cy } as CSSProperties)
+
   function press(shape: RegionShape) {
     if (isRegisteredRegion(shape.regionId)) {
       onSelect(shape.regionId, shape.side, shape.label)
@@ -140,27 +167,30 @@ export function BodyMap({
 
   return (
     <div className="map">
-      <div className="map-toggle" role="group" aria-label="Body view">
-        {views.map((target) => (
-          <button
-            key={target}
-            type="button"
-            className={view === target ? 'on' : undefined}
-            aria-pressed={view === target}
-            onClick={() => onToggleView(target)}
-          >
-            {target === 'front' ? 'Front' : 'Back'}
-          </button>
-        ))}
-      </div>
+      {interactive && (
+        <div className="map-toggle" role="group" aria-label="Body view">
+          {views.map((target) => (
+            <button
+              key={target}
+              type="button"
+              className={view === target ? 'on' : undefined}
+              aria-pressed={view === target}
+              onClick={() => onToggleView(target)}
+            >
+              {target === 'front' ? 'Front' : 'Back'}
+            </button>
+          ))}
+        </div>
+      )}
 
       <div className="map-stage">
         <div className="map-svg-wrap">
           <svg
-            className="body-map"
+            className={`body-map${zoomStyle !== undefined ? ' is-zoomed' : ''}`}
             viewBox={BODY_VIEWBOX}
-            role="group"
-            aria-label="Body map"
+            role={interactive ? 'group' : undefined}
+            aria-label={interactive ? 'Body map' : undefined}
+            aria-hidden={interactive ? undefined : true}
           >
             <defs>
               <clipPath id="mappa-body-clip">
@@ -168,41 +198,44 @@ export function BodyMap({
               </clipPath>
             </defs>
 
-            <g className="map-silhouette">
-              <path d={silhouette.body} />
-              <ellipse
-                cx={silhouette.head.cx}
-                cy={silhouette.head.cy}
-                rx={silhouette.head.rx}
-                ry={silhouette.head.ry}
-              />
+            <g className="map-zoom" style={zoomStyle}>
+              <g className="map-silhouette">
+                <path d={silhouette.body} />
+                <ellipse
+                  cx={silhouette.head.cx}
+                  cy={silhouette.head.cy}
+                  rx={silhouette.head.rx}
+                  ry={silhouette.head.ry}
+                />
+              </g>
+
+              {shapes.map((shape) => (
+                <RegionGlyph
+                  key={shape.id}
+                  shape={shape}
+                  interactive={interactive}
+                  enabled={isRegisteredRegion(shape.regionId)}
+                  selected={
+                    selected !== null &&
+                    selected.regionId === shape.regionId &&
+                    selected.side === shape.side
+                  }
+                  onSelect={press}
+                  onHover={(target) => setHoveredId(target?.id ?? null)}
+                />
+              ))}
+
+              {silhouette.markers.map((marker) => (
+                <text
+                  key={marker.text}
+                  className="map-marker"
+                  x={marker.x}
+                  y={marker.y}
+                >
+                  {marker.text}
+                </text>
+              ))}
             </g>
-
-            {shapes.map((shape) => (
-              <RegionGlyph
-                key={shape.id}
-                shape={shape}
-                enabled={isRegisteredRegion(shape.regionId)}
-                selected={
-                  selected !== null &&
-                  selected.regionId === shape.regionId &&
-                  selected.side === shape.side
-                }
-                onSelect={press}
-                onHover={(target) => setHoveredId(target?.id ?? null)}
-              />
-            ))}
-
-            {silhouette.markers.map((marker) => (
-              <text
-                key={marker.text}
-                className="map-marker"
-                x={marker.x}
-                y={marker.y}
-              >
-                {marker.text}
-              </text>
-            ))}
 
             {view === 'back' && (
               <text
@@ -217,9 +250,11 @@ export function BodyMap({
           </svg>
         </div>
 
-        <p className="map-hint" aria-live="polite">
-          {hint}
-        </p>
+        {interactive && (
+          <p className="map-hint" aria-live="polite">
+            {hint}
+          </p>
+        )}
       </div>
     </div>
   )

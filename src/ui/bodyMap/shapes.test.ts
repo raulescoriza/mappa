@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { regions } from '../../domain/regions'
-import { frontShapes, isValidSide, regionList } from './shapes'
+import { isValidSide, regionList, shapeFor } from './shapes'
 
 describe('isValidSide', () => {
   it('a paired region accepts left and right', () => {
@@ -30,11 +30,18 @@ describe('every registered region', () => {
       const item = regionList.find((entry) => entry.regionId === id)
       expect(item).toBeDefined()
       for (const side of item!.sides) {
-        const shape = frontShapes.find(
-          (entry) => entry.regionId === id && entry.side === side,
-        )
-        expect(shape?.kind).toBe('path')
+        expect(shapeFor(id, side)?.kind).toBe('path')
       }
     },
   )
+})
+
+describe('shapeFor', () => {
+  it('finds the shape for a region and side', () => {
+    expect(shapeFor('knee', 'left')?.label).toBe('Left knee')
+  })
+
+  it('finds nothing for a side the region does not have', () => {
+    expect(shapeFor('knee', 'center')).toBeUndefined()
+  })
 })

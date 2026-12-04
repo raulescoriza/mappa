@@ -3,7 +3,7 @@ import { regionList } from '../bodyMap/shapes'
 import type { RegionId, RegionSide } from '../bodyMap/shapes'
 import { Chip } from './Chip'
 
-export type SelectedRegion = { regionId: RegionId; side: RegionSide } | null
+export type SelectedRegion = { regionId: string; side: RegionSide } | null
 
 function sideName(name: string, side: RegionSide): string {
   if (side === 'right') return `Right ${name}`

@@ -666,6 +666,32 @@ button {
   fill: var(--muted);
 }
 
+/* Zoom: on the steps after the map, the body zooms to the chosen region.
+   BodyMap sets the region's center as --zx / --zy (viewBox units). The
+   transform moves that point to the horizontal middle and --zoom-ty down
+   from the top: higher on a phone, so the bottom sheet does not cover it. */
+.map-zoom {
+  --zoom-ty: 120;
+  transform-origin: 0 0;
+  transition: transform 700ms cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+.body-map.is-zoomed {
+  width: 100%;
+  aspect-ratio: auto;
+  overflow: hidden;
+}
+
+.body-map.is-zoomed .map-zoom {
+  transform: translate(100px, calc(var(--zoom-ty) * 1px)) scale(2.3)
+    translate(calc(var(--zx) * -1px), calc(var(--zy) * -1px));
+}
+
+.body-map.is-zoomed .region-label,
+.body-map.is-zoomed .map-marker {
+  display: none;
+}
+
 .map-hint {
   flex: none;
   margin: 10px 0 0;
@@ -791,6 +817,23 @@ button {
   transform: translateY(0);
   visibility: visible;
   transition: transform 220ms ease-out;
+}
+
+.panel[data-state='step'] {
+  transform: none;
+  visibility: visible;
+  transition: none;
+  max-height: 58vh;
+  max-height: 58dvh;
+}
+
+/* Outcomes and the plan are longer reads, so the sheet opens higher. */
+.panel[data-step='referral'],
+.panel[data-step='outOfScope'],
+.panel[data-step='plan'],
+.panel[data-step='checkIn'] {
+  max-height: 80vh;
+  max-height: 80dvh;
 }
 
 .panel-top {
@@ -1002,6 +1045,14 @@ button {
     padding: 22px 24px;
   }
 
+  .map-zoom {
+    --zoom-ty: 220;
+  }
+
+  .panel[data-state='step'] {
+    max-height: none;
+  }
+
   .panel[data-state='empty'] .panel-intro {
     display: block;
     opacity: 1;
@@ -1028,6 +1079,7 @@ button {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .map-zoom,
   .panel,
   .panel-intro,
   .panel-selected,

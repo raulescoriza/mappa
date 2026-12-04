@@ -56,3 +56,19 @@ test('a coming-soon region cannot be selected', async ({ page }) => {
     .press('Enter')
   await expect(page.getByRole('button', { name: 'Continue' })).toBeHidden()
 })
+
+test('back from the first question keeps the region picked', async ({
+  page,
+}) => {
+  await startDemo(page)
+  await pickOnMap(page, 'Left knee')
+  await expect(
+    page.getByRole('heading', { name: 'First, a few safety questions' }),
+  ).toBeVisible()
+
+  await page.getByRole('button', { name: '← Back' }).click()
+
+  await expect(page.getByRole('heading', { name: 'Left knee' })).toBeVisible()
+  await page.getByRole('button', { name: 'Continue' }).click()
+  await expect(page.getByText('Question 1 of 5')).toBeVisible()
+})

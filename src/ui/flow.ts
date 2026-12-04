@@ -36,9 +36,13 @@ export const noAnswers: FlowAnswers = {
   irritability: [],
 }
 
+/** A region and side on the body: the one picked on the map, or the one the
+ * questions are about. */
+export type BodySpot = { regionId: string; side: RegionSide }
+
 export type FlowState =
   | { step: 'entry' }
-  | { step: 'map' }
+  | { step: 'map'; picked?: BodySpot }
   | {
       step: 'redFlags'
       regionId: string
@@ -78,6 +82,8 @@ export type FlowState =
 
 export type FlowEvent =
   | { type: 'START' }
+  | { type: 'PICK_REGION'; regionId: string; side: RegionSide }
+  | { type: 'CLEAR_PICK' }
   | { type: 'SELECT_REGION'; regionId: string; side: RegionSide }
   | { type: 'ANSWER'; questionId: string; value: string | boolean }
   | { type: 'SUBMIT_STEP' }
@@ -101,11 +107,20 @@ export function flowReducer(state: FlowState, event: FlowEvent): FlowState {
     }
 
     case 'map': {
-      if (
-        event.type === 'SELECT_REGION' &&
+      const valid =
+        (event.type === 'PICK_REGION' || event.type === 'SELECT_REGION') &&
         isRegisteredRegion(event.regionId) &&
         isValidSide(event.regionId, event.side)
-      ) {
+      // Picking only highlights the region on the map. Selecting (the
+      // "Continue" button) starts the questions for it.
+      if (event.type === 'PICK_REGION' && valid) {
+        return {
+          step: 'map',
+          picked: { regionId: event.regionId, side: event.side },
+        }
+      }
+      if (event.type === 'CLEAR_PICK') return { step: 'map' }
+      if (event.type === 'SELECT_REGION' && valid) {
         return {
           step: 'redFlags',
           regionId: event.regionId,
@@ -146,8 +161,15 @@ export function flowReducer(state: FlowState, event: FlowEvent): FlowState {
         }
         return { ...state, step: 'scope' }
       }
-      // The body map starts a new region, so the answers are not kept.
-      if (event.type === 'BACK') return { step: 'map' }
+      // Back on the body map the region stays picked, so "Continue" goes
+      // straight back in. The answers are not kept: the person may pick
+      // another region.
+      if (event.type === 'BACK') {
+        return {
+          step: 'map',
+          picked: { regionId: state.regionId, side: state.side },
+        }
+      }
       return state
     }
 
@@ -263,4 +285,13 @@ export function flowReducer(state: FlowState, event: FlowEvent): FlowState {
       return state
     }
   }
+}
+
+/**
+ * Where the body stage should zoom: the region the questions are about, or
+ * null to show the whole body (the entry screen and the body map).
+ */
+export function focusOf(state: FlowState): BodySpot | null {
+  if (state.step === 'entry' || state.step === 'map') return null
+  return { regionId: state.regionId, side: state.side }
 }
