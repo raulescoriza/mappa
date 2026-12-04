@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { shoulder } from '../domain/regions/shoulder'
 import type { CheckIn } from '../domain/types'
 import {
+  focusOf,
   flowReducer,
   initialState,
   noAnswers,
@@ -244,8 +245,11 @@ describe('the red-flag screen', () => {
     expect(flowReducer(state, { type: 'SUBMIT_STEP' })).toBe(state)
   })
 
-  it('a back from the red flags goes to the body map', () => {
-    expect(flowReducer(toRedFlags(), { type: 'BACK' })).toEqual({ step: 'map' })
+  it('a back from the red flags goes to the body map with the region still picked', () => {
+    expect(flowReducer(toRedFlags('left'), { type: 'BACK' })).toEqual({
+      step: 'map',
+      picked: { regionId: 'shoulder', side: 'left' },
+    })
   })
 
   it('an answer to a question that is not on this screen is ignored', () => {
@@ -774,5 +778,83 @@ describe('the plan and the weekly check-in', () => {
     for (const screen of screens) {
       expect(flowReducer(screen, { type: 'RESTART' })).toEqual({ step: 'map' })
     }
+  })
+})
+
+describe('picking a region on the body map', () => {
+  it('a pick highlights the region and stays on the map', () => {
+    expect(
+      flowReducer(mapState, {
+        type: 'PICK_REGION',
+        regionId: 'knee',
+        side: 'left',
+      }),
+    ).toEqual({ step: 'map', picked: { regionId: 'knee', side: 'left' } })
+  })
+
+  it('a new pick replaces the old one', () => {
+    const picked = flowReducer(mapState, {
+      type: 'PICK_REGION',
+      regionId: 'knee',
+      side: 'left',
+    })
+    expect(
+      flowReducer(picked, {
+        type: 'PICK_REGION',
+        regionId: 'shoulder',
+        side: 'right',
+      }),
+    ).toEqual({ step: 'map', picked: { regionId: 'shoulder', side: 'right' } })
+  })
+
+  it('a region that is not available, or a wrong side, cannot be picked', () => {
+    expect(
+      flowReducer(mapState, {
+        type: 'PICK_REGION',
+        regionId: 'elbow',
+        side: 'left',
+      }),
+    ).toBe(mapState)
+    expect(
+      flowReducer(mapState, {
+        type: 'PICK_REGION',
+        regionId: 'knee',
+        side: 'center',
+      }),
+    ).toBe(mapState)
+  })
+
+  it('clearing the pick leaves nothing highlighted', () => {
+    const picked = flowReducer(mapState, {
+      type: 'PICK_REGION',
+      regionId: 'knee',
+      side: 'left',
+    })
+    expect(flowReducer(picked, { type: 'CLEAR_PICK' })).toEqual({ step: 'map' })
+  })
+
+  it('a restart clears the pick', () => {
+    const back = flowReducer(toRedFlags(), { type: 'BACK' })
+    expect(flowReducer(back, { type: 'RESTART' })).toEqual({ step: 'map' })
+  })
+})
+
+describe('where the body stage zooms', () => {
+  it('shows the whole body on the entry screen and the body map', () => {
+    expect(focusOf(initialState)).toBeNull()
+    expect(focusOf(mapState)).toBeNull()
+    expect(
+      focusOf({ step: 'map', picked: { regionId: 'knee', side: 'left' } }),
+    ).toBeNull()
+  })
+
+  it('zooms to the region the questions are about, on every later step', () => {
+    const redFlags = toRedFlags('left')
+    expect(focusOf(redFlags)).toEqual({ regionId: 'shoulder', side: 'left' })
+    const referral = flowReducer(toRedFlagsAnswered(true), {
+      type: 'SUBMIT_STEP',
+    })
+    expect(referral.step).toBe('referral')
+    expect(focusOf(referral)).toEqual({ regionId: 'shoulder', side: 'right' })
   })
 })

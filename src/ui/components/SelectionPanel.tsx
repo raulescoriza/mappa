@@ -8,7 +8,7 @@ import { RegionList } from './RegionList'
 export type PanelState = 'empty' | 'list' | 'selected'
 
 export interface PanelSelection {
-  regionId: RegionId
+  regionId: string
   side: RegionSide
   label: string
 }

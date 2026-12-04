@@ -1,0 +1,80 @@
+import { getRegion } from '../../domain/regions'
+import type { FlowEvent, FlowState } from '../flow'
+import { CheckInScreen } from './CheckInScreen'
+import { IrritabilityScreen } from './IrritabilityScreen'
+import { OutOfScopeScreen } from './OutOfScopeScreen'
+import { PlanScreen } from './PlanScreen'
+import { RedFlagsScreen } from './RedFlagsScreen'
+import { ReferralScreen } from './ReferralScreen'
+import { ScopeScreen } from './ScopeScreen'
+
+type Dispatch = (event: FlowEvent) => void
+
+// Every step after the body map: the questions, the outcome screens, the plan
+// and the check-in. It sits in the panel next to (or over) the body stage.
+// The `key` gives each step a fresh panel, so it opens scrolled to the top.
+export function StepPanel({
+  state,
+  dispatch,
+}: {
+  state: FlowState
+  dispatch: Dispatch
+}) {
+  if (state.step === 'entry' || state.step === 'map') return null
+
+  return (
+    <section
+      key={state.step}
+      className="panel"
+      data-state="step"
+      data-step={state.step}
+    >
+      {state.step === 'redFlags' && (
+        <RedFlagsScreen
+          region={getRegion(state.regionId)}
+          answers={state.answers.redFlags}
+          dispatch={dispatch}
+        />
+      )}
+      {state.step === 'scope' && (
+        <ScopeScreen
+          region={getRegion(state.regionId)}
+          answers={state.answers.scope}
+          dispatch={dispatch}
+        />
+      )}
+      {state.step === 'referral' && (
+        <ReferralScreen flag={state.flag} dispatch={dispatch} />
+      )}
+      {state.step === 'outOfScope' && (
+        <OutOfScopeScreen reason={state.reason} dispatch={dispatch} />
+      )}
+      {state.step === 'irritability' && (
+        <IrritabilityScreen
+          region={getRegion(state.regionId)}
+          answers={state.answers.irritability}
+          dispatch={dispatch}
+        />
+      )}
+      {state.step === 'plan' && (
+        <PlanScreen
+          region={getRegion(state.regionId)}
+          current={state.current}
+          lastDecision={state.lastDecision}
+          dispatch={dispatch}
+        />
+      )}
+      {state.step === 'checkIn' && (
+        <CheckInScreen
+          region={getRegion(state.regionId)}
+          current={state.current}
+          dispatch={dispatch}
+        />
+      )}
+      <p className="app-footer">
+        Concept prototype. Not intended to diagnose, and not a substitute for an
+        assessment by a healthcare professional.
+      </p>
+    </section>
+  )
+}
