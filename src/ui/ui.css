@@ -250,10 +250,32 @@ button {
 }
 
 /* Back sits at the top left of a step, before the title, so it is also the
-   first thing reached with the keyboard. */
-.btn-back {
-  align-self: flex-start;
+   first thing reached with the keyboard. "Start over" sits opposite it. */
+.screen-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
   margin: 0 0 -4px;
+}
+
+.btn-restart {
+  margin-left: auto;
+  padding: 10px 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-restart:hover {
+  color: var(--ink);
+  text-decoration: underline;
+}
+
+.btn-back {
+  margin: 0;
   padding: 10px 0;
   border: 0;
   background: none;
@@ -1285,5 +1307,98 @@ button {
 @media (prefers-reduced-motion: reduce) {
   .progress-part-fill {
     transition: none;
+  }
+}
+
+/* Question steps: fixed zones ---------------------------------------------
+   The card has a fixed height and the answers are pinned to its bottom, so
+   nothing jumps when the next question is shorter or longer. Each question
+   slides in, so the change is visible even when two questions look alike. */
+@media (max-width: 767.98px) {
+  .panel[data-step='redFlags'],
+  .panel[data-step='scope'],
+  .panel[data-step='irritability'] {
+    height: 58vh;
+    height: 58dvh;
+  }
+}
+
+.panel[data-step='redFlags'] .screen,
+.panel[data-step='scope'] .screen,
+.panel[data-step='irritability'] .screen {
+  flex: 1;
+  min-height: 0;
+}
+
+.panel[data-state='step'] .step-question {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  animation: question-in 200ms ease-out;
+}
+
+.panel[data-state='step'] .answer-grid {
+  margin-top: auto;
+}
+
+@keyframes question-in {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+}
+
+/* "Your right / Your left": the body is drawn smaller on a phone, so the
+   labels are larger in body units to stay readable. */
+@media (max-width: 767.98px) {
+  .map-marker {
+    font-size: 15px;
+  }
+}
+
+/* Confirmation dialog ------------------------------------------------------ */
+.confirm {
+  width: min(400px, calc(100vw - 32px));
+  padding: 24px;
+  border: 0;
+  border-radius: 20px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 20px 60px rgba(20, 32, 28, 0.2);
+}
+
+.confirm::backdrop {
+  background: rgba(20, 32, 28, 0.35);
+}
+
+.confirm-title {
+  margin: 0 0 8px;
+  font-family: var(--font-heading);
+  font-size: 22px;
+}
+
+.confirm-body {
+  margin: 0 0 20px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.map-logo-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel[data-state='step'] .step-question {
+    animation: none;
   }
 }

@@ -70,3 +70,24 @@ test('back from the first question keeps the region picked', async ({
   await page.getByRole('button', { name: 'Continue' }).click()
   await expect(page.getByText('Question 1 of 5')).toBeVisible()
 })
+
+test('start over asks first, then goes back to the body map', async ({
+  page,
+}) => {
+  await startDemo(page)
+  await pickOnMap(page, 'Right shoulder')
+  await answerEach(page, ['No'])
+
+  await page.getByRole('button', { name: 'Start over' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Start over?' })
+  await expect(dialog).toBeVisible()
+
+  await dialog.getByRole('button', { name: 'Keep going' }).click()
+  await expect(page.getByText('Question 2 of 5')).toBeVisible()
+
+  await page.getByRole('button', { name: 'Start over' }).click()
+  await dialog.getByRole('button', { name: 'Start over' }).click()
+  await expect(
+    page.getByRole('heading', { name: 'Where does it hurt?' }).first(),
+  ).toBeVisible()
+})

@@ -79,10 +79,12 @@ export function StepPanel({
           dispatch={dispatch}
         />
       )}
-      <p className="app-footer">
-        Concept prototype. Not intended to diagnose, and not a substitute for an
-        assessment by a healthcare professional.
-      </p>
+      {!asking && (
+        <p className="app-footer">
+          Concept prototype. Not intended to diagnose, and not a substitute for
+          an assessment by a healthcare professional.
+        </p>
+      )}
     </section>
   )
 }

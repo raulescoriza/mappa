@@ -1,10 +1,12 @@
 import { useState } from 'react'
 import { BodyMap } from '../components/BodyMap'
+import { ConfirmDialog } from '../components/ConfirmDialog'
 import { SelectionPanel, type PanelState } from '../components/SelectionPanel'
 import { shapeFor } from '../bodyMap/shapes'
 import type { BodyView, RegionSide } from '../bodyMap/shapes'
 import { focusOf, type FlowEvent, type FlowState } from '../flow'
 import { CASE_STUDY_URL } from '../links'
+import { RestartContext } from '../restart'
 import { StepPanel } from './StepPanel'
 
 type Dispatch = (event: FlowEvent) => void
@@ -27,6 +29,7 @@ export function FlowStage({
   // phone sheet shows the region list. Neither changes the flow.
   const [view, setView] = useState<BodyView>('front')
   const [listOpen, setListOpen] = useState(false)
+  const [confirmingRestart, setConfirmingRestart] = useState(false)
 
   const onMap = state.step === 'map'
   const picked = state.step === 'map' ? (state.picked ?? null) : null
@@ -40,6 +43,17 @@ export function FlowStage({
     setListOpen(false)
   }
 
+  // Going back to the body map from any later step loses the answers, so it
+  // is always confirmed first.
+  function requestRestart() {
+    setConfirmingRestart(true)
+  }
+
+  function restart() {
+    setConfirmingRestart(false)
+    dispatch({ type: 'RESTART' })
+  }
+
   function toggleView(next: BodyView) {
     if (next === view) return
     setView(next)
@@ -50,7 +64,17 @@ export function FlowStage({
   return (
     <div className="map-shell">
       <header className="map-topbar">
-        <span className="map-logo">Mappa</span>
+        {onMap ? (
+          <span className="map-logo">Mappa</span>
+        ) : (
+          <button
+            type="button"
+            className="map-logo map-logo-button"
+            onClick={requestRestart}
+          >
+            Mappa
+          </button>
+        )}
         <div className="map-topbar-right">
           <a
             className="map-casestudy"
@@ -117,9 +141,28 @@ export function FlowStage({
             onClear={() => dispatch({ type: 'CLEAR_PICK' })}
           />
         ) : (
-          <StepPanel state={state} dispatch={dispatch} />
+          <RestartContext.Provider
+            value={
+              // The outcome screens already end with their own "Start over".
+              state.step === 'referral' || state.step === 'outOfScope'
+                ? null
+                : requestRestart
+            }
+          >
+            <StepPanel state={state} dispatch={dispatch} />
+          </RestartContext.Provider>
         )}
       </div>
+
+      <ConfirmDialog
+        open={confirmingRestart}
+        title="Start over?"
+        body="You'll go back to the body map and your answers will be lost."
+        confirmLabel="Start over"
+        cancelLabel="Keep going"
+        onConfirm={restart}
+        onCancel={() => setConfirmingRestart(false)}
+      />
 
       <footer className="map-footer">
         Concept prototype · not for clinical use · no data is stored or sent
