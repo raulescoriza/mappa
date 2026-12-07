@@ -1,26 +1,79 @@
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+
 import { Chip } from '../components/Chip'
-import { ExerciseCard } from '../components/ExerciseCard'
+import { ExerciseDetailPane } from '../components/ExerciseDetailPane'
+import { ExerciseListItem } from '../components/ExerciseListItem'
 import { Screen } from '../components/Screen'
 import type { CheckInDecision, LevelState, Region } from '../../domain/types'
 import type { FlowEvent } from '../flow'
+import { painGuide } from '../regionCopy'
 
 type Dispatch = (event: FlowEvent) => void
 
+// The plan: a list of exercises, and the detail of the one that is open.
+// Which exercise is open is screen-only state (useState), like the open
+// region list on the body map: it changes nothing in the flow, so it stays out
+// of the reducer.
+//
+// Layout (ui.css): on a phone the detail is a full-screen page over the list.
+// On desktop the list moves to the left, where the body was, and the detail
+// takes the right.
 export function PlanScreen({
   region,
   regionLabel,
   current,
   lastDecision,
+  footer,
   dispatch,
 }: {
   region: Region
   regionLabel: string
   current: LevelState
   lastDecision?: CheckInDecision
+  footer: ReactNode
   dispatch: Dispatch
 }) {
+  const [openId, setOpenId] = useState<string | null>(null)
+  // The list buttons, by exercise id, to give focus back on close.
+  const items = useRef(new Map<string, HTMLButtonElement>())
+
   const level = region.levels.find((entry) => entry.number === current.level)
+  const exercises = level?.exercises ?? []
+  const openIndex = exercises.findIndex((exercise) => exercise.id === openId)
+  const open = openIndex === -1 ? undefined : exercises[openIndex]
+
+  // The list button to focus once the detail has closed. It is focused after
+  // the render, because on a phone the list is hidden while a detail is open.
+  const returnTo = useRef<string | null>(null)
+
+  function close() {
+    returnTo.current = openId
+    setOpenId(null)
+  }
+
+  useEffect(() => {
+    if (openId !== null || returnTo.current === null) return
+    items.current.get(returnTo.current)?.focus()
+    returnTo.current = null
+  }, [openId])
+
+  // Escape closes the detail, unless a dialog (Start over?) is open: then the
+  // Escape belongs to the dialog.
+  useEffect(() => {
+    if (openId === null) return
+    function onKey(event: KeyboardEvent) {
+      if (event.key !== 'Escape') return
+      if (document.querySelector('dialog[open]') !== null) return
+      returnTo.current = openId
+      setOpenId(null)
+    }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [openId])
+
   if (level === undefined) return null
+  const dosageOf = (normal: string) =>
+    current.load === 'reduced' ? level.reducedLoad : normal
   const message =
     lastDecision === undefined
       ? undefined
@@ -31,34 +84,65 @@ export function PlanScreen({
       : lastDecision === 'reduceLoad' || lastDecision === 'down'
         ? 'accent'
         : 'neutral'
+  const next = open === undefined ? undefined : exercises[openIndex + 1]
+
   return (
-    <Screen
-      title={level.name}
-      eyebrow={`Your plan · ${regionLabel}`}
-      tone="decision"
-      onBack={() => dispatch({ type: 'BACK' })}
-    >
-      <div className="chip-row">
-        <Chip variant="primary">Level {current.level}</Chip>
-        <Chip variant="neutral">{level.frequency}</Chip>
-        {current.load === 'reduced' && (
-          <Chip variant="accent">Reduced load</Chip>
-        )}
+    <div className={`plan${open !== undefined ? ' has-detail' : ''}`}>
+      <div className="plan-list panel-scroll">
+        <Screen
+          title={level.name}
+          eyebrow={`Your plan · ${regionLabel}`}
+          tone="decision"
+          onBack={() => dispatch({ type: 'BACK' })}
+        >
+          <div className="chip-row">
+            <Chip variant="primary">Level {current.level}</Chip>
+            <Chip variant="neutral">{level.frequency}</Chip>
+            {current.load === 'reduced' && (
+              <Chip variant="accent">Reduced load</Chip>
+            )}
+            <Chip variant="neutral">{exercises.length} exercises</Chip>
+          </div>
+          {message !== undefined && (
+            <p className={`plan-message tone-${messageTone}`}>{message}</p>
+          )}
+          <ul className="exercise-items">
+            {exercises.map((exercise) => (
+              <ExerciseListItem
+                key={exercise.id}
+                ref={(button) => {
+                  if (button === null) items.current.delete(exercise.id)
+                  else items.current.set(exercise.id, button)
+                }}
+                name={exercise.name}
+                dosage={dosageOf(exercise.dosage)}
+                cue={exercise.cue}
+                media={exercise.media}
+                current={exercise.id === openId}
+                onOpen={() => setOpenId(exercise.id)}
+              />
+            ))}
+          </ul>
+          <p className="plan-note">{region.planNote}</p>
+        </Screen>
+        {footer}
       </div>
-      {message !== undefined && (
-        <p className={`plan-message tone-${messageTone}`}>{message}</p>
-      )}
-      {level.exercises.map((exercise) => (
-        <ExerciseCard
-          key={exercise.id}
-          name={exercise.name}
-          dosage={
-            current.load === 'reduced' ? level.reducedLoad : exercise.dosage
-          }
-          cue={exercise.cue}
+
+      {open !== undefined && (
+        <ExerciseDetailPane
+          key={open.id}
+          exercise={open}
+          dosage={dosageOf(open.dosage)}
+          frequency={level.frequency}
+          painGuide={painGuide(region.checkInThresholds)}
+          stopLine={region.exerciseStopLine}
+          next={next}
+          onNext={() => {
+            if (next !== undefined) setOpenId(next.id)
+          }}
+          onClose={close}
         />
-      ))}
-      <p className="plan-note">{region.planNote}</p>
-    </Screen>
+      )}
+    </div>
   )
 }

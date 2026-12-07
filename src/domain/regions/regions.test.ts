@@ -31,6 +31,16 @@ describe.each(regions.map((region) => [region.id, region] as const))(
         expect(question.headline.length).toBeLessThanOrEqual(60)
     })
 
+    it('every exercise detail has steps, easier options and a reason', () => {
+      for (const level of region.levels)
+        for (const { detail } of level.exercises) {
+          if (detail === undefined) continue
+          expect(detail.steps.length).toBeGreaterThan(0)
+          expect(detail.easier.length).toBeGreaterThan(0)
+          expect(detail.why.length).toBeGreaterThan(0)
+        }
+    })
+
     it('the good-response pain is below the flare pain', () => {
       const { flarePain, goodResponsePain } = region.checkInThresholds
       expect(goodResponsePain).toBeLessThan(flarePain)

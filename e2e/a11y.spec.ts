@@ -30,3 +30,14 @@ test('plan', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Light load' })).toBeVisible()
   await expectNoViolations(page)
 })
+
+test('plan with an exercise open', async ({ page }) => {
+  await startDemo(page)
+  await pickOnMap(page, 'Right shoulder')
+  await answerToPlan(page)
+  await page.getByRole('button', { name: /^Band external rotation/ }).click()
+  await expect(
+    page.getByRole('heading', { level: 2, name: 'Band external rotation' }),
+  ).toBeVisible()
+  await expectNoViolations(page)
+})

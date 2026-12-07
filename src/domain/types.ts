@@ -19,6 +19,11 @@ export interface Region {
   allSetsQuestion: string
   planNote: string
   checkInMessages: CheckInMessages
+  /**
+   * When to stop an exercise and get the region checked, shown under every
+   * exercise detail. Clinical content: confirm with a physiotherapist.
+   */
+  exerciseStopLine: string
 }
 
 // --- Red flags -------------------------------------------------------------
@@ -97,6 +102,37 @@ export interface Exercise {
   /** Dosage at normal load, e.g. "3 × 12–15". */
   dosage: string
   cue: string
+  /**
+   * The text of the exercise's detail page. Optional while it waits for
+   * clinical review: without it, the page shows the cue as the only step.
+   */
+  detail?: ExerciseDetail
+  /** The demonstration video. Optional: without it, a placeholder shows. */
+  media?: ExerciseMediaFiles
+}
+
+/**
+ * One 16:9 video per exercise. The poster (its first frame, as an image) is
+ * the thumbnail in the list and the still before it plays in the detail.
+ */
+export interface ExerciseMediaFiles {
+  poster: string
+  video?: string
+}
+
+/**
+ * Clinical content: every text is confirmed by a physiotherapist before it
+ * ships.
+ */
+export interface ExerciseDetail {
+  /** How to do it, in order. One short line each. */
+  steps: string[]
+  /** Changes that make it easier when it hurts, gentlest first. */
+  easier: string[]
+  /** Changes that make it harder when it feels easy. */
+  harder: string[]
+  /** Why this exercise, in one or two sentences. */
+  why: string
 }
 
 export interface Level {

@@ -12,6 +12,76 @@ test('shoulder: from the entry screen to a plan', async ({ page }) => {
   await expect(page.getByText('Band row')).toBeVisible()
 })
 
+test('shoulder: an exercise opens its detail, then the next one', async ({
+  page,
+}, testInfo) => {
+  const phone = testInfo.project.name.startsWith('phone')
+  await startDemo(page)
+  await pickOnMap(page, 'Right shoulder')
+  await answerToPlan(page)
+
+  await page.getByRole('button', { name: /^Band external rotation/ }).click()
+  const title = page.getByRole('heading', {
+    level: 2,
+    name: 'Band external rotation',
+  })
+  await expect(title).toBeFocused()
+  await expect(
+    page.getByText('Elbow bent to 90° and kept against your side.'),
+  ).toBeVisible()
+
+  // The pain rule comes from the shoulder's check-in thresholds.
+  await expect(page.getByText(/^Fine: up to 3\/10/)).toBeVisible()
+  await expect(page.getByText('Use a lighter band.')).toBeVisible()
+
+  // Phone: Easier and Harder are two tabs. Desktop: side by side.
+  if (phone) {
+    await expect(page.getByText('Use a stronger band.')).toHaveCount(0)
+    await page.getByRole('tab', { name: 'Easier' }).press('ArrowRight')
+    await expect(page.getByRole('tab', { name: 'Harder' })).toBeFocused()
+    await expect(page.getByText('Use a lighter band.')).toHaveCount(0)
+  } else {
+    await expect(page.locator('svg.body-map')).toBeHidden()
+  }
+  await expect(page.getByText('Use a stronger band.')).toBeVisible()
+
+  // The stop line is always on the page, never behind a tab.
+  await expect(page.getByText(/stop and get it checked/)).toBeVisible()
+
+  // Next opens the next exercise. Without its own text yet, its cue is the
+  // only step.
+  await page.getByRole('button', { name: 'Next: Band row →' }).click()
+  await expect(
+    page.getByRole('heading', { level: 2, name: 'Band row' }),
+  ).toBeFocused()
+  await expect(
+    page
+      .locator('.exercise-pane')
+      .getByText(
+        'Pull your elbows back and squeeze your shoulder blades together.',
+      ),
+  ).toBeVisible()
+
+  // Escape closes it and gives the focus back to its card in the list.
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('heading', { level: 2 })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: /^Band row/ })).toBeFocused()
+  if (!phone) await expect(page.locator('svg.body-map')).toBeVisible()
+
+  // The last exercise has no "Next": it goes back to the plan.
+  await page.getByRole('button', { name: /^Scaption to 90°/ }).click()
+  await page.getByRole('button', { name: 'Back to your plan' }).click()
+  await expect(page.getByRole('heading', { level: 2 })).toHaveCount(0)
+
+  // The close button: "← Your plan" on a phone, "Close ×" on desktop.
+  await page.getByRole('button', { name: /^Band external rotation/ }).click()
+  await page
+    .getByRole('button', { name: phone ? '← Your plan' : 'Close ×' })
+    .click()
+  await expect(page.getByRole('heading', { level: 2 })).toHaveCount(0)
+  await expect(page.getByRole('heading', { name: 'Light load' })).toBeVisible()
+})
+
 test('knee: from the entry screen to a plan', async ({ page }) => {
   await startDemo(page)
   await pickOnMap(page, 'Left knee')

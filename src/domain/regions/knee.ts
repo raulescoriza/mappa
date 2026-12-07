@@ -231,6 +231,8 @@ export const knee: Region = {
   checkInThresholds,
   allSetsQuestion: 'Completed all sets without the knee caving inwards?',
   planNote: 'No improvement after about 6 weeks? Get an in-person assessment.',
+  exerciseStopLine:
+    'Sharp pain, the knee locking or giving way, or new swelling: stop and get it checked.',
   checkInMessages: {
     up: 'Good news: the knee is responding, so the plan moves to the next step.',
     stay: 'Same level for now. The knee is settling, and that is the aim at this stage.',
