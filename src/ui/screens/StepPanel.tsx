@@ -13,6 +13,13 @@ import { ScopeScreen } from './ScopeScreen'
 
 type Dispatch = (event: FlowEvent) => void
 
+const prototypeNote = (
+  <p className="app-footer">
+    Concept prototype. Not intended to diagnose, and not a substitute for an
+    assessment by a healthcare professional.
+  </p>
+)
+
 // Every step after the body map: the questions, the outcome screens, the plan
 // and the check-in. It sits in the panel next to (or over) the body stage.
 // The `key` gives each step a fresh panel, so it opens scrolled to the top.
@@ -30,6 +37,29 @@ export function StepPanel({
     state.step === 'scope' ||
     state.step === 'irritability'
 
+  // The plan has two scrolling areas of its own (the list and the open
+  // exercise), so it takes the place of the single scrolling body.
+  if (state.step === 'plan')
+    return (
+      <section
+        key={state.step}
+        className="panel"
+        data-state="step"
+        data-step={state.step}
+      >
+        <PlanScreen
+          region={getRegion(state.regionId)}
+          regionLabel={
+            shapeFor(state.regionId, state.side)?.label ?? state.regionId
+          }
+          current={state.current}
+          lastDecision={state.lastDecision}
+          footer={prototypeNote}
+          dispatch={dispatch}
+        />
+      </section>
+    )
+
   return (
     <section
       key={state.step}
@@ -38,7 +68,7 @@ export function StepPanel({
       data-step={state.step}
     >
       {asking && progress !== null && <ProgressBar parts={progress} />}
-      {/* On the plan and the outcomes this is the scrolling area, so the
+      {/* On the outcomes and the check-in this is the scrolling area, so the
           scrollbar and the fade stay inside the card's rounded corners. */}
       <div className="panel-body">
         {state.step === 'redFlags' && (
@@ -68,17 +98,6 @@ export function StepPanel({
             dispatch={dispatch}
           />
         )}
-        {state.step === 'plan' && (
-          <PlanScreen
-            region={getRegion(state.regionId)}
-            regionLabel={
-              shapeFor(state.regionId, state.side)?.label ?? state.regionId
-            }
-            current={state.current}
-            lastDecision={state.lastDecision}
-            dispatch={dispatch}
-          />
-        )}
         {state.step === 'checkIn' && (
           <CheckInScreen
             region={getRegion(state.regionId)}
@@ -86,12 +105,7 @@ export function StepPanel({
             dispatch={dispatch}
           />
         )}
-        {!asking && (
-          <p className="app-footer">
-            Concept prototype. Not intended to diagnose, and not a substitute
-            for an assessment by a healthcare professional.
-          </p>
-        )}
+        {!asking && prototypeNote}
       </div>
     </section>
   )

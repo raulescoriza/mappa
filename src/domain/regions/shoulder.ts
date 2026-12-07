@@ -147,6 +147,20 @@ const levels: Level[] = [
         name: 'Band external rotation',
         dosage: '3 × 12–15.',
         cue: 'Elbow tucked to your side, rotate the hand outwards slowly.',
+        detail: {
+          steps: [
+            'Band at elbow height. Stand side-on, sore arm on the far side.',
+            'Elbow bent to 90° and kept against your side.',
+            'Rotate the hand outwards in 2 s, back in 3 s.',
+          ],
+          easier: [
+            'Use a lighter band.',
+            'Make the movement smaller.',
+            'Still too much: go back to the wall version (Level 1).',
+          ],
+          harder: ['Use a stronger band.', 'Take 4–5 s on the way back.'],
+          why: 'It strengthens the muscles that keep the shoulder centred when you lift your arm.',
+        },
       },
       {
         id: 'band-row',
@@ -214,6 +228,8 @@ export const shoulder: Region = {
   checkInThresholds,
   allSetsQuestion: 'Completed all sets without shrugging the shoulder?',
   planNote: 'No improvement after about 6 weeks? Get an in-person assessment.',
+  exerciseStopLine:
+    'Sharp pain, catching, or pain spreading down the arm: stop and get it checked.',
   checkInMessages: {
     up: 'Good news: the shoulder is responding, so the plan moves to the next step.',
     stay: 'Same level for now. The shoulder is settling, and that is the aim at this stage.',

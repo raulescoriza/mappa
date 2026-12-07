@@ -67,11 +67,6 @@
   border-style: dashed;
 }
 
-.card.exercise {
-  background: var(--surface);
-  border-color: var(--primary);
-}
-
 .question-text {
   padding: 0;
   font-size: 17px;
@@ -421,60 +416,6 @@ button {
 .plan-note {
   margin: 0;
   font-size: 14px;
-  color: var(--muted);
-}
-
-/* Exercise card */
-.card.exercise {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.exercise-video {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  background: var(--bg);
-  border-radius: 14px;
-  padding: 10px 14px;
-}
-
-.video-thumb {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-  background: var(--primary-soft);
-  color: var(--primary);
-  flex: none;
-}
-
-.video-state {
-  margin: 0;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--muted);
-}
-
-.exercise-name {
-  margin: 0;
-  font-size: 18px;
-  font-weight: 600;
-}
-
-.exercise-dosage {
-  margin: 0;
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--primary);
-}
-
-.exercise-cue {
-  margin: 0;
-  font-size: 15px;
-  line-height: 1.5;
   color: var(--muted);
 }
 
@@ -1435,7 +1376,7 @@ html:has(dialog[open]) {
 
 .panel[data-step='referral'] .panel-body,
 .panel[data-step='outOfScope'] .panel-body,
-.panel[data-step='plan'] .panel-body,
+.panel-scroll,
 .panel[data-step='checkIn'] .panel-body {
   display: flex;
   flex-direction: column;
@@ -1456,28 +1397,518 @@ html:has(dialog[open]) {
 }
 
 .panel-body:hover,
-.panel-body:focus-within {
+.panel-body:focus-within,
+.panel-scroll:hover,
+.panel-scroll:focus-within {
   scrollbar-color: var(--line) transparent;
 }
 
-.panel-body::-webkit-scrollbar {
+.panel-body::-webkit-scrollbar,
+.panel-scroll::-webkit-scrollbar {
   width: 6px;
 }
 
-.panel-body::-webkit-scrollbar-thumb {
+.panel-body::-webkit-scrollbar-thumb,
+.panel-scroll::-webkit-scrollbar-thumb {
   border-radius: 999px;
   background: transparent;
 }
 
-.panel-body:hover::-webkit-scrollbar-thumb {
+.panel-body:hover::-webkit-scrollbar-thumb,
+.panel-scroll:hover::-webkit-scrollbar-thumb {
   background: var(--line);
 }
 
 @media (min-width: 768px) {
   .panel[data-step='referral'] .panel-body,
   .panel[data-step='outOfScope'] .panel-body,
-  .panel[data-step='plan'] .panel-body,
+  .panel-scroll,
   .panel[data-step='checkIn'] .panel-body {
     padding: 28px 32px;
+  }
+}
+
+/* Plan: exercise list and exercise detail ----------------------------------
+   One list of exercises. Tapping one opens its detail: on a phone a
+   full-screen page over the plan, on desktop a second card that takes the
+   body's place, with the list moved to the left. */
+.plan {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.plan-list {
+  flex: 1;
+}
+
+.exercise-items {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* One exercise in the list: the whole card is the button. */
+.exercise-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 10px 14px 10px 10px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.exercise-item:hover {
+  border-color: var(--primary);
+}
+
+.exercise-item[aria-current='true'] {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.exercise-item-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+}
+
+.exercise-name {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.exercise-dosage {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--primary);
+}
+
+/* Phone: no cue in the list; the detail page has the text. */
+.exercise-cue {
+  display: none;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.exercise-chevron {
+  flex: none;
+  font-size: 22px;
+  line-height: 1;
+  color: var(--primary);
+}
+
+/* The 16:9 video placeholder, as a thumbnail in the list or large in the
+   detail. Later: the poster frame of the exercise's avatar video. */
+.exercise-media {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 9;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #e4f0ec, #c9e2da);
+  overflow: hidden;
+}
+
+.exercise-media.is-thumb {
+  flex: none;
+  width: 104px;
+  border-radius: 10px;
+}
+
+.exercise-media.is-large {
+  width: 100%;
+  border-radius: 16px;
+}
+
+.exercise-figure {
+  position: absolute;
+  bottom: 0;
+  height: 82%;
+  fill: #9fc8bb;
+}
+
+.exercise-poster {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.exercise-play {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--primary);
+  box-shadow: 0 2px 8px rgba(20, 32, 28, 0.12);
+}
+
+.exercise-play svg {
+  width: 11px;
+  height: 11px;
+  margin-left: 2px;
+}
+
+.exercise-media.is-large .exercise-play {
+  width: 52px;
+  height: 52px;
+}
+
+.exercise-media.is-large .exercise-play svg {
+  width: 16px;
+  height: 16px;
+}
+
+.exercise-media-tag {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.85);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+/* The detail. Phone: a full-screen page over the stage and the plan sheet.
+   The list stays mounted underneath, so going back keeps its scroll. */
+.exercise-pane {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+}
+
+.exercise-pane-scroll {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 16px 20px 24px;
+}
+
+.exercise-pane-top {
+  display: flex;
+}
+
+.exercise-close {
+  padding: 6px 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.exercise-close:hover {
+  color: var(--ink);
+}
+
+.exercise-close .on-wide {
+  display: none;
+}
+
+.exercise-title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.exercise-title:focus {
+  outline: none;
+}
+
+.exercise-pane-dosage {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.exercise-subhead {
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.exercise-list {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.exercise-pain {
+  margin: 0 0 10px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+/* Phone: Easier | Harder as a two-part switch. */
+.exercise-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  margin-bottom: 10px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--bg);
+}
+
+.exercise-tab {
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.exercise-tab[aria-selected='true'] {
+  background: var(--surface);
+  color: var(--primary);
+  box-shadow: 0 1px 4px rgba(20, 32, 28, 0.1);
+}
+
+/* Desktop: Easier and Harder side by side. */
+.exercise-sides {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.exercise-side {
+  padding: 14px 18px;
+  border-radius: 14px;
+  background: var(--bg);
+}
+
+.exercise-side-title {
+  margin: 0 0 8px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.exercise-why {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+/* Safety line: neutral and calm, but never hidden. */
+.exercise-stop {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--bg);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.exercise-stop svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--accent);
+}
+
+.exercise-pane-foot {
+  flex: none;
+  padding: 12px 20px calc(16px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.exercise-pane-foot .btn-primary {
+  width: 100%;
+}
+
+/* Phone: while the detail page is open, what is under it is hidden from
+   screen readers and the keyboard too. visibility keeps the list's scroll
+   position for when the person comes back. */
+@media (max-width: 767.98px) {
+  .plan.has-detail .plan-list,
+  .map-shell:has(.plan.has-detail) .map-topbar,
+  .map-shell:has(.plan.has-detail) .map-column,
+  .map-shell:has(.plan.has-detail) .map-footer {
+    visibility: hidden;
+  }
+}
+
+/* >= 768px: list-detail. With a detail open, the body steps aside, the plan
+   list takes its column and the detail the rest, as two cards. */
+@media (min-width: 768px) {
+  .exercise-media.is-thumb {
+    width: 168px;
+  }
+
+  .exercise-cue {
+    display: block;
+  }
+
+  .map-main:has(.plan.has-detail) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .map-main:has(.plan.has-detail) .map-column {
+    display: none;
+  }
+
+  /* The plan panel stops being a card and holds two: the list and the
+     detail, each scrolling on its own. */
+  .panel[data-step='plan']:has(.plan.has-detail) {
+    align-self: stretch;
+    max-width: none;
+    margin: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    overflow: visible;
+  }
+
+  .plan.has-detail {
+    display: grid;
+    grid-template-columns: minmax(300px, 1fr) minmax(0, 1.85fr);
+    grid-template-rows: minmax(0, 1fr);
+    gap: clamp(24px, 3vw, 44px);
+    padding-bottom: 8px;
+  }
+
+  .plan.has-detail .plan-list,
+  .exercise-pane {
+    border-radius: 20px;
+    background: var(--surface);
+    box-shadow: 0 12px 40px rgba(20, 32, 28, 0.1);
+  }
+
+  /* No fade here: it would also fade the card's own edges. */
+  .plan.has-detail .plan-list {
+    mask-image: none;
+  }
+
+  .plan.has-detail .exercise-media.is-thumb {
+    width: 104px;
+  }
+
+  .plan.has-detail .exercise-cue {
+    display: none;
+  }
+
+  .exercise-pane {
+    position: static;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .exercise-pane-scroll {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    grid-template-areas:
+      'title top'
+      'dosage dosage'
+      'media how'
+      'adjust adjust'
+      'why why'
+      'stop stop';
+    align-content: start;
+    gap: 18px 28px;
+    padding: 28px 32px;
+  }
+
+  .exercise-pane-top {
+    grid-area: top;
+    justify-content: flex-end;
+    align-items: flex-start;
+  }
+
+  .exercise-close .on-phone {
+    display: none;
+  }
+
+  .exercise-close .on-wide {
+    display: inline;
+  }
+
+  .exercise-title {
+    grid-area: title;
+    font-size: 30px;
+  }
+
+  .exercise-pane-dosage {
+    grid-area: dosage;
+    justify-self: start;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: var(--primary-soft);
+    font-size: 15px;
+  }
+
+  .exercise-pane-media {
+    grid-area: media;
+  }
+
+  .exercise-how {
+    grid-area: how;
+  }
+
+  .exercise-adjust {
+    grid-area: adjust;
+  }
+
+  .exercise-why {
+    grid-area: why;
+  }
+
+  .exercise-stop {
+    grid-area: stop;
+  }
+
+  .exercise-pane-foot {
+    display: flex;
+    justify-content: flex-end;
+    padding: 16px 32px;
+  }
+
+  .exercise-pane-foot .btn-primary {
+    width: auto;
   }
 }

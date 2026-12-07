@@ -74,6 +74,7 @@ export const fakeNeck: Region = {
   checkInThresholds: { flarePain: 6, goodResponsePain: 1 },
   allSetsQuestion: 'Fake all-sets question?',
   planNote: 'Fake plan note',
+  exerciseStopLine: 'Fake stop line',
   checkInMessages: {
     up: 'Fake up',
     stay: 'Fake stay',
