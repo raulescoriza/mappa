@@ -1,11 +1,9 @@
 import { getRegion } from '../../domain/regions'
-import type { RegionId, RegionSide } from '../bodyMap/shapes'
-import { nextStepsCopy } from '../regionCopy'
-import { Chip } from './Chip'
+import type { RegionSide } from '../bodyMap/shapes'
+import { nextStepsFacts } from '../regionCopy'
 import { PrimaryButton } from './PrimaryButton'
-import { RegionList } from './RegionList'
 
-export type PanelState = 'empty' | 'list' | 'selected'
+export type PanelState = 'empty' | 'selected'
 
 export interface PanelSelection {
   regionId: string
@@ -13,82 +11,48 @@ export interface PanelSelection {
   label: string
 }
 
-// One component that CSS places as a bottom sheet (< 768 px) or a side panel
-// (>= 768 px). It shows the region list, the "how it works" overview, or the
-// selected region. No JavaScript reads the viewport: the placement is pure
-// CSS.
+// The panel next to the body map. CSS places it: on a phone it only appears
+// once a region is picked, as a compact sheet under the body; from 768 px it
+// is plain text next to the body until a region is picked, then a card.
 export function SelectionPanel({
   state,
   selected,
-  onPick,
+  onOpenList,
   onContinue,
   onClear,
 }: {
   state: PanelState
   selected: PanelSelection | null
-  onPick: (regionId: RegionId, side: RegionSide) => void
+  onOpenList: () => void
   onContinue: () => void
   onClear: () => void
 }) {
   return (
     <section className="panel" data-state={state}>
-      <div className="panel-top">
-        <div className="panel-block panel-intro">
+      {selected === null ? (
+        <div className="panel-intro">
           <h2 className="panel-title">Where does it hurt?</h2>
-          <p className="panel-lede">
-            Tap a region on the body, or pick it from the list.
-          </p>
+          <p className="panel-lede">Tap a region on the body.</p>
+          <button type="button" className="map-picklist" onClick={onOpenList}>
+            Pick from a list
+          </button>
         </div>
-
-        <div className="panel-block panel-selected">
-          {selected !== null && (
-            <>
-              <div className="panel-title-row">
-                <h2 className="panel-title">{selected.label}</h2>
-                <Chip variant="accent">Selected</Chip>
-              </div>
-              <p className="panel-next">
-                {nextStepsCopy(getRegion(selected.regionId))}
-              </p>
-              <div className="panel-actions">
-                <PrimaryButton onClick={onContinue}>Continue</PrimaryButton>
-                <button type="button" className="btn-ghost" onClick={onClear}>
-                  Choose another region
-                </button>
-              </div>
-            </>
-          )}
+      ) : (
+        <div className="panel-selected">
+          <div className="panel-title-row">
+            <h2 className="panel-title">{selected.label}</h2>
+            <button type="button" className="btn-back" onClick={onClear}>
+              Change
+            </button>
+          </div>
+          <ul className="panel-facts" aria-label="What comes next">
+            {nextStepsFacts(getRegion(selected.regionId)).map((fact) => (
+              <li key={fact}>{fact}</li>
+            ))}
+          </ul>
+          <PrimaryButton onClick={onContinue}>Continue</PrimaryButton>
         </div>
-      </div>
-
-      <div className="panel-block panel-regionlist">
-        <RegionList
-          selected={
-            selected === null
-              ? null
-              : { regionId: selected.regionId, side: selected.side }
-          }
-          onSelect={onPick}
-        />
-      </div>
-
-      <div className="panel-block panel-how">
-        <h3 className="panel-how-title">How it works</h3>
-        <ol className="panel-how-list">
-          <li>
-            <span>1</span>
-            <span>A short safety screen</span>
-          </li>
-          <li>
-            <span>2</span>
-            <span>How irritable is it?</span>
-          </li>
-          <li>
-            <span>3</span>
-            <span>A graded plan with weekly check-ins</span>
-          </li>
-        </ol>
-      </div>
+      )}
     </section>
   )
 }

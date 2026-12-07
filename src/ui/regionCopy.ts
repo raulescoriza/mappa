@@ -1,13 +1,12 @@
 import type { Region } from '../domain/types'
 
-function questions(count: number): string {
-  return count === 1 ? '1 question' : `${count} questions`
-}
-
-// The "what comes next" line on the selection panel. The question counts come
-// from the region, so a region with 2 red flags never promises 5.
-export function nextStepsCopy(region: Region): string {
-  const safety = region.redFlags.length
-  const irritability = region.irritabilityQuestions.length
-  return `Next: a ${safety}-question safety screen, then ${questions(irritability)} on how irritable it is. About 1 minute.`
+// What comes after "Continue", as short facts shown as chips on the selection
+// panel. The counts come from the region, so a region with 2 red flags never
+// promises 5.
+export function nextStepsFacts(region: Region): string[] {
+  return [
+    `${region.redFlags.length} safety ${region.redFlags.length === 1 ? 'question' : 'questions'}`,
+    `${region.irritabilityQuestions.length} on irritability`,
+    '~1 min',
+  ]
 }

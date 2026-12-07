@@ -91,3 +91,29 @@ test('start over asks first, then goes back to the body map', async ({
     page.getByRole('heading', { name: 'Where does it hurt?' }).first(),
   ).toBeVisible()
 })
+
+test('a tap next to the body clears the picked region', async ({ page }) => {
+  await startDemo(page)
+  await page
+    .locator('svg.body-map')
+    .getByRole('button', { name: 'Left knee', exact: true })
+    .press('Enter')
+  await expect(page.getByRole('button', { name: 'Continue' })).toBeVisible()
+
+  await page.locator('.map-stage').click({ position: { x: 4, y: 4 } })
+
+  await expect(page.getByRole('button', { name: 'Continue' })).toBeHidden()
+})
+
+test('a region can be picked from the list', async ({ page }) => {
+  await startDemo(page)
+  await page.getByRole('button', { name: 'Pick from a list' }).click()
+
+  const dialog = page.getByRole('dialog', { name: 'Pick a region' })
+  await expect(dialog).toBeVisible()
+  await dialog.getByRole('button', { name: 'Left knee' }).click()
+
+  await expect(dialog).toBeHidden()
+  await expect(page.getByRole('heading', { name: 'Left knee' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Continue' })).toBeVisible()
+})

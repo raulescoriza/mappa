@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { BodyMap } from '../components/BodyMap'
 import { ConfirmDialog } from '../components/ConfirmDialog'
+import { RegionListDialog } from '../components/RegionListDialog'
 import { SelectionPanel, type PanelState } from '../components/SelectionPanel'
 import { shapeFor } from '../bodyMap/shapes'
 import type { BodyView, RegionSide } from '../bodyMap/shapes'
@@ -26,7 +27,7 @@ export function FlowStage({
   dispatch: Dispatch
 }) {
   // Screen-only state: which side of the body is shown, and whether the
-  // phone sheet shows the region list. Neither changes the flow.
+  // region list is open. Neither changes the flow.
   const [view, setView] = useState<BodyView>('front')
   const [listOpen, setListOpen] = useState(false)
   const [confirmingRestart, setConfirmingRestart] = useState(false)
@@ -35,8 +36,18 @@ export function FlowStage({
   const picked = state.step === 'map' ? (state.picked ?? null) : null
   const focus = focusOf(state)
 
-  const panelState: PanelState =
-    picked !== null ? 'selected' : listOpen ? 'list' : 'empty'
+  const panelState: PanelState = picked !== null ? 'selected' : 'empty'
+
+  // Escape clears the picked region, like tapping next to the body. The list
+  // dialog handles its own Escape, so this only listens while it is closed.
+  useEffect(() => {
+    if (picked === null || listOpen) return
+    function onKey(event: KeyboardEvent) {
+      if (event.key === 'Escape') dispatch({ type: 'CLEAR_PICK' })
+    }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [picked, listOpen, dispatch])
 
   function pick(regionId: string, side: RegionSide) {
     dispatch({ type: 'PICK_REGION', regionId, side })
@@ -62,7 +73,7 @@ export function FlowStage({
   }
 
   return (
-    <div className="map-shell">
+    <div className={`map-shell${picked !== null ? ' has-pick' : ''}`}>
       <header className="map-topbar">
         {onMap ? (
           <span className="map-logo">Mappa</span>
@@ -93,14 +104,16 @@ export function FlowStage({
           {onMap && (
             <div className="map-intro">
               <h1 className="map-title">Where does it hurt?</h1>
-              <p className="map-lede">Tap a region on the body</p>
-              <button
-                type="button"
-                className="map-picklist"
-                onClick={() => setListOpen(true)}
-              >
-                Pick from a list →
-              </button>
+              <p className="map-lede">
+                Tap the body, or
+                <button
+                  type="button"
+                  className="map-picklist"
+                  onClick={() => setListOpen(true)}
+                >
+                  Pick from a list
+                </button>
+              </p>
             </div>
           )}
 
@@ -117,6 +130,7 @@ export function FlowStage({
             interactive={onMap}
             onToggleView={toggleView}
             onSelect={(regionId, side) => pick(regionId, side)}
+            onClear={() => dispatch({ type: 'CLEAR_PICK' })}
           />
         </div>
 
@@ -133,7 +147,7 @@ export function FlowStage({
                       picked.regionId,
                   }
             }
-            onPick={pick}
+            onOpenList={() => setListOpen(true)}
             onContinue={() => {
               if (picked !== null)
                 dispatch({ type: 'SELECT_REGION', ...picked })
@@ -153,6 +167,13 @@ export function FlowStage({
           </RestartContext.Provider>
         )}
       </div>
+
+      <RegionListDialog
+        open={listOpen}
+        selected={picked}
+        onPick={pick}
+        onClose={() => setListOpen(false)}
+      />
 
       <ConfirmDialog
         open={confirmingRestart}
