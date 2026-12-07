@@ -1,4 +1,5 @@
 import { getRegion } from '../../domain/regions'
+import { shapeFor } from '../bodyMap/shapes'
 import { ProgressBar } from '../components/ProgressBar'
 import type { FlowEvent, FlowState } from '../flow'
 import { progressOf } from '../progress'
@@ -37,54 +38,61 @@ export function StepPanel({
       data-step={state.step}
     >
       {asking && progress !== null && <ProgressBar parts={progress} />}
-      {state.step === 'redFlags' && (
-        <RedFlagsScreen
-          region={getRegion(state.regionId)}
-          answers={state.answers.redFlags}
-          dispatch={dispatch}
-        />
-      )}
-      {state.step === 'scope' && (
-        <ScopeScreen
-          region={getRegion(state.regionId)}
-          answers={state.answers.scope}
-          dispatch={dispatch}
-        />
-      )}
-      {state.step === 'referral' && (
-        <ReferralScreen flag={state.flag} dispatch={dispatch} />
-      )}
-      {state.step === 'outOfScope' && (
-        <OutOfScopeScreen reason={state.reason} dispatch={dispatch} />
-      )}
-      {state.step === 'irritability' && (
-        <IrritabilityScreen
-          region={getRegion(state.regionId)}
-          answers={state.answers.irritability}
-          dispatch={dispatch}
-        />
-      )}
-      {state.step === 'plan' && (
-        <PlanScreen
-          region={getRegion(state.regionId)}
-          current={state.current}
-          lastDecision={state.lastDecision}
-          dispatch={dispatch}
-        />
-      )}
-      {state.step === 'checkIn' && (
-        <CheckInScreen
-          region={getRegion(state.regionId)}
-          current={state.current}
-          dispatch={dispatch}
-        />
-      )}
-      {!asking && (
-        <p className="app-footer">
-          Concept prototype. Not intended to diagnose, and not a substitute for
-          an assessment by a healthcare professional.
-        </p>
-      )}
+      {/* On the plan and the outcomes this is the scrolling area, so the
+          scrollbar and the fade stay inside the card's rounded corners. */}
+      <div className="panel-body">
+        {state.step === 'redFlags' && (
+          <RedFlagsScreen
+            region={getRegion(state.regionId)}
+            answers={state.answers.redFlags}
+            dispatch={dispatch}
+          />
+        )}
+        {state.step === 'scope' && (
+          <ScopeScreen
+            region={getRegion(state.regionId)}
+            answers={state.answers.scope}
+            dispatch={dispatch}
+          />
+        )}
+        {state.step === 'referral' && (
+          <ReferralScreen flag={state.flag} dispatch={dispatch} />
+        )}
+        {state.step === 'outOfScope' && (
+          <OutOfScopeScreen reason={state.reason} dispatch={dispatch} />
+        )}
+        {state.step === 'irritability' && (
+          <IrritabilityScreen
+            region={getRegion(state.regionId)}
+            answers={state.answers.irritability}
+            dispatch={dispatch}
+          />
+        )}
+        {state.step === 'plan' && (
+          <PlanScreen
+            region={getRegion(state.regionId)}
+            regionLabel={
+              shapeFor(state.regionId, state.side)?.label ?? state.regionId
+            }
+            current={state.current}
+            lastDecision={state.lastDecision}
+            dispatch={dispatch}
+          />
+        )}
+        {state.step === 'checkIn' && (
+          <CheckInScreen
+            region={getRegion(state.regionId)}
+            current={state.current}
+            dispatch={dispatch}
+          />
+        )}
+        {!asking && (
+          <p className="app-footer">
+            Concept prototype. Not intended to diagnose, and not a substitute
+            for an assessment by a healthcare professional.
+          </p>
+        )}
+      </div>
     </section>
   )
 }

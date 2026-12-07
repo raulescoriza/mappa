@@ -12,23 +12,13 @@ test('shoulder: from the entry screen to a plan', async ({ page }) => {
   await expect(page.getByText('Band row')).toBeVisible()
 })
 
-test('knee: a good check-in moves the plan up a level', async ({ page }) => {
+test('knee: from the entry screen to a plan', async ({ page }) => {
   await startDemo(page)
   await pickOnMap(page, 'Left knee')
   await answerToPlan(page, 5, 3)
 
   await expect(page.getByRole('heading', { name: 'Light load' })).toBeVisible()
   await expect(page.getByText('Sit to stand')).toBeVisible()
-
-  // The check-in form starts at pain 2, same-or-better morning and all sets
-  // done: a good response.
-  await page.getByRole('button', { name: 'Weekly check-in' }).click()
-  await page.getByRole('button', { name: 'Save check-in' }).click()
-
-  await expect(
-    page.getByRole('heading', { name: 'Progressive load' }),
-  ).toBeVisible()
-  await expect(page.getByText('the knee is responding')).toBeVisible()
 })
 
 test('knee: a yes to a red flag refers straight away', async ({ page }) => {

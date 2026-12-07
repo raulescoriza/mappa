@@ -1416,3 +1416,68 @@ html:has(dialog[open]) {
     padding: 22px 24px;
   }
 }
+
+/* Plan, check-in and outcomes: longer reads that scroll inside the card.
+   The scrollbar is thin and only shows while the pointer is over the card or
+   it is being scrolled; the content fades out at the top and bottom edges
+   instead of being cut by the rounded corners. */
+.panel-body {
+  display: contents;
+}
+
+.panel[data-step='referral'],
+.panel[data-step='outOfScope'],
+.panel[data-step='plan'],
+.panel[data-step='checkIn'] {
+  overflow: hidden;
+  padding: 0;
+}
+
+.panel[data-step='referral'] .panel-body,
+.panel[data-step='outOfScope'] .panel-body,
+.panel[data-step='plan'] .panel-body,
+.panel[data-step='checkIn'] .panel-body {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 20px 20px calc(24px + env(safe-area-inset-bottom, 0px));
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    #000 16px,
+    #000 calc(100% - 24px),
+    transparent 100%
+  );
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+
+.panel-body:hover,
+.panel-body:focus-within {
+  scrollbar-color: var(--line) transparent;
+}
+
+.panel-body::-webkit-scrollbar {
+  width: 6px;
+}
+
+.panel-body::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: transparent;
+}
+
+.panel-body:hover::-webkit-scrollbar-thumb {
+  background: var(--line);
+}
+
+@media (min-width: 768px) {
+  .panel[data-step='referral'] .panel-body,
+  .panel[data-step='outOfScope'] .panel-body,
+  .panel[data-step='plan'] .panel-body,
+  .panel[data-step='checkIn'] .panel-body {
+    padding: 28px 32px;
+  }
+}

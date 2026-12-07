@@ -39,8 +39,8 @@ export function CheckInScreen({
 
   return (
     <Screen
-      title="Weekly check-in"
-      step={4}
+      title="Next week's check-in"
+      eyebrow="Demo"
       tone="decision"
       onBack={() => dispatch({ type: 'BACK' })}
     >
