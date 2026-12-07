@@ -1,6 +1,6 @@
 // A bar in three parts, one per question step (safety, scope, irritability),
 // each filled as far as that step has been answered. Screen readers skip it:
-// "Step 1 of 4" and "Question 2 of 5" already say the same thing in words.
+// "Step 1 of 3" and "Question 2 of 5" already say the same thing in words.
 export function ProgressBar({ parts }: { parts: readonly number[] }) {
   return (
     <div className="progress-bar" aria-hidden="true">

@@ -22,7 +22,8 @@ Then six steps:
 5. **Plan** – the exercises of the current level with dosage, frequency and a plain-language cue.
    Video area is a placeholder ("Avatar demo · in development").
 6. **Weekly check-in** – the user reports symptom response; the app says level up / stay /
-   reduce load / level down and shows the new plan.
+   reduce load / level down and shows the new plan. Hidden in the UI until progress can be
+   saved between visits; the rules stay in the engine with their tests.
 
 ### Non-goals
 No backend, no accounts, no real videos, no analytics,

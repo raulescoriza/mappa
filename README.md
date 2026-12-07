@@ -5,7 +5,9 @@
 A clickable prototype of an assessment and exercise flow for body regions. You
 pick a region on a body map, answer a short
 safety screening, get a starting exercise level based on how irritable it is,
-and then a weekly check-in decides whether to progress, hold or reduce the load.
+and the plan shows the exercises for that level. The weekly check-in rules that
+progress, hold or reduce the load are built into the engine, but the check-in
+screen is hidden until progress can be saved between visits.
 
 It is a portfolio piece, not a medical product. It does not diagnose and is not a
 substitute for an assessment by a healthcare professional.
@@ -27,7 +29,8 @@ substitute for an assessment by a healthcare professional.
    majority. A tie counts as the more irritable category, which decides the
    starting level.
 5. **Plan**: the exercises of the current level, with dosage, frequency and a cue.
-6. **Weekly check-in** (each region sets its own thresholds; these are the
+6. **Weekly check-in** (in the engine and tested; the screen is hidden for now
+   because nothing is saved between visits. Each region sets its own thresholds; these are the
    current ones): pain during exercise of 4/10 or more, or a worse next
    morning in two sessions in a row, reduces the load (and drops a level if it
    happens again at the reduced load). Pain of 3/10 or less, a same-or-better next

@@ -1,6 +1,5 @@
 import { Chip } from '../components/Chip'
 import { ExerciseCard } from '../components/ExerciseCard'
-import { PrimaryButton } from '../components/PrimaryButton'
 import { Screen } from '../components/Screen'
 import type { CheckInDecision, LevelState, Region } from '../../domain/types'
 import type { FlowEvent } from '../flow'
@@ -9,11 +8,13 @@ type Dispatch = (event: FlowEvent) => void
 
 export function PlanScreen({
   region,
+  regionLabel,
   current,
   lastDecision,
   dispatch,
 }: {
   region: Region
+  regionLabel: string
   current: LevelState
   lastDecision?: CheckInDecision
   dispatch: Dispatch
@@ -33,7 +34,7 @@ export function PlanScreen({
   return (
     <Screen
       title={level.name}
-      step={4}
+      eyebrow={`Your plan · ${regionLabel}`}
       tone="decision"
       onBack={() => dispatch({ type: 'BACK' })}
     >
@@ -58,9 +59,6 @@ export function PlanScreen({
         />
       ))}
       <p className="plan-note">{region.planNote}</p>
-      <PrimaryButton onClick={() => dispatch({ type: 'SUBMIT_STEP' })}>
-        Weekly check-in
-      </PrimaryButton>
     </Screen>
   )
 }
