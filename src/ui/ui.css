@@ -1439,6 +1439,12 @@ html:has(dialog[open]) {
 }
 
 .plan-list {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.plan-list-scroll {
   flex: 1;
 }
 
@@ -1793,16 +1799,29 @@ html:has(dialog[open]) {
     display: none;
   }
 
-  /* The plan panel stops being a card and holds two: the list and the
-     detail, each scrolling on its own. */
+  /* On desktop the white card is the list itself, not the panel, so the
+     same card can slide to the left when a detail opens (view transition
+     "plan-list" below). */
+  .panel[data-step='plan'] {
+    background: none;
+    box-shadow: none;
+    overflow: visible;
+  }
+
+  .plan-list,
+  .exercise-pane {
+    border-radius: 20px;
+    background: var(--surface);
+    box-shadow: 0 12px 40px rgba(20, 32, 28, 0.1);
+    overflow: hidden;
+  }
+
+  /* With a detail open, the panel holds two cards, each scrolling on its
+     own. */
   .panel[data-step='plan']:has(.plan.has-detail) {
     align-self: stretch;
     max-width: none;
     margin: 0;
-    border-radius: 0;
-    background: none;
-    box-shadow: none;
-    overflow: visible;
   }
 
   .plan.has-detail {
@@ -1811,18 +1830,6 @@ html:has(dialog[open]) {
     grid-template-rows: minmax(0, 1fr);
     gap: clamp(24px, 3vw, 44px);
     padding-bottom: 8px;
-  }
-
-  .plan.has-detail .plan-list,
-  .exercise-pane {
-    border-radius: 20px;
-    background: var(--surface);
-    box-shadow: 0 12px 40px rgba(20, 32, 28, 0.1);
-  }
-
-  /* No fade here: it would also fade the card's own edges. */
-  .plan.has-detail .plan-list {
-    mask-image: none;
   }
 
   .plan.has-detail .exercise-media.is-thumb {
@@ -1836,7 +1843,6 @@ html:has(dialog[open]) {
   .exercise-pane {
     position: static;
     min-height: 0;
-    overflow: hidden;
   }
 
   .exercise-pane-scroll {
@@ -1910,5 +1916,182 @@ html:has(dialog[open]) {
 
   .exercise-pane-foot .btn-primary {
     width: auto;
+  }
+}
+
+/* View transitions -----------------------------------------------------------
+   viewTransition.ts sets html[data-transition] to open, close or next while
+   the browser animates between the old and the new screen. Each named element
+   below is animated on its own; everything else cross-fades. */
+.exercise-pane {
+  view-transition-name: exercise-detail;
+}
+
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: 350ms;
+  animation-timing-function: cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+html[data-transition='next']::view-transition-old(*),
+html[data-transition='next']::view-transition-new(*) {
+  animation-duration: 200ms;
+}
+
+@keyframes vt-out-left {
+  to {
+    opacity: 0;
+    transform: translateX(-40px);
+  }
+}
+
+@keyframes vt-in-left {
+  from {
+    opacity: 0;
+    transform: translateX(-40px);
+  }
+}
+
+@keyframes vt-in-right {
+  from {
+    opacity: 0;
+    transform: translateX(48px);
+  }
+}
+
+@keyframes vt-out-right {
+  to {
+    opacity: 0;
+    transform: translateX(48px);
+  }
+}
+
+@keyframes vt-content-out {
+  40%,
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes vt-content-in {
+  from,
+  40% {
+    opacity: 0;
+  }
+}
+
+@keyframes vt-push-in {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes vt-push-out {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes vt-under-out {
+  to {
+    opacity: 0.6;
+    transform: translateX(-25%);
+  }
+}
+
+@keyframes vt-under-in {
+  from {
+    opacity: 0.6;
+    transform: translateX(-25%);
+  }
+}
+
+/* Phone: a "push", as in iOS and Android. The detail page slides in from the
+   right while the plan underneath moves a little to the left; going back
+   does the reverse. */
+@media (max-width: 767.98px) {
+  html[data-transition='open']::view-transition-old(root) {
+    animation-name: vt-under-out;
+    animation-fill-mode: both;
+  }
+
+  html[data-transition='open']::view-transition-new(root),
+  html[data-transition='close']::view-transition-old(root) {
+    animation: none;
+    opacity: 0;
+  }
+
+  html[data-transition='close']::view-transition-new(root) {
+    animation-name: vt-under-in;
+  }
+
+  html[data-transition='open']::view-transition-new(exercise-detail) {
+    animation-name: vt-push-in;
+  }
+
+  html[data-transition='close']::view-transition-old(exercise-detail) {
+    animation-name: vt-push-out;
+    animation-fill-mode: both;
+  }
+}
+
+/* Desktop: the body fades out to the left, the list card slides from the
+   right column to the left one, and the detail card comes in from the
+   right. Closing plays it backwards. */
+@media (min-width: 768px) {
+  .map-column {
+    view-transition-name: body-stage;
+  }
+
+  .plan-list {
+    view-transition-name: plan-list;
+  }
+
+  /* The list changes width as it moves: show its pictures at their real
+     size, cut to the moving card, instead of stretching the text. */
+  ::view-transition-old(plan-list),
+  ::view-transition-new(plan-list) {
+    height: 100%;
+    object-fit: none;
+    object-position: left top;
+  }
+
+  /* The card's white stays solid while its content swaps: the old content
+     fades out in the first part of the move, the new one fades in after,
+     so the two layouts never show on top of each other. */
+  ::view-transition-image-pair(plan-list) {
+    overflow: hidden;
+    border-radius: 20px;
+    background: var(--surface);
+  }
+
+  ::view-transition-old(plan-list) {
+    animation-name: vt-content-out;
+  }
+
+  ::view-transition-new(plan-list) {
+    animation-name: vt-content-in;
+  }
+
+  html[data-transition='open']::view-transition-old(body-stage) {
+    animation-name: vt-out-left;
+    animation-fill-mode: both;
+  }
+
+  html[data-transition='close']::view-transition-new(body-stage) {
+    animation-name: vt-in-left;
+  }
+
+  html[data-transition='open']::view-transition-new(exercise-detail) {
+    animation-name: vt-in-right;
+    animation-delay: 120ms;
+    animation-fill-mode: both;
+  }
+
+  html[data-transition='close']::view-transition-old(exercise-detail) {
+    animation-name: vt-out-right;
+    animation-duration: 250ms;
+    animation-fill-mode: both;
   }
 }

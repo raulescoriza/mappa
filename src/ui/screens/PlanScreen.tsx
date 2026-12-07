@@ -7,6 +7,7 @@ import { Screen } from '../components/Screen'
 import type { CheckInDecision, LevelState, Region } from '../../domain/types'
 import type { FlowEvent } from '../flow'
 import { painGuide } from '../regionCopy'
+import { withViewTransition } from '../viewTransition'
 
 type Dispatch = (event: FlowEvent) => void
 
@@ -46,9 +47,15 @@ export function PlanScreen({
   // the render, because on a phone the list is hidden while a detail is open.
   const returnTo = useRef<string | null>(null)
 
+  // Every change of the open exercise is animated (ui.css, "View
+  // transitions"): opening and closing move the cards, Next cross-fades.
+  function openExercise(id: string) {
+    withViewTransition(openId === null ? 'open' : 'next', () => setOpenId(id))
+  }
+
   function close() {
     returnTo.current = openId
-    setOpenId(null)
+    withViewTransition('close', () => setOpenId(null))
   }
 
   useEffect(() => {
@@ -65,7 +72,7 @@ export function PlanScreen({
       if (event.key !== 'Escape') return
       if (document.querySelector('dialog[open]') !== null) return
       returnTo.current = openId
-      setOpenId(null)
+      withViewTransition('close', () => setOpenId(null))
     }
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
@@ -88,44 +95,46 @@ export function PlanScreen({
 
   return (
     <div className={`plan${open !== undefined ? ' has-detail' : ''}`}>
-      <div className="plan-list panel-scroll">
-        <Screen
-          title={level.name}
-          eyebrow={`Your plan · ${regionLabel}`}
-          tone="decision"
-          onBack={() => dispatch({ type: 'BACK' })}
-        >
-          <div className="chip-row">
-            <Chip variant="primary">Level {current.level}</Chip>
-            <Chip variant="neutral">{level.frequency}</Chip>
-            {current.load === 'reduced' && (
-              <Chip variant="accent">Reduced load</Chip>
+      <div className="plan-list">
+        <div className="plan-list-scroll panel-scroll">
+          <Screen
+            title={level.name}
+            eyebrow={`Your plan · ${regionLabel}`}
+            tone="decision"
+            onBack={() => dispatch({ type: 'BACK' })}
+          >
+            <div className="chip-row">
+              <Chip variant="primary">Level {current.level}</Chip>
+              <Chip variant="neutral">{level.frequency}</Chip>
+              {current.load === 'reduced' && (
+                <Chip variant="accent">Reduced load</Chip>
+              )}
+              <Chip variant="neutral">{exercises.length} exercises</Chip>
+            </div>
+            {message !== undefined && (
+              <p className={`plan-message tone-${messageTone}`}>{message}</p>
             )}
-            <Chip variant="neutral">{exercises.length} exercises</Chip>
-          </div>
-          {message !== undefined && (
-            <p className={`plan-message tone-${messageTone}`}>{message}</p>
-          )}
-          <ul className="exercise-items">
-            {exercises.map((exercise) => (
-              <ExerciseListItem
-                key={exercise.id}
-                ref={(button) => {
-                  if (button === null) items.current.delete(exercise.id)
-                  else items.current.set(exercise.id, button)
-                }}
-                name={exercise.name}
-                dosage={dosageOf(exercise.dosage)}
-                cue={exercise.cue}
-                media={exercise.media}
-                current={exercise.id === openId}
-                onOpen={() => setOpenId(exercise.id)}
-              />
-            ))}
-          </ul>
-          <p className="plan-note">{region.planNote}</p>
-        </Screen>
-        {footer}
+            <ul className="exercise-items">
+              {exercises.map((exercise) => (
+                <ExerciseListItem
+                  key={exercise.id}
+                  ref={(button) => {
+                    if (button === null) items.current.delete(exercise.id)
+                    else items.current.set(exercise.id, button)
+                  }}
+                  name={exercise.name}
+                  dosage={dosageOf(exercise.dosage)}
+                  cue={exercise.cue}
+                  media={exercise.media}
+                  current={exercise.id === openId}
+                  onOpen={() => openExercise(exercise.id)}
+                />
+              ))}
+            </ul>
+            <p className="plan-note">{region.planNote}</p>
+          </Screen>
+          {footer}
+        </div>
       </div>
 
       {open !== undefined && (
@@ -138,7 +147,7 @@ export function PlanScreen({
           stopLine={region.exerciseStopLine}
           next={next}
           onNext={() => {
-            if (next !== undefined) setOpenId(next.id)
+            if (next !== undefined) openExercise(next.id)
           }}
           onClose={close}
         />
