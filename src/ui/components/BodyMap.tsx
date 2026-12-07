@@ -130,6 +130,7 @@ export function BodyMap({
   interactive = true,
   onToggleView,
   onSelect,
+  onClear,
 }: {
   view: BodyView
   selected: Spot | null
@@ -137,6 +138,7 @@ export function BodyMap({
   interactive?: boolean
   onToggleView: (view: BodyView) => void
   onSelect: (regionId: RegionId, side: RegionSide, label: string) => void
+  onClear?: () => void
 }) {
   const [hoveredId, setHoveredId] = useState<string | null>(null)
 
@@ -150,7 +152,10 @@ export function BodyMap({
         : null
 
   const hint =
-    hinted ?? (selected !== null ? 'Selected.' : 'Tap a region on the body.')
+    hinted ??
+    (selected !== null
+      ? `${shapeFor(selected.regionId, selected.side)?.label ?? 'Region'} selected.`
+      : 'Tap a region on the body.')
 
   // The zoom is pure CSS: the point to zoom to is passed as two custom
   // properties, and `.is-zoomed` turns the transform on.
@@ -170,23 +175,14 @@ export function BodyMap({
 
   return (
     <div className="map">
-      {interactive && (
-        <div className="map-toggle" role="group" aria-label="Body view">
-          {views.map((target) => (
-            <button
-              key={target}
-              type="button"
-              className={view === target ? 'on' : undefined}
-              aria-pressed={view === target}
-              onClick={() => onToggleView(target)}
-            >
-              {target === 'front' ? 'Front' : 'Back'}
-            </button>
-          ))}
-        </div>
-      )}
-
-      <div className="map-stage">
+      {/* A tap next to the body, outside any region, clears the pick. */}
+      <div
+        className="map-stage"
+        onClick={(event) => {
+          const target = event.target as Element
+          if (interactive && target.closest('.region-hit') === null) onClear?.()
+        }}
+      >
         <div className="map-svg-wrap">
           <svg
             className={`body-map${zoomStyle !== undefined ? ' is-zoomed' : ''}`}
@@ -255,11 +251,27 @@ export function BodyMap({
         </div>
 
         {interactive && (
-          <p className="map-hint" aria-live="polite">
+          <p className="visually-hidden" aria-live="polite">
             {hint}
           </p>
         )}
       </div>
+
+      {interactive && (
+        <div className="map-toggle" role="group" aria-label="Body view">
+          {views.map((target) => (
+            <button
+              key={target}
+              type="button"
+              className={view === target ? 'on' : undefined}
+              aria-pressed={view === target}
+              onClick={() => onToggleView(target)}
+            >
+              {target === 'front' ? 'Front' : 'Back'}
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   )
 }

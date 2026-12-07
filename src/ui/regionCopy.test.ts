@@ -2,26 +2,26 @@ import { describe, expect, it } from 'vitest'
 
 import { shoulder } from '../domain/regions/shoulder'
 import { fakeNeck } from '../test/fakeNeck'
-import { nextStepsCopy } from './regionCopy'
+import { nextStepsFacts } from './regionCopy'
 
-describe('nextStepsCopy', () => {
-  it('keeps the exact shoulder wording the app had before', () => {
-    expect(nextStepsCopy(shoulder)).toBe(
-      'Next: a 5-question safety screen, then 3 questions on how irritable it is. About 1 minute.',
-    )
+describe('nextStepsFacts', () => {
+  it('names the shoulder question counts', () => {
+    expect(nextStepsFacts(shoulder)).toEqual([
+      '5 safety questions',
+      '3 on irritability',
+      '~1 min',
+    ])
   })
 
   it("counts another region's own questions", () => {
-    expect(nextStepsCopy(fakeNeck)).toBe(
-      'Next: a 2-question safety screen, then 2 questions on how irritable it is. About 1 minute.',
-    )
+    expect(nextStepsFacts(fakeNeck).slice(0, 2)).toEqual([
+      '2 safety questions',
+      '2 on irritability',
+    ])
   })
 
-  it('says "1 question", not "1 questions"', () => {
-    const oneQuestion = {
-      ...fakeNeck,
-      irritabilityQuestions: fakeNeck.irritabilityQuestions.slice(0, 1),
-    }
-    expect(nextStepsCopy(oneQuestion)).toContain('then 1 question on')
+  it('says "1 safety question", not "1 safety questions"', () => {
+    const oneQuestion = { ...fakeNeck, redFlags: fakeNeck.redFlags.slice(0, 1) }
+    expect(nextStepsFacts(oneQuestion)[0]).toBe('1 safety question')
   })
 })
