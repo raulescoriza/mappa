@@ -39,6 +39,7 @@ interface RegionProps {
   interactive: boolean
   enabled: boolean
   selected: boolean
+  previewed: boolean
   onSelect: (shape: RegionShape) => void
   onHover: (shape: RegionShape | null) => void
 }
@@ -53,6 +54,7 @@ function RegionGlyph({
   interactive,
   enabled,
   selected,
+  previewed,
   onSelect,
   onHover,
 }: RegionProps) {
@@ -88,7 +90,7 @@ function RegionGlyph({
     <g
       className={`map-region${soon ? ' is-soon' : ''}${
         selected ? ' is-selected' : ''
-      }`}
+      }${previewed ? ' is-preview' : ''}`}
     >
       {interactive && <circle {...hitProps} />}
       {enabled ? (
@@ -112,10 +114,12 @@ type Spot = { regionId: string; side: RegionSide }
 // The body map. On the map step it is interactive: regions can be tapped or
 // focused, and the front / back toggle and the hint are shown. On the later
 // steps it is a picture only (hidden from screen readers, since the panel
-// names the region) and zooms to `focus`.
+// names the region) and zooms to `focus`. `preview` lights a spot without
+// selecting it, while the region list has that option under the pointer.
 export function BodyMap({
   view,
   selected,
+  preview = null,
   focus = null,
   interactive = true,
   onToggleView,
@@ -124,6 +128,7 @@ export function BodyMap({
 }: {
   view: BodyView
   selected: Spot | null
+  preview?: Spot | null
   focus?: Spot | null
   interactive?: boolean
   onToggleView: (view: BodyView) => void
@@ -220,6 +225,11 @@ export function BodyMap({
                     selected !== null &&
                     selected.regionId === shape.regionId &&
                     selected.side === shape.side
+                  }
+                  previewed={
+                    preview !== null &&
+                    preview.regionId === shape.regionId &&
+                    preview.side === shape.side
                   }
                   onSelect={press}
                   onHover={(target) => setHoveredId(target?.id ?? null)}

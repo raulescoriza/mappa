@@ -807,18 +807,21 @@ button {
 }
 
 .map-region:not(.is-soon):focus-within .spot-glow,
-.map-region.is-selected .spot-glow {
+.map-region.is-selected .spot-glow,
+.map-region.is-preview .spot-glow {
   fill: url(#mappa-glow-active);
 }
 
 .map-region:not(.is-soon):focus-within .spot-ring,
-.map-region.is-selected .spot-ring {
+.map-region.is-selected .spot-ring,
+.map-region.is-preview .spot-ring {
   stroke: var(--accent);
   stroke-opacity: 0.75;
 }
 
 .map-region:not(.is-soon):focus-within .spot-core,
-.map-region.is-selected .spot-core {
+.map-region.is-selected .spot-core,
+.map-region.is-preview .spot-core {
   fill: var(--accent);
   fill-opacity: 0.9;
 }
@@ -835,6 +838,10 @@ button {
 
 .map-region.is-selected .region-label {
   opacity: 0;
+}
+
+.map-region.is-preview .region-label {
+  opacity: 1;
 }
 
 /* Selection panel / bottom sheet -------------------------------------------
@@ -928,7 +935,8 @@ button {
 /* The heading block fades in each time it changes (coach mark -> region,
    or one region -> another). */
 .panel-intro,
-.panel-selected {
+.panel-selected,
+.panel-list {
   animation: panel-fade-in 260ms ease-out;
 }
 
@@ -950,69 +958,84 @@ button {
   list-style: none;
   margin: 0;
   padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+  border-top: 1px solid var(--line);
 }
 
+/* One row per region, head to toe: the name, then Right / Left (or one
+   button for a midline region), or "Coming soon". */
 .region-list-item {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.region-list-name {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  width: 100%;
-  font-size: 16px;
-  font-weight: 600;
-  color: var(--ink);
-  text-align: left;
-  border: 0;
-  background: none;
-  padding: 0;
-  cursor: default;
+  gap: 12px;
+  min-height: 52px;
+  border-bottom: 1px solid var(--line);
+  font-size: 17px;
 }
 
-.region-list-item.is-available .region-list-name {
-  color: var(--primary);
+.region-list-name {
+  font-weight: 600;
+  color: var(--ink);
 }
 
 .region-list-item.is-soon .region-list-name {
+  font-weight: 400;
   color: var(--muted);
-  font-weight: 500;
+}
+
+.region-list-soon {
+  color: var(--muted);
+  font-size: 14px;
 }
 
 .region-list-sides {
   display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding-left: 12px;
-  border-left: 2px solid var(--line);
+  gap: 8px;
 }
 
+/* 44 px tall with the row's padding, so each one is easy to tap. */
 .region-list-side {
-  text-align: left;
-  border: 0;
-  border-radius: 12px;
-  padding: 10px 14px;
-  background: var(--primary-soft);
+  min-height: 40px;
+  min-width: 64px;
+  border: 1.5px solid var(--primary);
+  border-radius: 999px;
+  padding: 7px 16px;
+  background: var(--surface);
   color: var(--primary);
   font-size: 15px;
   font-weight: 600;
   cursor: pointer;
 }
 
-.region-list-side:hover {
-  background: #cfe6df;
+.region-list-side:hover,
+.region-list-side:focus-visible,
+.region-list-side.is-selected {
+  background: var(--primary);
+  color: #fff;
 }
 
-.region-list-side.is-selected {
-  background: var(--accent);
-  color: #fff;
+/* The list inside the panel (from 768 px). */
+.panel-list-back {
+  border: 0;
+  background: none;
+  padding: 8px 0;
+  margin: -8px 0 6px;
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.panel-list-back:hover {
+  color: var(--ink);
+}
+
+.panel-list .panel-title {
+  margin-bottom: 22px;
+}
+
+.panel-list .panel-title:focus {
+  outline: none;
 }
 
 /* >= 768px: two columns, the panel becomes a scrolling side panel. */
@@ -1060,7 +1083,8 @@ button {
      body, like a tutorial hint. The block sits a little above the middle
      (the optical centre) and away from the body so the arrow has room. */
   .panel[data-state='empty'],
-  .panel[data-state='selected'] {
+  .panel[data-state='selected'],
+  .panel[data-state='list'] {
     align-self: center;
     margin-bottom: 14vh;
     padding: 0 8px 0 clamp(24px, 5vw, 80px);
@@ -1119,6 +1143,19 @@ button {
     stroke-linejoin: round;
   }
 
+  .panel[data-state='list'] {
+    margin-bottom: 6vh;
+  }
+
+  .panel-list {
+    max-width: 440px;
+  }
+
+  .panel[data-state='list'] .panel-title {
+    font-size: clamp(32px, 3.2vw, 44px);
+    line-height: 1.05;
+  }
+
   .panel[data-state='selected'] .panel-next {
     margin-top: 30px;
   }
@@ -1135,7 +1172,8 @@ button {
 
 @media (prefers-reduced-motion: reduce) {
   .panel-intro,
-  .panel-selected {
+  .panel-selected,
+  .panel-list {
     animation: none;
   }
 

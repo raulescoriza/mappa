@@ -1,6 +1,12 @@
 import { expect, test } from '@playwright/test'
 
-import { answerEach, answerToPlan, pickOnMap, startDemo } from './helpers'
+import {
+  answerEach,
+  answerToPlan,
+  pickOnMap,
+  regionList,
+  startDemo,
+} from './helpers'
 
 test('shoulder: from the entry screen to a plan', async ({ page }) => {
   await startDemo(page)
@@ -169,11 +175,11 @@ test('a region can be picked from the list', async ({ page }) => {
   await startDemo(page)
   await page.getByRole('button', { name: 'Pick from a list' }).click()
 
-  const dialog = page.getByRole('dialog', { name: 'Pick a region' })
-  await expect(dialog).toBeVisible()
-  await dialog.getByRole('button', { name: 'Left knee' }).click()
+  const list = regionList(page)
+  await expect(list).toBeVisible()
+  await list.getByRole('button', { name: 'Left knee' }).click()
 
-  await expect(dialog).toBeHidden()
+  await expect(list).toBeHidden()
   await expect(page.getByRole('heading', { name: 'Left knee' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Continue' })).toBeVisible()
 })
@@ -187,8 +193,7 @@ test('"pick another region" switches the picked region', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Left knee' })).toBeVisible()
 
   await page.getByRole('button', { name: 'pick another region' }).click()
-  const dialog = page.getByRole('dialog', { name: 'Pick a region' })
-  await dialog.getByRole('button', { name: 'Right shoulder' }).click()
+  await regionList(page).getByRole('button', { name: 'Right shoulder' }).click()
 
   await expect(
     page.getByRole('heading', { name: 'Right shoulder' }),
@@ -196,18 +201,67 @@ test('"pick another region" switches the picked region', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Continue' })).toBeVisible()
 })
 
-test('a tap outside the region list closes it', async ({ page }) => {
-  await startDemo(page)
-  await page.getByRole('button', { name: 'Pick from a list' }).click()
+test.describe('phone', () => {
+  test.use({ viewport: { width: 390, height: 844 } })
 
-  const dialog = page.getByRole('dialog', { name: 'Pick a region' })
-  await expect(dialog).toBeVisible()
+  test('a tap outside the region list closes it', async ({ page }) => {
+    await startDemo(page)
+    await page.getByRole('button', { name: 'Pick from a list' }).click()
 
-  // Inside the list: it stays open.
-  await dialog.getByRole('heading', { name: 'Pick a region' }).click()
-  await expect(dialog).toBeVisible()
+    const dialog = page.getByRole('dialog', { name: 'Pick a region' })
+    await expect(dialog).toBeVisible()
 
-  // The dimmed page in the top-left corner: it closes.
-  await page.mouse.click(5, 5)
-  await expect(dialog).toBeHidden()
+    // Inside the list: it stays open.
+    await dialog.getByRole('heading', { name: 'Pick a region' }).click()
+    await expect(dialog).toBeVisible()
+
+    // The dimmed page in the top-left corner: it closes.
+    await page.mouse.click(5, 5)
+    await expect(dialog).toBeHidden()
+  })
+})
+
+test.describe('desktop', () => {
+  test.use({ viewport: { width: 1280, height: 800 } })
+
+  test('the region list opens in the panel, Back and Escape close it', async ({
+    page,
+  }) => {
+    await startDemo(page)
+    await page.getByRole('button', { name: 'Pick from a list' }).click()
+
+    const list = page.getByRole('region', { name: 'Pick a region' })
+    await expect(list).toBeVisible()
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+    await expect(
+      list.getByRole('heading', { name: 'Pick a region' }),
+    ).toBeFocused()
+
+    await list.getByRole('button', { name: 'Back' }).click()
+    await expect(list).toBeHidden()
+    await expect(
+      page.getByRole('heading', { name: 'Where does it hurt?' }),
+    ).toBeVisible()
+
+    await page.getByRole('button', { name: 'Pick from a list' }).click()
+    await expect(list).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(list).toBeHidden()
+  })
+
+  test('hovering a list option lights its spot on the body', async ({
+    page,
+  }) => {
+    await startDemo(page)
+    await page.getByRole('button', { name: 'Pick from a list' }).click()
+
+    await page
+      .getByRole('region', { name: 'Pick a region' })
+      .getByRole('button', { name: 'Right shoulder' })
+      .hover()
+
+    await expect(page.locator('.map-region.is-preview')).toHaveCount(1)
+    // Lit, not picked: the panel still shows the list.
+    await expect(page.getByRole('button', { name: 'Continue' })).toHaveCount(0)
+  })
 })

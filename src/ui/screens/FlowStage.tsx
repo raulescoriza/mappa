@@ -8,6 +8,8 @@ import type { BodyView, RegionSide } from '../bodyMap/shapes'
 import { focusOf, type FlowEvent, type FlowState } from '../flow'
 import { CASE_STUDY_URL } from '../links'
 import { RestartContext } from '../restart'
+import { useMediaQuery, WIDE } from '../useMediaQuery'
+import type { SelectedRegion } from '../components/RegionList'
 import { StepPanel } from './StepPanel'
 
 type Dispatch = (event: FlowEvent) => void
@@ -30,28 +32,48 @@ export function FlowStage({
   // region list is open. Neither changes the flow.
   const [view, setView] = useState<BodyView>('front')
   const [listOpen, setListOpen] = useState(false)
+  // The list option under the pointer, lit on the body without picking it.
+  const [preview, setPreview] = useState<SelectedRegion>(null)
+  // From 768 px the list opens inside the panel; on a phone, in a sheet.
+  const wide = useMediaQuery(WIDE)
+  const inlineList = listOpen && wide
   const [confirmingRestart, setConfirmingRestart] = useState(false)
 
   const onMap = state.step === 'map'
   const picked = state.step === 'map' ? (state.picked ?? null) : null
   const focus = focusOf(state)
 
-  const panelState: PanelState = picked !== null ? 'selected' : 'empty'
+  const panelState: PanelState = inlineList
+    ? 'list'
+    : picked !== null
+      ? 'selected'
+      : 'empty'
 
-  // Escape clears the picked region, like tapping next to the body. The list
-  // dialog handles its own Escape, so this only listens while it is closed.
+  // Escape closes the list in the panel, or else clears the picked region,
+  // like tapping next to the body. The phone's list sheet handles its own
+  // Escape, so nothing listens while it is open.
   useEffect(() => {
-    if (picked === null || listOpen) return
+    if (listOpen && !wide) return
+    if (!inlineList && picked === null) return
     function onKey(event: KeyboardEvent) {
-      if (event.key === 'Escape') dispatch({ type: 'CLEAR_PICK' })
+      if (event.key !== 'Escape') return
+      if (inlineList) {
+        setListOpen(false)
+        setPreview(null)
+      } else dispatch({ type: 'CLEAR_PICK' })
     }
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
-  }, [picked, listOpen, dispatch])
+  }, [picked, listOpen, wide, inlineList, dispatch])
+
+  function closeList() {
+    setListOpen(false)
+    setPreview(null)
+  }
 
   function pick(regionId: string, side: RegionSide) {
     dispatch({ type: 'PICK_REGION', regionId, side })
-    setListOpen(false)
+    closeList()
   }
 
   // Going back to the body map from any later step loses the answers, so it
@@ -69,7 +91,7 @@ export function FlowStage({
     if (next === view) return
     setView(next)
     dispatch({ type: 'CLEAR_PICK' })
-    setListOpen(false)
+    closeList()
   }
 
   return (
@@ -126,6 +148,7 @@ export function FlowStage({
           <BodyMap
             view={onMap ? view : 'front'}
             selected={onMap ? picked : focus}
+            preview={onMap ? preview : null}
             focus={focus}
             interactive={onMap}
             onToggleView={toggleView}
@@ -148,6 +171,9 @@ export function FlowStage({
                   }
             }
             onOpenList={() => setListOpen(true)}
+            onCloseList={closeList}
+            onPick={pick}
+            onPreview={setPreview}
             onContinue={() => {
               if (picked !== null)
                 dispatch({ type: 'SELECT_REGION', ...picked })
@@ -168,10 +194,10 @@ export function FlowStage({
       </div>
 
       <RegionListDialog
-        open={listOpen}
+        open={listOpen && !wide}
         selected={picked}
         onPick={pick}
-        onClose={() => setListOpen(false)}
+        onClose={closeList}
       />
 
       <ConfirmDialog
