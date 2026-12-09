@@ -178,6 +178,24 @@ test('a region can be picked from the list', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Continue' })).toBeVisible()
 })
 
+test('"pick another region" switches the picked region', async ({ page }) => {
+  await startDemo(page)
+  await page
+    .locator('svg.body-map')
+    .getByRole('button', { name: 'Left knee', exact: true })
+    .press('Enter')
+  await expect(page.getByRole('heading', { name: 'Left knee' })).toBeVisible()
+
+  await page.getByRole('button', { name: 'pick another region' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Pick a region' })
+  await dialog.getByRole('button', { name: 'Right shoulder' }).click()
+
+  await expect(
+    page.getByRole('heading', { name: 'Right shoulder' }),
+  ).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Continue' })).toBeVisible()
+})
+
 test('a tap outside the region list closes it', async ({ page }) => {
   await startDemo(page)
   await page.getByRole('button', { name: 'Pick from a list' }).click()

@@ -906,32 +906,37 @@ button {
   font-size: 15px;
 }
 
-/* "5 questions on safety · 3 on irritability · About 1 minute" as chips:
-   quicker to scan than a sentence. */
-.panel-title-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.panel-facts {
+/* After a pick: Continue, with the list as the quiet alternative beside it. */
+.panel-next {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  margin: 10px 0 16px;
-  padding: 0;
-  list-style: none;
+  align-items: center;
+  gap: 10px 18px;
+  margin-top: 16px;
 }
 
-.panel-facts li {
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: var(--bg);
-  border: 1px solid var(--line);
+.panel-next .btn-primary {
+  width: auto;
+  padding: 14px 36px;
+}
+
+.panel-alt {
   color: var(--muted);
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 15px;
+}
+
+/* The heading block fades in each time it changes (coach mark -> region,
+   or one region -> another). */
+.panel-intro,
+.panel-selected {
+  animation: panel-fade-in 260ms ease-out;
+}
+
+@keyframes panel-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
 }
 
 .panel-actions {
@@ -1054,7 +1059,8 @@ button {
   /* Before a pick: no box, a large heading and a hand-drawn arrow toward the
      body, like a tutorial hint. The block sits a little above the middle
      (the optical centre) and away from the body so the arrow has room. */
-  .panel[data-state='empty'] {
+  .panel[data-state='empty'],
+  .panel[data-state='selected'] {
     align-self: center;
     margin-bottom: 14vh;
     padding: 0 8px 0 clamp(24px, 5vw, 80px);
@@ -1067,12 +1073,14 @@ button {
     display: block;
   }
 
-  .panel[data-state='empty'] .panel-title {
+  .panel[data-state='empty'] .panel-title,
+  .panel[data-state='selected'] .panel-title {
     font-size: clamp(40px, 4vw, 56px);
     line-height: 1.05;
   }
 
-  .panel[data-state='empty'] .panel-lede {
+  .panel[data-state='empty'] .panel-lede,
+  .panel[data-state='selected'] .panel-lede {
     position: relative;
     margin-top: 22px;
     font-size: 19px;
@@ -1111,13 +1119,26 @@ button {
     stroke-linejoin: round;
   }
 
-  .panel[data-state='selected'] {
-    align-self: center;
-    max-width: 480px;
+  .panel[data-state='selected'] .panel-next {
+    margin-top: 30px;
+  }
+
+  .panel[data-state='selected'] .panel-next .btn-primary {
+    padding: 15px 40px;
+    font-size: 17px;
+  }
+
+  .panel[data-state='selected'] .panel-alt {
+    font-size: 16px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .panel-intro,
+  .panel-selected {
+    animation: none;
+  }
+
   .map-zoom,
   .panel,
   .map-region .spot-glow,

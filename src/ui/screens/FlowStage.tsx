@@ -152,7 +152,6 @@ export function FlowStage({
               if (picked !== null)
                 dispatch({ type: 'SELECT_REGION', ...picked })
             }}
-            onClear={() => dispatch({ type: 'CLEAR_PICK' })}
           />
         ) : (
           <RestartContext.Provider
