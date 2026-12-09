@@ -43,3 +43,11 @@ export async function answerToPlan(page: Page, redFlags = 5, scope = 2) {
   await answerEach(page, Array(scope).fill('No'))
   await answerEach(page, ['No', 'Rarely', 'Minutes'])
 }
+
+// The region list: a sheet (dialog) on a phone, a part of the panel from
+// 768 px. Both are named by their "Pick a region" heading.
+export function regionList(page: Page) {
+  return page
+    .getByRole('dialog', { name: 'Pick a region' })
+    .or(page.getByRole('region', { name: 'Pick a region' }))
+}

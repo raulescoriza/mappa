@@ -3,6 +3,10 @@ import { expect, test, type Page } from '@playwright/test'
 
 import { answerToPlan, pickOnMap, startDemo } from './helpers'
 
+// With reduced motion the panel text appears without its fade-in, so the
+// scan measures the real colours, not a half-transparent frame.
+test.use({ reducedMotion: 'reduce' })
+
 // Automated accessibility scan (WCAG 2 A and AA rules) on the main screens.
 // It catches problems like missing labels or low contrast; it does not
 // replace trying the app with a keyboard and a screen reader.
