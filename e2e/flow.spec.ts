@@ -177,3 +177,19 @@ test('a region can be picked from the list', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Left knee' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Continue' })).toBeVisible()
 })
+
+test('a tap outside the region list closes it', async ({ page }) => {
+  await startDemo(page)
+  await page.getByRole('button', { name: 'Pick from a list' }).click()
+
+  const dialog = page.getByRole('dialog', { name: 'Pick a region' })
+  await expect(dialog).toBeVisible()
+
+  // Inside the list: it stays open.
+  await dialog.getByRole('heading', { name: 'Pick a region' }).click()
+  await expect(dialog).toBeVisible()
+
+  // The dimmed page in the top-left corner: it closes.
+  await page.mouse.click(5, 5)
+  await expect(dialog).toBeHidden()
+})

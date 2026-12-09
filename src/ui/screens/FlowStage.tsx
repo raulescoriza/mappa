@@ -105,13 +105,13 @@ export function FlowStage({
             <div className="map-intro">
               <h1 className="map-title">Where does it hurt?</h1>
               <p className="map-lede">
-                Tap the body, or
+                Tap the body, or{' '}
                 <button
                   type="button"
                   className="map-picklist"
                   onClick={() => setListOpen(true)}
                 >
-                  Pick from a list
+                  pick from a list
                 </button>
               </p>
             </div>

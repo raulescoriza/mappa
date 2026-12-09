@@ -1,18 +1,19 @@
 import { useState } from 'react'
 import type { CSSProperties, KeyboardEvent } from 'react'
+import bodyBack from '../../assets/body-back.webp'
+import bodyFront from '../../assets/body-front.webp'
 import { isRegisteredRegion } from '../../domain/regions'
 import {
+  BODY_HEIGHT,
   BODY_VIEWBOX,
+  BODY_WIDTH,
   shapeFor,
   shapesForView,
   sideMarkers,
-  silhouette,
   zoomPoint,
 } from '../bodyMap/shapes'
 import type {
   BodyView,
-  DotShape,
-  PathShape,
   RegionId,
   RegionShape,
   RegionSide,
@@ -43,9 +44,10 @@ interface RegionProps {
 }
 
 // A single interactive (or coming-soon) region: a transparent hit target that
-// is at least 44 px at the rendered size, the visible shape, and a hover /
-// focus label anchored to the body. When the map is not interactive, only the
-// shape is drawn.
+// is at least 44 px at the rendered size, the visible spot, and a hover /
+// focus label anchored to the body. An available region is a soft glow with a
+// ring and a dot (green, orange when hovered or picked); a coming-soon one is
+// a small grey dot. When the map is not interactive, only the spot is drawn.
 function RegionGlyph({
   shape,
   interactive,
@@ -55,13 +57,14 @@ function RegionGlyph({
   onHover,
 }: RegionProps) {
   const { x, y, anchor } = labelPlacement(shape)
+  const { cx, cy } = shape.center
   const soon = !enabled
   const label = soon ? `${shape.name} – coming soon` : shape.label
 
   const hitProps = {
     className: 'region-hit',
-    cx: shape.center.cx,
-    cy: shape.center.cy,
+    cx,
+    cy,
     r: shape.hitR,
     role: 'button' as const,
     tabIndex: 0,
@@ -83,32 +86,19 @@ function RegionGlyph({
 
   return (
     <g
-      className={`map-region map-region--${shape.kind}${soon ? ' is-soon' : ''}${
+      className={`map-region${soon ? ' is-soon' : ''}${
         selected ? ' is-selected' : ''
       }`}
     >
-      {selected && (
-        <circle
-          className="region-glow"
-          cx={shape.center.cx}
-          cy={shape.center.cy}
-          r={shape.hitR + 8}
-        />
-      )}
       {interactive && <circle {...hitProps} />}
-      {shape.kind === 'path' ? (
-        <path
-          className="region-shape"
-          d={(shape as PathShape).path}
-          clipPath="url(#mappa-body-clip)"
-        />
+      {enabled ? (
+        <>
+          <circle className="spot-glow" cx={cx} cy={cy} r={shape.hitR} />
+          <circle className="spot-ring" cx={cx} cy={cy} r={shape.hitR * 0.45} />
+          <circle className="spot-core" cx={cx} cy={cy} r={shape.hitR * 0.16} />
+        </>
       ) : (
-        <circle
-          className="region-dot"
-          cx={(shape as DotShape).center.cx}
-          cy={(shape as DotShape).center.cy}
-          r={(shape as DotShape).r}
-        />
+        <circle className="region-dot" cx={cx} cy={cy} r={3} />
       )}
       <text className="region-label" x={x} y={y} textAnchor={anchor}>
         {label}
@@ -157,15 +147,19 @@ export function BodyMap({
       ? `${shapeFor(selected.regionId, selected.side)?.label ?? 'Region'} selected.`
       : 'Tap a region on the body.')
 
-  // The zoom is pure CSS: the point to zoom to is passed as two custom
-  // properties, and `.is-zoomed` turns the transform on.
+  // The zoom is pure CSS: the point to zoom to and the middle of the picture
+  // are passed as custom properties, and `.is-zoomed` turns the transform on.
   const shape =
     focus === null ? undefined : shapeFor(focus.regionId, focus.side)
   const point = shape === undefined ? undefined : zoomPoint(shape.center)
   const zoomStyle =
     point === undefined
       ? undefined
-      : ({ '--zx': point.cx, '--zy': point.cy } as CSSProperties)
+      : ({
+          '--zx': point.cx,
+          '--zy': point.cy,
+          '--zmid': BODY_WIDTH / 2,
+        } as CSSProperties)
 
   function press(shape: RegionShape) {
     if (isRegisteredRegion(shape.regionId)) {
@@ -192,21 +186,29 @@ export function BodyMap({
             aria-hidden={interactive ? undefined : true}
           >
             <defs>
-              <clipPath id="mappa-body-clip">
-                <path d={silhouette.body} />
-              </clipPath>
+              {/* The spot glows: green while waiting, orange when active. */}
+              <radialGradient id="mappa-glow-idle">
+                <stop offset="0" className="glow-idle" stopOpacity="0.28" />
+                <stop offset="0.55" className="glow-idle" stopOpacity="0.1" />
+                <stop offset="1" className="glow-idle" stopOpacity="0" />
+              </radialGradient>
+              <radialGradient id="mappa-glow-active">
+                <stop offset="0" className="glow-active" stopOpacity="0.6" />
+                <stop offset="0.45" className="glow-active" stopOpacity="0.3" />
+                <stop offset="1" className="glow-active" stopOpacity="0" />
+              </radialGradient>
             </defs>
 
             <g className="map-zoom" style={zoomStyle}>
-              <g className="map-silhouette">
-                <path d={silhouette.body} />
-                <ellipse
-                  cx={silhouette.head.cx}
-                  cy={silhouette.head.cy}
-                  rx={silhouette.head.rx}
-                  ry={silhouette.head.ry}
-                />
-              </g>
+              <image
+                className="map-body"
+                aria-hidden="true"
+                href={view === 'back' ? bodyBack : bodyFront}
+                x={0}
+                y={0}
+                width={BODY_WIDTH}
+                height={BODY_HEIGHT}
+              />
 
               {shapes.map((shape) => (
                 <RegionGlyph
@@ -240,8 +242,8 @@ export function BodyMap({
             {view === 'back' && (
               <text
                 className="map-back-note"
-                x="100"
-                y="240"
+                x={BODY_WIDTH / 2}
+                y="250"
                 textAnchor="middle"
               >
                 Back view coming soon

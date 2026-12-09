@@ -36,7 +36,7 @@ describe('every registered region', () => {
       const item = regionList.find((entry) => entry.regionId === id)
       expect(item).toBeDefined()
       for (const side of item!.sides) {
-        expect(shapeFor(id, side)?.kind).toBe('path')
+        expect(shapeFor(id, side)).toBeDefined()
       }
     },
   )
@@ -54,12 +54,24 @@ describe('shapeFor', () => {
 
 describe('zoomPoint', () => {
   it('leans halfway from the region toward the middle of the body', () => {
-    expect(zoomPoint({ cx: 68, cy: 110 })).toEqual({ cx: 84, cy: 110 })
-    expect(zoomPoint({ cx: 132, cy: 110 })).toEqual({ cx: 116, cy: 110 })
+    const right = zoomPoint({ cx: 64, cy: 120 })
+    const left = zoomPoint({ cx: 173.4, cy: 120 })
+    expect(right.cx).toBeCloseTo(91.35)
+    expect(left.cx).toBeCloseTo(146.05)
+    expect(right.cy).toBe(120)
   })
 
   it('leaves a midline region where it is', () => {
-    expect(zoomPoint({ cx: 100, cy: 80 })).toEqual({ cx: 100, cy: 80 })
+    expect(zoomPoint({ cx: 118.7, cy: 88 }).cx).toBeCloseTo(118.7)
+  })
+})
+
+describe('the two sides', () => {
+  it('a left spot mirrors the right one across the middle of the body', () => {
+    const right = shapeFor('knee', 'right')!.center
+    const left = shapeFor('knee', 'left')!.center
+    expect((right.cx + left.cx) / 2).toBeCloseTo(118.7)
+    expect(left.cy).toBe(right.cy)
   })
 })
 

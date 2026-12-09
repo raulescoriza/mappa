@@ -13,7 +13,8 @@ export interface PanelSelection {
 
 // The panel next to the body map. CSS places it: on a phone it only appears
 // once a region is picked, as a compact sheet under the body; from 768 px it
-// is plain text next to the body until a region is picked, then a card.
+// is a large heading with an arrow toward the body until a region is picked,
+// then a card.
 export function SelectionPanel({
   state,
   selected,
@@ -32,10 +33,26 @@ export function SelectionPanel({
       {selected === null ? (
         <div className="panel-intro">
           <h2 className="panel-title">Where does it hurt?</h2>
-          <p className="panel-lede">Tap a region on the body.</p>
-          <button type="button" className="map-picklist" onClick={onOpenList}>
-            Pick from a list
-          </button>
+          <p className="panel-lede">
+            {/* A hand-drawn arrow toward the body, like a tutorial hint.
+                Decoration only: the sentence says the same thing. */}
+            <svg
+              className="coach-arrow"
+              aria-hidden="true"
+              width="195"
+              height="90"
+              viewBox="0 0 195 90"
+            >
+              <path d="M186 72 C 140 84, 70 70, 16 24" />
+              <path d="M16 24 L 20 41 M16 24 L 33 28" />
+            </svg>
+            <strong>Tap a region on the body</strong>,<br />
+            or{' '}
+            <button type="button" className="map-picklist" onClick={onOpenList}>
+              pick from a list
+            </button>
+            .
+          </p>
         </div>
       ) : (
         <div className="panel-selected">

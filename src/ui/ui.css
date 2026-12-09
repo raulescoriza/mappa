@@ -541,28 +541,35 @@ button {
 }
 
 .map-lede {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
   margin: 6px 0 8px;
   color: var(--muted);
   font-size: 15px;
 }
 
+/* "pick from a list": a link inside the sentence, not a second button that
+   competes with the body. The vertical padding makes the tap target taller
+   without moving the text. */
 .map-picklist {
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  padding: 9px 16px;
-  background: var(--surface);
-  font-size: 15px;
+  border: 0;
+  padding: 8px 0;
+  margin: -8px 0;
+  background: none;
+  font: inherit;
   font-weight: 600;
   color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
   cursor: pointer;
 }
 
 .map-picklist:hover {
-  background: var(--primary-soft);
+  text-decoration-thickness: 2px;
+}
+
+.map-picklist:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+  border-radius: 4px;
 }
 
 .map {
@@ -629,22 +636,23 @@ button {
   height: 100%;
   width: auto;
   max-width: 100%;
-  aspect-ratio: 200 / 440;
+  aspect-ratio: 236 / 440;
   overflow: visible;
 }
 
-.map-silhouette {
-  fill: var(--body);
-}
-
+/* "Your right / Your left": in body units, so 10 is about 12 px on a small
+   laptop and 17 px on a large screen. */
 .map-marker {
   font-family: var(--font-body);
-  font-size: 7px;
+  font-size: 10px;
   font-weight: 700;
   fill: var(--muted);
 }
 
 .map-back-note {
+  paint-order: stroke;
+  stroke: var(--bg);
+  stroke-width: 4px;
   font-family: var(--font-body);
   font-size: 13px;
   font-weight: 600;
@@ -683,8 +691,8 @@ button {
 }
 
 .body-map.is-zoomed .map-zoom {
-  transform: translate(100px, calc(var(--zoom-ty) * 1px)) scale(2.3)
-    translate(calc(var(--zx) * -1px), calc(var(--zy) * -1px));
+  transform: translate(calc(var(--zmid) * 1px), calc(var(--zoom-ty) * 1px))
+    scale(2.3) translate(calc(var(--zx) * -1px), calc(var(--zy) * -1px));
 }
 
 .body-map.is-zoomed .region-label,
@@ -722,26 +730,45 @@ button {
   cursor: default;
 }
 
-.map-region .region-shape {
-  fill: var(--primary);
-  fill-opacity: 0.14;
+.map-region .spot-glow,
+.map-region .spot-ring,
+.map-region .spot-core,
+.map-region .region-dot {
   pointer-events: none;
   transition:
     fill 150ms ease,
-    fill-opacity 150ms ease,
-    stroke 150ms ease;
+    stroke 150ms ease,
+    fill-opacity 150ms ease;
 }
 
+.glow-idle {
+  stop-color: var(--primary);
+}
+
+.glow-active {
+  stop-color: var(--accent);
+}
+
+.map-region .spot-glow {
+  fill: url(#mappa-glow-idle);
+}
+
+.map-region .spot-ring {
+  fill: none;
+  stroke: var(--primary);
+  stroke-opacity: 0.5;
+  stroke-width: 1;
+}
+
+.map-region .spot-core {
+  fill: var(--primary);
+  fill-opacity: 0.6;
+}
+
+/* Coming soon: a small grey dot, dark enough to see on the body. */
 .map-region .region-dot {
   fill: var(--muted);
-  fill-opacity: 0.35;
-  pointer-events: none;
-}
-
-.map-region .region-glow {
-  fill: var(--accent);
-  fill-opacity: 0.18;
-  pointer-events: none;
+  fill-opacity: 0.55;
 }
 
 .map-region .region-label {
@@ -757,12 +784,21 @@ button {
   pointer-events: none;
 }
 
-/* Hover is only on pointer devices; coming-soon dots never change fill. */
+/* Active = hovered (pointer devices only), focused or picked: the spot turns
+   orange. Coming-soon dots never change colour. */
 @media (hover: hover) {
-  .map-region:not(.is-soon):hover .region-shape {
-    fill-opacity: 0.22;
-    stroke: var(--primary);
-    stroke-width: 2;
+  .map-region:not(.is-soon):hover .spot-glow {
+    fill: url(#mappa-glow-active);
+  }
+
+  .map-region:not(.is-soon):hover .spot-ring {
+    stroke: var(--accent);
+    stroke-opacity: 0.75;
+  }
+
+  .map-region:not(.is-soon):hover .spot-core {
+    fill: var(--accent);
+    fill-opacity: 0.9;
   }
 
   .map-region:hover .region-label {
@@ -770,25 +806,31 @@ button {
   }
 }
 
-.map-region:focus-within .region-shape {
-  stroke: var(--ink);
-  stroke-width: 3;
+.map-region:not(.is-soon):focus-within .spot-glow,
+.map-region.is-selected .spot-glow {
+  fill: url(#mappa-glow-active);
 }
 
-.map-region.is-soon:focus-within .region-dot {
+.map-region:not(.is-soon):focus-within .spot-ring,
+.map-region.is-selected .spot-ring {
+  stroke: var(--accent);
+  stroke-opacity: 0.75;
+}
+
+.map-region:not(.is-soon):focus-within .spot-core,
+.map-region.is-selected .spot-core {
+  fill: var(--accent);
+  fill-opacity: 0.9;
+}
+
+/* Keyboard focus also gets a clear outline ring around the spot. */
+.map-region:focus-within .region-hit {
   stroke: var(--ink);
   stroke-width: 2;
 }
 
 .map-region:focus-within .region-label {
   opacity: 1;
-}
-
-.map-region.is-selected .region-shape {
-  fill: var(--accent);
-  fill-opacity: 1;
-  stroke: var(--accent);
-  stroke-width: 0;
 }
 
 .map-region.is-selected .region-label {
@@ -1009,12 +1051,16 @@ button {
     max-height: none;
   }
 
-  /* Before a pick: plain text next to the body, no box. */
+  /* Before a pick: no box, a large heading and a hand-drawn arrow toward the
+     body, like a tutorial hint. The block sits a little above the middle
+     (the optical centre) and away from the body so the arrow has room. */
   .panel[data-state='empty'] {
     align-self: center;
-    padding: 0 8px;
+    margin-bottom: 14vh;
+    padding: 0 8px 0 clamp(24px, 5vw, 80px);
     background: none;
     border: 0;
+    overflow: visible;
   }
 
   .panel[data-state='empty'] .panel-intro {
@@ -1022,11 +1068,47 @@ button {
   }
 
   .panel[data-state='empty'] .panel-title {
-    font-size: 32px;
+    font-size: clamp(40px, 4vw, 56px);
+    line-height: 1.05;
   }
 
-  .panel[data-state='empty'] .map-picklist {
-    margin-top: 16px;
+  .panel[data-state='empty'] .panel-lede {
+    position: relative;
+    margin-top: 22px;
+    font-size: 19px;
+    line-height: 1.45;
+  }
+
+  .panel[data-state='empty'] .panel-lede strong {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  /* The arrow shrinks with the window so it never reaches the body. */
+  .coach-arrow {
+    --arrow-w: clamp(100px, 12vw, 195px);
+    display: block;
+    position: absolute;
+    width: var(--arrow-w);
+    height: auto;
+    left: calc(-1 * var(--arrow-w) - 10px);
+    top: calc(var(--arrow-w) * -0.3);
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  @media (max-width: 899.98px) {
+    .coach-arrow {
+      display: none;
+    }
+  }
+
+  .coach-arrow path {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
 
   .panel[data-state='selected'] {
@@ -1038,7 +1120,9 @@ button {
 @media (prefers-reduced-motion: reduce) {
   .map-zoom,
   .panel,
-  .map-region .region-shape,
+  .map-region .spot-glow,
+  .map-region .spot-ring,
+  .map-region .spot-core,
   .map-region .region-label {
     transition: none;
   }
@@ -1239,14 +1323,6 @@ button {
   }
 }
 
-/* "Your right / Your left": the body is drawn smaller on a phone, so the
-   labels are larger in body units to stay readable. */
-@media (max-width: 767.98px) {
-  .map-marker {
-    font-size: 10px;
-  }
-}
-
 /* Confirmation dialog ------------------------------------------------------ */
 .confirm {
   width: min(400px, calc(100vw - 32px));
@@ -1300,8 +1376,8 @@ button {
 }
 
 .map-toggle button {
-  padding: 4px 12px;
-  font-size: 12px;
+  padding: 5px 14px;
+  font-size: 13px;
 }
 
 /* Phone, once a region is picked: the intro and the footer step aside so the
@@ -1325,12 +1401,18 @@ button {
   max-height: 80vh;
   max-height: 80dvh;
   margin: auto 0 0;
-  padding: 18px 20px calc(20px + env(safe-area-inset-bottom, 0px));
+  padding: 0;
   border: 0;
   border-radius: 20px 20px 0 0;
   background: var(--surface);
   color: var(--ink);
   overflow-y: auto;
+}
+
+/* The padding lives on this inner box, not on the dialog: a click on the
+   dialog element itself then always means "outside the content". */
+.list-dialog-body {
+  padding: 18px 20px calc(20px + env(safe-area-inset-bottom, 0px));
 }
 
 .list-dialog::backdrop {
@@ -1354,6 +1436,9 @@ html:has(dialog[open]) {
     width: min(480px, calc(100vw - 48px));
     margin: auto;
     border-radius: 20px;
+  }
+
+  .list-dialog-body {
     padding: 22px 24px;
   }
 }
