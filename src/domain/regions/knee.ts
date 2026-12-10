@@ -19,6 +19,19 @@ import type {
 
 const redFlags: RedFlag[] = [
   {
+    // Cauda equina syndrome: an emergency whatever the region the pain is in.
+    id: 'caudaEquina',
+    headline: 'Numb around your bottom, or bladder or bowel changes?',
+    details: [
+      'Numbness or tingling around your bottom or genitals',
+      'Or new trouble starting to pee, or controlling your bladder or bowels',
+      'Or both legs getting weak',
+    ],
+    urgency: 'emergency',
+    referralCopy:
+      'Go to A&E now, or call the emergency number (112). Do not wait.',
+  },
+  {
     // Adapted for patients from the Ottawa knee rules (weight bearing and
     // flexion to 90° after an injury).
     id: 'trauma',

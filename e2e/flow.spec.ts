@@ -91,7 +91,7 @@ test('shoulder: an exercise opens its detail, then the next one', async ({
 test('knee: from the entry screen to a plan', async ({ page }) => {
   await startDemo(page)
   await pickOnMap(page, 'Left knee')
-  await answerToPlan(page, 5, 3)
+  await answerToPlan(page, 6, 3)
 
   await expect(page.getByRole('heading', { name: 'Light load' })).toBeVisible()
   await expect(page.getByText('Sit to stand')).toBeVisible()
