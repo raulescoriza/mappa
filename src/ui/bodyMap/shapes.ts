@@ -106,7 +106,7 @@ export const frontShapes: readonly RegionShape[] = [
   ...pair('wrist-hand', 'Wrist & hand', 31, 224),
   ...pair('hip', 'Hip', 90, 228, 22),
   ...pair('knee', 'Knee', 81, 322, 18),
-  ...pair('ankle', 'Ankle', 71.2, 408),
+  ...pair('ankle', 'Ankle', 71.2, 408, 20),
 ]
 
 // "Your right" / "Your left" in the top corners. The front view faces you, so

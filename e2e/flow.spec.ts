@@ -91,12 +91,13 @@ test('shoulder: an exercise opens its detail, then the next one', async ({
 test('knee: from the entry screen to a plan', async ({ page }) => {
   await startDemo(page)
   await pickOnMap(page, 'Left knee')
-  await answerToPlan(page, 5, 3)
+  await answerToPlan(page, 6, 3)
 
   await expect(page.getByRole('heading', { name: 'Light load' })).toBeVisible()
   await expect(page.getByText('Sit to stand')).toBeVisible()
 })
 
+// The most urgent flag is asked first: for the knee, cauda equina.
 test('knee: a yes to a red flag refers straight away', async ({ page }) => {
   await startDemo(page)
   await pickOnMap(page, 'Right knee')
@@ -108,7 +109,11 @@ test('knee: a yes to a red flag refers straight away', async ({ page }) => {
       name: 'Please do not start the exercises yet',
     }),
   ).toBeVisible()
-  await expect(page.getByText('Go to A&E / urgent care today.')).toBeVisible()
+  await expect(
+    page.getByText(
+      'Go to A&E now, or call the emergency number (112). Do not wait.',
+    ),
+  ).toBeVisible()
 })
 
 test('a coming-soon region cannot be selected', async ({ page }) => {
@@ -134,7 +139,7 @@ test('back from the first question keeps the region picked', async ({
 
   await expect(page.getByRole('heading', { name: 'Left knee' })).toBeVisible()
   await page.getByRole('button', { name: 'Continue' }).click()
-  await expect(page.getByText('Question 1 of 5')).toBeVisible()
+  await expect(page.getByText('Question 1 of 6')).toBeVisible()
 })
 
 test('start over asks first, then goes back to the body map', async ({
