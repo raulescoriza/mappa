@@ -109,7 +109,7 @@ unique question ids, good-response pain below flare pain).
 ### Adding a region
 1. Write `src/domain/regions/<region>.ts` (start from an existing one), state its scope and sources in the header, and get it confirmed by Raúl.
 2. Register it in `src/domain/regions/index.ts`.
-3. On the body map, turn its "coming soon" dot into a path shape in `src/ui/bodyMap/shapes.ts`.
+3. On the body map, nothing to draw if the region already has a "coming soon" spot in `src/ui/bodyMap/shapes.ts`: it becomes interactive once the region is registered. A back-view region (lumbar) needs its spot added first.
 No change to the engine, the flow or the screens should be needed; `src/ui/flow.fakeRegion.test.ts` proves it.
 
 ## Design
@@ -120,8 +120,7 @@ Match the Figma landing / case study.
 --line:#E2DDD3; --body:#D8D2C6;
 Headings: Fraunces 600 · Body: DM Sans (Google Fonts)
 ```
-- Mobile-first, centred column max 480px (it should feel like the app screen in the case study).
-- Body map: reuse the SVG silhouette from the case study; selected region in `--accent`.
+- Body map layout, states and motion: see [docs/design/body-map-spec.md](docs/design/body-map-spec.md).
 - Red flags / referral use `--accent`; out-of-scope uses neutral tones; plan uses `--primary`.
 - Persistent footer: "Concept prototype. Not intended to diagnose, and not a substitute for an
   assessment by a healthcare professional."

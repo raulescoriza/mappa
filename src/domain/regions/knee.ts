@@ -1,6 +1,6 @@
-// ALL knee clinical content. DRAFT written by Claude from published guidance,
-// pending Raúl's clinical review (see the PR description for sources and the
-// open questions). Nothing clinical is hard-coded elsewhere.
+// ALL knee clinical content. Drafted with an AI agent from published guidance,
+// then reviewed and confirmed by Raúl (sources in the PR that added the knee).
+// Nothing clinical is hard-coded elsewhere.
 //
 // Scope: non-traumatic, load-related knee pain (for example patellofemoral
 // pain or early knee osteoarthritis). Acute injuries, mechanical symptoms and
