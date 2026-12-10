@@ -166,7 +166,7 @@ describe('selecting a region', () => {
     expect(
       flowReducer(mapState, {
         type: 'SELECT_REGION',
-        regionId: 'elbow',
+        regionId: 'lumbar',
         side: 'left',
       }),
     ).toBe(mapState)
@@ -827,7 +827,7 @@ describe('picking a region on the body map', () => {
     expect(
       flowReducer(mapState, {
         type: 'PICK_REGION',
-        regionId: 'elbow',
+        regionId: 'lumbar',
         side: 'left',
       }),
     ).toBe(mapState)
