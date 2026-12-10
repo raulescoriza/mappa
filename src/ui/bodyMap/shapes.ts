@@ -104,7 +104,7 @@ export const frontShapes: readonly RegionShape[] = [
   ...pair('shoulder', 'Shoulder', 64, 120, 24),
   ...pair('elbow', 'Elbow', 50.2, 172),
   ...pair('wrist-hand', 'Wrist & hand', 31, 224),
-  ...pair('hip', 'Hip', 90, 228),
+  ...pair('hip', 'Hip', 90, 228, 22),
   ...pair('knee', 'Knee', 81, 322, 18),
   ...pair('ankle', 'Ankle', 71.2, 408),
 ]
