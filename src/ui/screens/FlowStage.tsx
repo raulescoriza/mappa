@@ -3,7 +3,7 @@ import { BodyMap } from '../components/BodyMap'
 import { ConfirmDialog } from '../components/ConfirmDialog'
 import { RegionListDialog } from '../components/RegionListDialog'
 import { SelectionPanel, type PanelState } from '../components/SelectionPanel'
-import { shapeFor } from '../bodyMap/shapes'
+import { isOnView, shapeFor, viewOf } from '../bodyMap/shapes'
 import type { BodyView, RegionSide } from '../bodyMap/shapes'
 import { focusOf, type FlowEvent, type FlowState } from '../flow'
 import { CASE_STUDY_URL } from '../links'
@@ -71,8 +71,12 @@ export function FlowStage({
     setPreview(null)
   }
 
+  // A region picked from the list may not be on the view shown (the neck and
+  // the lower back are only on the back view): then the body turns so the
+  // picked spot is on screen.
   function pick(regionId: string, side: RegionSide) {
     dispatch({ type: 'PICK_REGION', regionId, side })
+    if (!isOnView(regionId, side, view)) setView(viewOf(regionId, side))
     closeList()
   }
 
@@ -146,7 +150,13 @@ export function FlowStage({
           )}
 
           <BodyMap
-            view={onMap ? view : 'front'}
+            view={
+              onMap
+                ? view
+                : focus !== null
+                  ? viewOf(focus.regionId, focus.side)
+                  : 'front'
+            }
             selected={onMap ? picked : focus}
             preview={onMap ? preview : null}
             focus={focus}

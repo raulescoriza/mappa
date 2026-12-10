@@ -248,17 +248,6 @@ export function BodyMap({
                 </text>
               ))}
             </g>
-
-            {view === 'back' && (
-              <text
-                className="map-back-note"
-                x={BODY_WIDTH / 2}
-                y="250"
-                textAnchor="middle"
-              >
-                Back view coming soon
-              </text>
-            )}
           </svg>
         </div>
 

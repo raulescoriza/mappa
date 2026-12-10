@@ -3,13 +3,17 @@ import { ankle } from './ankle'
 import { elbow } from './elbow'
 import { hip } from './hip'
 import { knee } from './knee'
+import { lumbar } from './lumbar'
+import { neck } from './neck'
 import { shoulder } from './shoulder'
 import { wristHand } from './wristHand'
 
 export const regions: readonly Region[] = [
+  neck,
   shoulder,
   elbow,
   wristHand,
+  lumbar,
   hip,
   knee,
   ankle,

@@ -649,16 +649,6 @@ button {
   fill: var(--muted);
 }
 
-.map-back-note {
-  paint-order: stroke;
-  stroke: var(--bg);
-  stroke-width: 4px;
-  font-family: var(--font-body);
-  font-size: 13px;
-  font-weight: 600;
-  fill: var(--muted);
-}
-
 /* Zoom: on the steps after the map, the body zooms to the chosen region.
    BodyMap sets the region's center as --zx / --zy (viewBox units). The
    transform moves that point to the horizontal middle and --zoom-ty down

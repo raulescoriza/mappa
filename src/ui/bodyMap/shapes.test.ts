@@ -2,10 +2,12 @@ import { describe, expect, it } from 'vitest'
 
 import { regions } from '../../domain/regions'
 import {
+  isOnView,
   isValidSide,
   regionList,
   shapeFor,
   sideMarkers,
+  viewOf,
   zoomPoint,
 } from './shapes'
 
@@ -31,7 +33,7 @@ describe('isValidSide', () => {
 
 describe('every registered region', () => {
   it.each(regions.map((region) => region.id))(
-    '"%s" can be selected on the front view, on every side it has',
+    '"%s" can be selected on the body map, on every side it has',
     (id) => {
       const item = regionList.find((entry) => entry.regionId === id)
       expect(item).toBeDefined()
@@ -88,5 +90,22 @@ describe('sideMarkers', () => {
       'Your left',
       'Your right',
     ])
+  })
+})
+
+describe('viewOf', () => {
+  it('a region on the front view is shown from the front', () => {
+    expect(viewOf('knee', 'left')).toBe('front')
+  })
+
+  it('the neck is only on the back view', () => {
+    expect(isOnView('neck', 'center', 'front')).toBe(false)
+    expect(viewOf('neck', 'center')).toBe('back')
+  })
+
+  it('the lower back is only on the back view', () => {
+    expect(isOnView('lumbar', 'center', 'front')).toBe(false)
+    expect(viewOf('lumbar', 'center')).toBe('back')
+    expect(shapeFor('lumbar', 'center')?.label).toBe('Lower back')
   })
 })

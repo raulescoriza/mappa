@@ -1,7 +1,7 @@
 // Region spots for the body map.
 //
-// The body is a picture (src/assets/body-front.webp, rendered in Blender from
-// a CC0 MakeHuman model). Its 1180 x 2200 px map onto the SVG viewBox at 5 px
+// The body is a picture (src/assets/body-front.webp and body-back.webp,
+// rendered in Blender from a CC0 MakeHuman model). Its 1180 x 2200 px map onto the SVG viewBox at 5 px
 // per unit, so the viewBox is 236 x 440 and a spot's center is its pixel
 // position divided by 5.
 //
@@ -44,6 +44,7 @@ export interface BodyPoint {
 // so it is at least 44 px at the rendered size.
 export interface RegionShape {
   id: string
+  view: BodyView
   regionId: RegionId
   side: RegionSide
   // Region base name ("Shoulder"); `label` is the side-specific full name.
@@ -63,13 +64,15 @@ function spot(
   x: number,
   y: number,
   hitR = SMALL,
+  view: BodyView = 'front',
 ): RegionShape {
   const label =
     side === 'center'
       ? name
       : `${side === 'right' ? 'Right' : 'Left'} ${name.toLowerCase()}`
   return {
-    id: `front-${regionId}-${side}`,
+    id: `${view}-${regionId}-${side}`,
+    view,
     regionId,
     side,
     name,
@@ -100,13 +103,23 @@ function round(value: number): number {
 
 // Measured on the front render (pixel position / 5).
 export const frontShapes: readonly RegionShape[] = [
-  spot('neck', 'center', 'Neck', BODY_MIDLINE, 88),
   ...pair('shoulder', 'Shoulder', 64, 120, 24),
   ...pair('elbow', 'Elbow', 50.2, 172, 20),
   ...pair('wrist-hand', 'Wrist & hand', 31, 224, 20),
   ...pair('hip', 'Hip', 90, 228, 22),
   ...pair('knee', 'Knee', 81, 322, 18),
   ...pair('ankle', 'Ankle', 71.2, 408, 20),
+]
+
+// The back render's middle line, measured the same way: the picture is the
+// front one seen from behind, so it sits a little left of the image's middle.
+const BACK_MIDLINE = 117
+
+// Measured on the back render. Only the midline regions for now, and only
+// here: neck and lower back pain is felt at the back of the body.
+export const backShapes: readonly RegionShape[] = [
+  spot('neck', 'center', 'Neck', BACK_MIDLINE, 84, 20, 'back'),
+  spot('lumbar', 'center', 'Lower back', BACK_MIDLINE, 176, 26, 'back'),
 ]
 
 // "Your right" / "Your left" in the top corners. The front view faces you, so
@@ -127,15 +140,22 @@ export function sideMarkers(view: BodyView): SideMarker[] {
   ]
 }
 
-// The front-view shape for one region and side, if the map has one. The
-// panel uses its label ("Left knee") and the stage zooms to its center.
+// The shape for one region and side, if the map has one: the front view's
+// when the region is on both views, else the back view's. The panel uses its
+// label ("Left knee") and the stage zooms to its center, on its view.
 export function shapeFor(
   regionId: string,
   side: RegionSide,
 ): RegionShape | undefined {
-  return frontShapes.find(
-    (shape) => shape.regionId === regionId && shape.side === side,
-  )
+  const matches = (shape: RegionShape) =>
+    shape.regionId === regionId && shape.side === side
+  return frontShapes.find(matches) ?? backShapes.find(matches)
+}
+
+// The view that shows a region: front unless only the back view has it (the
+// neck and the lower back). Picking from the list and the later steps turn the body to it.
+export function viewOf(regionId: string, side: RegionSide): BodyView {
+  return shapeFor(regionId, side)?.view ?? 'front'
 }
 
 // Where the stage zooms for a region. Vertically, the region itself.
@@ -147,8 +167,18 @@ export function zoomPoint(center: BodyPoint): BodyPoint {
 }
 
 export function shapesForView(view: BodyView): readonly RegionShape[] {
-  if (view === 'front') return frontShapes
-  return []
+  return view === 'front' ? frontShapes : backShapes
+}
+
+// True when `view` has a spot for this region and side.
+export function isOnView(
+  regionId: string,
+  side: RegionSide,
+  view: BodyView,
+): boolean {
+  return shapesForView(view).some(
+    (shape) => shape.regionId === regionId && shape.side === side,
+  )
 }
 
 // The head-to-toe region list shown in the side panel / bottom sheet. It is
@@ -165,7 +195,7 @@ export const regionList: readonly RegionListItem[] = [
   { regionId: 'shoulder', name: 'Shoulder', sides: ['right', 'left'] },
   { regionId: 'elbow', name: 'Elbow', sides: ['right', 'left'] },
   { regionId: 'wrist-hand', name: 'Wrist & hand', sides: ['right', 'left'] },
-  { regionId: 'lumbar', name: 'Lumbar spine', sides: ['center'] },
+  { regionId: 'lumbar', name: 'Lower back', sides: ['center'] },
   { regionId: 'hip', name: 'Hip', sides: ['right', 'left'] },
   { regionId: 'knee', name: 'Knee', sides: ['right', 'left'] },
   { regionId: 'ankle', name: 'Ankle', sides: ['right', 'left'] },
