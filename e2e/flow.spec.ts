@@ -116,14 +116,34 @@ test('knee: a yes to a red flag refers straight away', async ({ page }) => {
   ).toBeVisible()
 })
 
-test('a coming-soon region cannot be selected', async ({ page }) => {
+test('lower back: picked on the back view, through to a plan', async ({
+  page,
+}) => {
   await startDemo(page)
   await page
-    .locator('svg.body-map')
-    .getByRole('button', { name: 'Neck – coming soon' })
-    .first()
-    .press('Enter')
-  await expect(page.getByRole('button', { name: 'Continue' })).toBeHidden()
+    .getByRole('group', { name: 'Body view' })
+    .getByRole('button', { name: 'Back' })
+    .click()
+  await pickOnMap(page, 'Lower back')
+  await answerToPlan(page, 7, 2)
+
+  await expect(page.getByRole('heading', { name: 'Light load' })).toBeVisible()
+  await expect(page.getByText('Bird dog')).toBeVisible()
+})
+
+test('picking the lower back from the list turns the body round', async ({
+  page,
+}) => {
+  await startDemo(page)
+  await page.getByRole('button', { name: 'Pick from a list' }).click()
+  await regionList(page).getByRole('button', { name: 'Lower back' }).click()
+
+  await expect(page.getByRole('heading', { name: 'Lower back' })).toBeVisible()
+  await expect(
+    page
+      .getByRole('group', { name: 'Body view' })
+      .getByRole('button', { name: 'Back' }),
+  ).toHaveAttribute('aria-pressed', 'true')
 })
 
 test('back from the first question keeps the region picked', async ({
