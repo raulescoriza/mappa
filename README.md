@@ -5,7 +5,9 @@
 A clickable prototype that turns a physiotherapist's reasoning into an exercise
 plan. You pick where it hurts on a body map, answer a short safety screen and a
 few questions on how irritable it is, and get a starting exercise level with the
-exercises for that level. Two regions are available: **shoulder** and **knee**.
+exercises for that level. All eight body regions are available (neck,
+shoulder, elbow, wrist and hand, lower back, hip, knee and ankle), each with one
+typical condition for now.
 
 It is a portfolio piece, not a medical product. It does not diagnose and is not a
 substitute for an assessment by a healthcare professional. Nothing you enter is
@@ -23,11 +25,12 @@ stored or sent.
 ## The flow
 
 1. **Body map**: a rendered body with a Front / Back switch and "Your right /
-   Your left" labels. The shoulder and the knee glow and can be picked on
-   either side; the other regions are small grey dots marked "coming soon".
-   Every region is also in a list ("pick from a list"), for keyboard and screen
-   reader users: inside the side panel on a wide screen, in a bottom sheet on a
-   phone. Picking a region shows its name as a big heading and a Continue
+   Your left" labels. The joints of the arms and legs are on the front view,
+   on either side; the neck and the lower back are on the back view, and
+   picking one of them from the list turns the body round. Every region is
+   also in a list ("pick from a list"), for keyboard and screen reader users:
+   inside the side panel on a wide screen, in a bottom sheet on a phone.
+   Picking a region shows its name as a big heading and a Continue
    button.
 2. **Safety screen (red flags)**: yes/no questions, one per screen, most urgent
    first. The first "yes" stops the flow on a referral screen that says where
@@ -52,12 +55,16 @@ answers.
 - **Weekly check-in**: the rules that move the plan up, hold it or reduce the
   load are in the engine and tested, but the screen is hidden because nothing
   is saved between visits.
-- **Exercise content**: 1 of the 16 exercises (shoulder, Band external
+- **Exercise content**: 1 of the 63 exercises (shoulder, Band external
   rotation) has its full detail text. The others show their cue as the only
   step until each text is clinically reviewed. There are no exercise videos
   yet; a placeholder shows instead.
-- **Back view**: the switch shows the back of the body, but no region on it
-  can be picked yet.
+- **More than one condition per region**: each region covers one typical
+  condition (for example tennis elbow, or Achilles tendon pain at the ankle).
+  Other conditions are screened out with a calm "not covered yet" message.
+  Supporting several will need a change in the domain model, not only data.
+- **Back view**: only the neck and the lower back are on it; the paired joints
+  are on the front view only.
 
 ## Architecture
 
@@ -67,7 +74,7 @@ The clinical logic is data plus pure functions, kept apart from the UI:
 src/
   domain/              no React, no DOM
     types.ts           Region, RedFlag, Level, Exercise, CheckIn…
-    regions/           one file per region (shoulder.ts, knee.ts) + index.ts, the registry
+    regions/           one file per region (shoulder.ts, knee.ts…) + index.ts, the registry
     engine.ts          pure functions: screening, irritability, starting level, check-in rules
   ui/
     flow.ts            state machine for the steps (a reducer used with useReducer)
@@ -81,9 +88,10 @@ e2e/                   Playwright tests: full flows and accessibility checks
 
 Why this split: every clinical decision lives in `engine.ts` and reads its
 numbers from the region file, so it can be tested without rendering anything.
-Adding a body region means adding a data file and registering it: the knee was
-added without changing the engine, the flow or the screens, and a test with a
-fake region checks that this stays true.
+Adding a body region means adding a data file and registering it: seven regions
+were added after the shoulder without changing the engine, the flow or the
+screens, and a test with a fake region checks that this stays true. The only UI
+work was giving the back view its spots, for the neck and the lower back.
 
 Some choices on the UI side:
 
@@ -108,8 +116,8 @@ Some choices on the UI side:
   the body map shapes, and a fake region that proves a new region needs only a
   data file.
 - **End-to-end tests** (Playwright) at a phone (390 px) and a desktop (1280 px)
-  width: shoulder and knee from the entry screen to a plan, a red flag that
-  refers, an exercise detail, and accessibility checks with axe on the main
+  width: shoulder, knee and lower back from the entry screen to a plan, a red
+  flag that refers, an exercise detail, and accessibility checks with axe on the main
   screens.
 
 ## Run it locally
@@ -137,8 +145,10 @@ tests on every pull request. Pushing to `main` deploys to GitHub Pages.
 
 I am a physiotherapist and Android developer. I wrote the spec and the
 shoulder's clinical logic (questions, thresholds, dosages and progression rules)
-from my clinical practice. The knee content was drafted with an AI agent from
-published guidance, then reviewed and confirmed by me. I made the product and
+from my clinical practice. The other seven regions were drafted with an AI
+agent from published guidance, then reviewed and confirmed by me one region at a
+time: I changed urgencies, narrowed each region to one condition and made cauda
+equina an emergency question in every lower-limb region. I made the product and
 UX decisions (the flow, the layout, what each screen shows), choosing between
 mock-ups at phone and desktop sizes.
 
