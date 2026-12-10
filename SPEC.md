@@ -12,7 +12,7 @@ case study. "Start over" later returns to the body map, not to the entry screen.
 Then six steps:
 
 1. **Body map** – front/back toggle. Registered regions are selectable (per side, or as one
-   region when it has no side); other regions are shown but disabled with a "coming soon" label.
+   region when it has no side); a region that is not registered is shown disabled with a "coming soon" label.
 2. **Red-flag screen** – the region's yes/no questions. Any "yes" ends the flow on a referral screen
    whose urgency and copy depend on the question.
 3. **Out-of-scope check** – the region's yes/no questions. A "yes" ends the flow on a calm
@@ -109,7 +109,7 @@ unique question ids, good-response pain below flare pain).
 ### Adding a region
 1. Write `src/domain/regions/<region>.ts` (start from an existing one), state its scope and sources in the header, and get it confirmed by Raúl.
 2. Register it in `src/domain/regions/index.ts`.
-3. On the body map, nothing to draw if the region already has a "coming soon" spot in `src/ui/bodyMap/shapes.ts`: it becomes interactive once the region is registered. A back-view region (lumbar) needs its spot added first.
+3. On the body map, nothing to draw if the region already has a spot in `src/ui/bodyMap/shapes.ts` (front or back view): it becomes interactive once the region is registered.
 No change to the engine, the flow or the screens should be needed; `src/ui/flow.fakeRegion.test.ts` proves it.
 
 ## Design
