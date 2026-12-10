@@ -262,7 +262,7 @@ test.describe('desktop', () => {
       list.getByRole('heading', { name: 'Pick a region' }),
     ).toBeFocused()
 
-    await list.getByRole('button', { name: 'Back' }).click()
+    await list.getByRole('button', { name: 'Back', exact: true }).click()
     await expect(list).toBeHidden()
     await expect(
       page.getByRole('heading', { name: 'Where does it hurt?' }),
