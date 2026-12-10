@@ -120,7 +120,7 @@ test('a coming-soon region cannot be selected', async ({ page }) => {
   await startDemo(page)
   await page
     .locator('svg.body-map')
-    .getByRole('button', { name: 'Elbow – coming soon' })
+    .getByRole('button', { name: 'Neck – coming soon' })
     .first()
     .press('Enter')
   await expect(page.getByRole('button', { name: 'Continue' })).toBeHidden()
