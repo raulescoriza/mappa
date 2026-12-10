@@ -11,8 +11,8 @@ export function EntryScreen({ onStart }: { onStart: () => void }) {
       </h1>
       <p className="entry-lede">
         Pick where it hurts on a body map, answer a short safety screen and a
-        few questions on how irritable it is, and get a starting exercise level
-        with weekly check-ins. It takes about 2 minutes.
+        few questions on how irritable it is, and get the exercises for your
+        starting level. It takes about 2 minutes.
       </p>
       <p className="entry-available">
         Available now: {regions.map((region) => region.name).join(' · ')}

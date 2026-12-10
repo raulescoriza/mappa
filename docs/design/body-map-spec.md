@@ -1,61 +1,68 @@
 # Body map screen · design spec
 
-Source of truth for the map step. Visual references are in `docs/design/screens/`
-(exported from Figma). The silhouette geometry is in `docs/design/body-front.svg` – use it
-as is; the PNGs are for layout and spacing only (some show older region markings).
+How the map step looks and behaves today. The code is the source of truth:
+`src/ui/screens/FlowStage.tsx`, `src/ui/components/BodyMap.tsx`,
+`src/ui/components/SelectionPanel.tsx`, `src/ui/bodyMap/shapes.ts` and
+`src/ui/ui.css`. Update this file when the behaviour changes.
 
-## Responsive layout (CSS only – no JS width detection)
+## The body
 
-| Viewport      | Layout                                                                                                                                                                                                                                        |
-| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| < 768 px wide | **One column.** Top bar → title "Where does it hurt?" → "Tap a region on the body" → link "Pick from a list →" → Front/Back toggle → body. Selecting a region opens a **bottom sheet**.                                                       |
-| ≥ 768 px wide | **Two columns** inside a container of max 1100 px: body column (toggle + body, centred) and a **side panel** (~420–460 px, white card). The side panel replaces the bottom sheet – same content, same component, different placement via CSS. |
-| Any size      | The body is sized by the **available height** (use `dvh`), never cropped and never causing page scroll on the map step. In phone landscape (~844×390) the body gets small and the side panel scrolls on its own.                              |
+- A rendered body (`src/assets/body-front.webp` and `body-back.webp`, made in
+  Blender from a CC0 MakeHuman model), drawn inside an SVG so the region spots
+  sit on top of it at fixed positions.
+- The front view faces you: your right is on the left of the screen. "Your
+  right" / "Your left" labels sit in the top corners.
+- A Front / Back switch under the body. The back view has no regions yet and
+  says "Back view coming soon". Switching view clears the pick.
 
-Top bar on every size: logo "Mappa" (left); "Case study ↗" (≥ 768 px only) and a "Concept demo" chip (right).
-Footer: "Concept prototype · not for clinical use · no data is stored or sent".
+## Regions
 
-## Side panel / bottom sheet content
+- Every region has a spot, measured on the render (`frontShapes` in
+  `shapes.ts`). Whether it can be picked is decided by the region registry
+  (`src/domain/regions`), never hard-coded.
+- Available (shoulder, knee): a soft green glow with a ring and a dot.
+- Coming soon (neck, elbow, wrist & hand, hip, ankle): a small grey dot.
+- Every tap target is at least 44 px at the rendered size (a transparent circle
+  around the spot).
 
-**Nothing selected** (side panel only; on mobile the sheet is hidden):
+| State                        | Available region                          | Coming-soon dot             |
+| ---------------------------- | ----------------------------------------- | --------------------------- |
+| Default                      | green glow, ring and dot                  | small grey dot              |
+| Hover (pointer devices only) | orange glow + label ("Right shoulder")    | label "Elbow – coming soon" |
+| Focus (keyboard)             | same as hover                             | same label                  |
+| Selected                     | orange glow                               | –                           |
+| Previewed from the list      | orange glow while the pointer is on a row | –                           |
 
-- Title "Where does it hurt?" + "Tap a region on the body, or pick it from the list."
-- **Region list** (also the accessible alternative to the map), head to toe:
-  Neck · Shoulder · Elbow · Wrist & hand · Lumbar spine · Hip · Knee · Ankle.
-  Available regions: tinted row + "Available" chip. Others: muted row + "Coming soon" chip, not clickable.
-- "How it works": 1 A short safety screen · 2 How irritable is it? · 3 A graded plan with weekly check-ins.
+## Layout
 
-**Region selected** (side panel and bottom sheet):
+| Viewport | Layout                                                                                                                                                                                                                                                                                                                                   |
+| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| < 768 px | One column: "Where does it hurt?", "Tap the body, or pick from a list", the body, the switch. After a pick, the intro and footer hide and a compact card under the body shows the region name, Continue and "pick another region". The list opens in a bottom sheet.                                                                     |
+| ≥ 768 px | Two columns, body 2fr and panel 3fr, inside a container of max 1440 px. Before a pick the panel shows a large "Where does it hurt?" with a hand-drawn arrow toward the body (hidden under 900 px). After a pick: the region as a big heading, "Ready for the assessment?", Continue. The list replaces the panel text in the same place. |
+| Any size | The body is sized by the available height and is never cropped.                                                                                                                                                                                                                                                                          |
 
-- Title "Right shoulder" + "Selected" chip (title row wraps if narrow).
-- "Next: a 5-question safety screen, then 3 questions on how irritable it is. About 1 minute."
-- Primary button "Continue" (full width) · secondary "Choose another region".
-- Side panel only: the region list below, with the selected row highlighted.
+The layout is CSS. The list is the exception: it is different markup (in the
+panel vs. a `<dialog>` sheet), so `FlowStage` checks the width with
+`useMediaQuery`.
 
-On mobile, "Pick from a list →" opens the same region list (e.g. in the bottom sheet).
+## Behaviour
 
-## Regions on the body
-
-- Front view uses the **anatomical convention**: the patient's right is on the viewer's left. Show "R" / "L" markers.
-- Available now: shoulder (right/left). Coming soon: neck, elbow, wrist & hand, hip, knee, ankle.
-  Lumbar spine belongs to the Back view (back silhouette is out of scope for now – Back shows the same
-  silhouette with a "Back view coming soon" note).
-- Enabled / disabled is decided by the region registry, never hard-coded.
-- Every interactive region needs a hit area of at least 44×44 px at its rendered size, even if the
-  visible shape is smaller (e.g. a transparent larger circle on top).
-
-## States (see screens/spec-interaction-states.png)
-
-| State                        | Available region                                                                     | Coming-soon dot             |
-| ---------------------------- | ------------------------------------------------------------------------------------ | --------------------------- |
-| Default                      | primary tint 14 %, **no stroke**                                                     | muted dot, 35 %             |
-| Hover (pointer devices only) | tint 22 % + 2 px primary stroke + dark label anchored to the body ("Right shoulder") | label "Elbow – coming soon" |
-| Focus (keyboard)             | 3 px ink stroke + the same label                                                     | same label                  |
-| Selected                     | accent fill + soft accent glow                                                       | –                           |
+- Tap a spot to pick it. Tap next to the body, outside any spot, or press
+  Escape, to clear the pick.
+- The region list is the accessible alternative to the map. When it opens in
+  the panel, focus moves to its heading. The phone sheet closes on a tap
+  outside it.
+- Continue starts the questions. The body stays on screen and zooms to the
+  picked region.
 
 ## Motion
 
-- Mobile bottom sheet: slides up 220 ms, ease-out.
-- Side panel content: cross-fade 150 ms; the layout never jumps.
-- Region fill changes: 150 ms. Hover / focus labels appear instantly.
-- `prefers-reduced-motion: reduce` → no slide or fade, instant change.
+- Panel text fades in (260 ms) when it changes.
+- Zoom to the region: 700 ms.
+- `prefers-reduced-motion: reduce`: no fades, no zoom animation.
+
+## History
+
+`docs/design/screens/` and `docs/design/body-front.svg` are the first Figma
+design (November 2026): a flat silhouette with a side panel and a bottom
+sheet. They are kept for reference only and no longer match the app.
