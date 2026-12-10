@@ -103,7 +103,7 @@ export const frontShapes: readonly RegionShape[] = [
   spot('neck', 'center', 'Neck', BODY_MIDLINE, 88),
   ...pair('shoulder', 'Shoulder', 64, 120, 24),
   ...pair('elbow', 'Elbow', 50.2, 172, 20),
-  ...pair('wrist-hand', 'Wrist & hand', 31, 224),
+  ...pair('wrist-hand', 'Wrist & hand', 31, 224, 20),
   ...pair('hip', 'Hip', 90, 228, 22),
   ...pair('knee', 'Knee', 81, 322, 18),
   ...pair('ankle', 'Ankle', 71.2, 408, 20),

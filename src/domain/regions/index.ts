@@ -4,8 +4,16 @@ import { elbow } from './elbow'
 import { hip } from './hip'
 import { knee } from './knee'
 import { shoulder } from './shoulder'
+import { wristHand } from './wristHand'
 
-export const regions: readonly Region[] = [shoulder, elbow, hip, knee, ankle]
+export const regions: readonly Region[] = [
+  shoulder,
+  elbow,
+  wristHand,
+  hip,
+  knee,
+  ankle,
+]
 
 export function isRegisteredRegion(id: string): boolean {
   return regions.some((entry) => entry.id === id)
