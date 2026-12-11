@@ -326,6 +326,40 @@ test.describe('phone', () => {
   })
 })
 
+test.describe('phone, region already picked', () => {
+  test.use({ viewport: { width: 390, height: 844 } })
+
+  test('the sheet lights one spot at a time and zooms to it', async ({
+    page,
+  }) => {
+    await startDemo(page)
+    await page
+      .locator('svg.body-map')
+      .getByRole('button', { name: 'Left knee', exact: true })
+      .press('Enter')
+    await page.getByRole('button', { name: 'pick another region' }).click()
+
+    // The body is behind the sheet, so it is checked by its classes.
+    const map = page.locator('svg.body-map')
+    const lit = map.locator('.map-region.is-selected, .map-region.is-preview')
+    await expect(lit).toHaveCount(1)
+    await expect(lit.locator('.region-hit')).toHaveAttribute(
+      'aria-label',
+      'Left knee',
+    )
+    await expect(map).toHaveClass(/is-zoomed/)
+
+    await regionList(page)
+      .getByRole('button', { name: 'Right shoulder' })
+      .click()
+    await expect(lit).toHaveCount(1)
+    await expect(lit.locator('.region-hit')).toHaveAttribute(
+      'aria-label',
+      'Right shoulder',
+    )
+  })
+})
+
 // iPhone 13 with Safari's bars showing: about 390 x 664 of page.
 test.describe('short phone', () => {
   test.use({ viewport: { width: 390, height: 664 } })
