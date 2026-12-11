@@ -18,23 +18,31 @@ stored or sent.
   reasoning behind the flow
 - [Spec](SPEC.md): scope, flow rules and design
 
-| Body map                              | One question per screen                             | Plan and exercise detail           |
-| ------------------------------------- | --------------------------------------------------- | ---------------------------------- |
-| ![Body map](docs/screenshots/map.png) | ![A safety question](docs/screenshots/question.png) | ![Plan](docs/screenshots/plan.png) |
+| Entry                                       | Body map                              | One question per screen                             | Plan                               |
+| ------------------------------------------- | ------------------------------------- | --------------------------------------------------- | ---------------------------------- |
+| ![Entry screen](docs/screenshots/entry.png) | ![Body map](docs/screenshots/map.png) | ![A safety question](docs/screenshots/question.png) | ![Plan](docs/screenshots/plan.png) |
 
 ## The flow
+
+The app opens on one card over a blurred body: the "Portfolio demo, not for
+clinical use" notice and an "I understand, start" button. The (i) button
+("About Mappa") has the rest: what the app does, the regions, the case study
+and the credit.
 
 1. **Body map**: a rendered body with a Front / Back switch and "Your right /
    Your left" labels. The joints of the arms and legs are on the front view,
    on either side; the neck and the lower back are on the back view, and
    picking one of them from the list turns the body round. Every region is
    also in a list ("pick from a list"), for keyboard and screen reader users:
-   inside the side panel on a wide screen, in a bottom sheet on a phone.
-   Picking a region shows its name as a big heading and a Continue
-   button.
+   inside the side panel on a wide screen, in a bottom sheet on a phone. In
+   the sheet, tapping a side lights that spot on the body above and zooms in
+   a little, and "Continue with right shoulder" starts the questions.
+   The sheet closes with its ×, a tap outside it or a drag down. Picking a
+   region on the body shows its name as a big heading and a Continue button.
 2. **Safety screen (red flags)**: yes/no questions, one per screen, most urgent
-   first. The first "yes" stops the flow on a referral screen that says where
-   to go (emergency number, A&E, a doctor or the GP).
+   first, under a small orange "Safety check · 2 of 5" label. The first "yes"
+   stops the flow on a referral screen that says where to go (emergency
+   number, A&E, a doctor or the GP).
 3. **Out of scope**: questions for cases that need a hands-on exam or a
    surgeon's protocol. A "yes" ends with a calm "see a physio in person"
    message, not an alarm.
@@ -47,18 +55,16 @@ stored or sent.
    visible.
 
 During the questions the body stays on screen, zoomed to the chosen region,
-with a progress bar. "Start over" asks for confirmation before it clears your
-answers.
+with a progress bar. "Start over" sits in the top bar from the first question
+to the plan, and asks for confirmation before it clears your answers.
 
 **Not in the app yet**
 
 - **Weekly check-in**: the rules that move the plan up, hold it or reduce the
   load are in the engine and tested, but the screen is hidden because nothing
   is saved between visits.
-- **Exercise content**: 1 of the 63 exercises (shoulder, Band external
-  rotation) has its full detail text. The others show their cue as the only
-  step until each text is clinically reviewed. There are no exercise videos
-  yet; a placeholder shows instead.
+- **Exercise videos and images**: all 63 exercises have their detail text,
+  but there is no video or image yet; a placeholder shows instead.
 - **More than one condition per region**: each region covers one typical
   condition (for example tennis elbow, or Achilles tendon pain at the ankle).
   Other conditions are screened out with a calm "not covered yet" message.
@@ -104,8 +110,12 @@ Some choices on the UI side:
   markup is different, not only the layout: the region list (inside the panel
   on a wide screen, a bottom sheet on a phone) and the exercise detail
   ("Easier" and "Harder" are tabs on a phone, two lists on a wide screen).
-- **Native `<dialog>`** for the region list and the "Start over?"
-  confirmation, so focus and Escape work without a library.
+- **Native `<dialog>`** for the region list, "About Mappa" and the "Start
+  over?" confirmation, so focus and Escape work without a library.
+- **Self-hosted fonts**: Fraunces and DM Sans are bundled with the app
+  (Fontsource packages) instead of loaded from Google Fonts. Loading them
+  from Google would send every visitor's IP address to Google, and the app
+  promises that nothing is sent anywhere.
 - **View transitions** when you open, close or move between exercises; a
   short slide when a new question comes in. Both are skipped when the browser
   has no support or the person asks for reduced motion.
@@ -113,8 +123,8 @@ Some choices on the UI side:
 ## Tests
 
 - **Unit tests** (Vitest): every clinical rule in the engine, the flow reducer,
-  the body map shapes, and a fake region that proves a new region needs only a
-  data file.
+  the body map shapes, a check that every exercise has its detail page, and a
+  fake region that proves a new region needs only a data file.
 - **End-to-end tests** (Playwright) at a phone (390 px) and a desktop (1280 px)
   width: shoulder, knee and lower back from the entry screen to a plan, a red
   flag that refers, an exercise detail, and accessibility checks with axe on the main
@@ -148,7 +158,10 @@ shoulder's clinical logic (questions, thresholds, dosages and progression rules)
 from my clinical practice. The other seven regions were drafted with an AI
 agent from published guidance, then reviewed and confirmed by me one region at a
 time: I changed urgencies, narrowed each region to one condition and made cauda
-equina an emergency question in every lower-limb region. I made the product and
+equina an emergency question in every lower-limb region. The detail text of
+all 63 exercises was drafted the same way and reviewed by me; for example, the
+calf raise on a step now lowers the heels below step level, and the holds get
+harder by time first, then by range. I made the product and
 UX decisions (the flow, the layout, what each screen shows), choosing between
 mock-ups at phone and desktop sizes.
 
