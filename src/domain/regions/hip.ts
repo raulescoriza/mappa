@@ -173,12 +173,35 @@ const levels: Level[] = [
         name: 'Standing hip abduction against a wall (isometric)',
         dosage: '5 × 30–45 s, no more than mild discomfort.',
         cue: 'Stand side-on to a wall, painful side nearest, and press the outside of the knee gently into it.',
+        detail: {
+          steps: [
+            'Stand side-on to a wall, painful side nearest, feet hip-width apart.',
+            'Press the outside of the knee gently into the wall, as if moving the leg out to the side.',
+            'Hold 30–45 s, standing tall, without leaning into the wall.',
+          ],
+          easier: ['Press more gently.', 'Hold 20 s.'],
+          harder: [
+            'Hold 60 s.',
+            'Stand a little further from the wall, so the leg starts further out.',
+          ],
+          why: 'A hold without movement can ease hip pain, and it starts loading the muscles on the side of the hip.',
+        },
       },
       {
         id: 'bridge-hold',
         name: 'Bridge hold (isometric)',
         dosage: '5 × 20–30 s.',
         cue: 'Lying on your back, knees bent and hip-width apart, lift your hips a little and hold.',
+        detail: {
+          steps: [
+            'Lie on your back, knees bent, feet flat and hip-width apart.',
+            'Squeeze your buttocks and lift your hips a little off the floor.',
+            'Hold 20–30 s, breathing normally.',
+          ],
+          easier: ['Lift the hips less.', 'Hold 15 s.'],
+          harder: ['Hold 45 s.', 'Lift a little higher.'],
+          why: 'It starts loading the buttock muscles without moving the hip into a painful range.',
+        },
       },
     ],
   },
@@ -193,18 +216,55 @@ const levels: Level[] = [
         name: 'Sit to stand',
         dosage: '3 × 10–12.',
         cue: 'Stand up from a chair without using your hands, knees apart and in line with your toes.',
+        detail: {
+          steps: [
+            'Sit near the front of a chair, feet hip-width apart.',
+            'Lean forward and stand up without using your hands, knees apart and in line with your toes.',
+            'Sit back down slowly, over 3 s.',
+          ],
+          easier: [
+            'Use a higher chair or add a cushion.',
+            'Push with your hands on your thighs.',
+            'Still too much: go back to Level 1.',
+          ],
+          harder: ['Use a lower chair.', 'Hold a weight at your chest.'],
+          why: 'It strengthens the hips and legs in a movement you do many times a day.',
+        },
       },
       {
         id: 'glute-bridge',
         name: 'Glute bridge',
         dosage: '3 × 12–15.',
         cue: 'Lying on your back, knees bent, lift your hips until your body is straight from shoulders to knees.',
+        detail: {
+          steps: [
+            'Lie on your back, knees bent, feet flat and hip-width apart.',
+            'Squeeze your buttocks and lift your hips until your body is straight from shoulders to knees.',
+            'Hold 2 s at the top, lower in 3 s.',
+          ],
+          easier: [
+            'Lift the hips only halfway.',
+            'Do fewer repetitions per set.',
+          ],
+          harder: ['Hold 5 s at the top.', 'Rest a weight across your hips.'],
+          why: 'It strengthens the buttock muscles that support the hip when you stand and walk.',
+        },
       },
       {
         id: 'standing-hip-abduction',
         name: 'Standing hip abduction',
         dosage: '3 × 12–15 each leg.',
         cue: 'Holding a chair, lift the leg out to the side without leaning your body the other way.',
+        detail: {
+          steps: [
+            'Stand tall holding a chair, weight on the leg nearest it.',
+            'Lift the other leg out to the side, toes pointing forward.',
+            'Keep your body upright, lower in 3 s. Then swap legs.',
+          ],
+          easier: ['Lift it lower.', 'Hold the chair with both hands.'],
+          harder: ['Add a band around the ankles.', 'Hold 2 s at the top.'],
+          why: 'It strengthens the side of the hip, which keeps the pelvis level when you walk.',
+        },
       },
     ],
   },
@@ -219,18 +279,56 @@ const levels: Level[] = [
         name: 'Step-up',
         dosage: '3 × 8–10 each leg.',
         cue: 'Push through the whole foot on the step and keep your pelvis level.',
+        detail: {
+          steps: [
+            'Stand facing a low step or stair. Hold a rail if you need to.',
+            'Put the whole foot on the step and push through it to stand up, pelvis level, without leaning to the side.',
+            'Step down slowly with the other leg.',
+          ],
+          easier: ['Use a lower step.', 'Hold a rail with both hands.'],
+          harder: ['Use a higher step.', 'Hold a weight in each hand.'],
+          why: 'It builds strength for stairs while the hip keeps the pelvis level.',
+        },
       },
       {
         id: 'band-side-step',
         name: 'Side steps with a band',
         dosage: '3 × 10 steps each way.',
         cue: 'Band around the knees, knees slightly bent, step sideways without your feet coming together.',
+        detail: {
+          steps: [
+            'Band around the knees, feet hip-width apart, knees slightly bent.',
+            'Step sideways, keeping tension in the band.',
+            'Take 10 steps one way, then 10 back.',
+          ],
+          easier: [
+            'Use a lighter band.',
+            'Take smaller steps.',
+            'Still too much: go back to standing hip abduction (Level 2).',
+          ],
+          harder: ['Use a stronger band.', 'Move the band down to the ankles.'],
+          why: 'It trains the side of the hip while you move, as in walking.',
+        },
       },
       {
         id: 'single-leg-bridge',
         name: 'Single-leg bridge',
         dosage: '3 × 8–10 each leg.',
         cue: 'One foot on the floor, the other leg up, lift your hips without them dropping to one side.',
+        detail: {
+          steps: [
+            'Lie on your back, knees bent, then lift one foot off the floor.',
+            'Push through the foot on the floor to lift your hips.',
+            'Keep the hips level, lower in 3 s.',
+          ],
+          easier: [
+            'Lift the hips only halfway.',
+            'Keep the other foot resting lightly on the floor.',
+            'Still too much: go back to the glute bridge (Level 2).',
+          ],
+          harder: ['Hold 3 s at the top.', 'Put the foot on a low step.'],
+          why: 'It strengthens each hip on its own, so the stronger side cannot take over.',
+        },
       },
     ],
   },

@@ -127,12 +127,42 @@ const levels: Level[] = [
         name: 'Wall external rotation (isometric)',
         dosage: '5 × 30 s at submaximal effort, no more than mild discomfort.',
         cue: 'Elbow bent at 90° against your side, press the back of your hand into a wall without moving.',
+        detail: {
+          steps: [
+            'Stand side-on to a wall, sore arm nearest, elbow bent to 90° at your side.',
+            'Press the back of your hand into the wall at about half effort.',
+            'Hold 30 s without the arm moving, breathing normally.',
+          ],
+          easier: [
+            'Press more gently.',
+            'Hold 20 s instead of 30.',
+            'Put a small rolled towel between elbow and side.',
+          ],
+          harder: [
+            'Hold 45 s.',
+            'Hold with the hand turned a little further out from your body.',
+          ],
+          why: 'A hold without movement can ease pain, and it starts loading the muscles that turn the arm outwards.',
+        },
       },
       {
         id: 'wall-abduction',
         name: 'Wall abduction (isometric)',
         dosage: '5 × 30 s.',
         cue: 'Stand side-on to a wall, press the outside of your elbow into it as if lifting the arm sideways.',
+        detail: {
+          steps: [
+            'Stand side-on to a wall, sore arm nearest, elbow bent at your side.',
+            'Press the outside of the elbow into the wall, as if lifting the arm sideways.',
+            'Hold 30 s at about half effort, shoulder relaxed, not shrugged.',
+          ],
+          easier: ['Press more gently.', 'Hold 20 s instead of 30.'],
+          harder: [
+            'Hold 45 s.',
+            'Hold with a rolled towel between elbow and side, so the arm starts a little further out.',
+          ],
+          why: 'It works the muscles that lift the arm sideways, without the movement that usually hurts.',
+        },
       },
     ],
   },
@@ -167,12 +197,46 @@ const levels: Level[] = [
         name: 'Band row',
         dosage: '3 × 12–15.',
         cue: 'Pull your elbows back and squeeze your shoulder blades together.',
+        detail: {
+          steps: [
+            'Tie the band to a door handle at chest height and hold one end in each hand.',
+            'Pull the elbows back close to your sides and squeeze the shoulder blades together.',
+            'Pull in 2 s, back in 3 s, without shrugging.',
+          ],
+          easier: [
+            'Use a lighter band.',
+            'Stand a step closer to the door.',
+            'Still too much: go back to Level 1.',
+          ],
+          harder: [
+            'Use a stronger band.',
+            'Hold 2 s with the shoulder blades squeezed.',
+          ],
+          why: 'It strengthens the muscles around the shoulder blade, which give the shoulder a steady base to move from.',
+        },
       },
       {
         id: 'scaption',
         name: 'Scaption to 90°',
         dosage: '3 × 12–15.',
         cue: 'Lift the arms forward at a slight angle, thumbs up, up to shoulder height.',
+        detail: {
+          steps: [
+            'Stand tall, arms by your sides, thumbs pointing up.',
+            'Lift the arms forward and a little out to the side, up to shoulder height.',
+            'Up in 2 s, down in 3 s, without shrugging.',
+          ],
+          easier: [
+            'Lift without a weight.',
+            'Lift only as high as is comfortable.',
+            'Still too much: go back to Level 1.',
+          ],
+          harder: [
+            'Hold a light weight or a water bottle.',
+            'Take 4–5 s on the way down.',
+          ],
+          why: 'It trains lifting the arm in the angle where the shoulder works most comfortably.',
+        },
       },
     ],
   },
@@ -187,18 +251,58 @@ const levels: Level[] = [
         name: 'Heavier band or dumbbell external rotation',
         dosage: '3 × 6–8.',
         cue: 'Elbow tucked to your side, rotate the hand outwards slowly.',
+        detail: {
+          steps: [
+            'Use a stronger band than at Level 2, or lie on your good side with a light dumbbell.',
+            'Elbow bent to 90° and kept against your side.',
+            'Rotate the hand outwards in 2 s, back in 3 s.',
+          ],
+          easier: ['Use the Level 2 band.', 'Make the movement smaller.'],
+          harder: ['Add a little weight.', 'Take 4–5 s on the way back.'],
+          why: 'Heavier, slower work builds the strength the shoulder needs for everyday tasks and sport.',
+        },
       },
       {
         id: 'overhead-press',
         name: 'Light overhead press',
         dosage: '3 × 6–8.',
         cue: 'Press up without shrugging; stop before pain rises.',
+        detail: {
+          steps: [
+            'Sit or stand tall, a light weight in each hand at shoulder height.',
+            'Press up until the arms are almost straight, without shrugging or arching your back.',
+            'Lower in 3 s.',
+          ],
+          easier: [
+            'Use lighter weights.',
+            'Press only up to head height.',
+            'Sit with your back supported.',
+          ],
+          harder: [
+            'Use slightly heavier weights.',
+            'Stand and press one arm at a time.',
+          ],
+          why: 'It builds strength for reaching above your head, the movement that most often hurts with this problem.',
+        },
       },
       {
         id: 'incline-push-up',
         name: 'Incline push-up',
         dosage: '3 × 6–8.',
         cue: 'Hands on a table or wall, body in a straight line.',
+        detail: {
+          steps: [
+            'Hands on a sturdy table, a little wider than your shoulders.',
+            'Body in a straight line from head to heels.',
+            'Bend the elbows to bring your chest close, then push back up.',
+          ],
+          easier: ['Use a wall instead of a table.', 'Bend the elbows less.'],
+          harder: [
+            'Use a lower surface, such as a low bench.',
+            'Lower in 3 s.',
+          ],
+          why: 'It strengthens pushing while the shoulder blade moves freely on the ribs.',
+        },
       },
     ],
   },

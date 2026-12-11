@@ -148,12 +148,36 @@ const levels: Level[] = [
         name: 'Chin tuck',
         dosage: '10 × 10 s.',
         cue: 'Lying on your back, gently nod and draw the chin in, as if making a double chin.',
+        detail: {
+          steps: [
+            'Lie on your back, knees bent, head on a thin pillow.',
+            'Gently nod and draw the chin in, as if making a double chin.',
+            'Hold 10 s, then relax.',
+          ],
+          easier: ['Make the nod smaller.', 'Hold 5 s.'],
+          harder: ['Hold 15 s.', 'Do it sitting tall (Level 2).'],
+          why: 'It works the deep muscles at the front of the neck, which support the head.',
+        },
       },
       {
         id: 'neck-isometrics',
         name: 'Neck holds in four directions (isometric)',
         dosage: '5 × 10 s each direction, light effort.',
         cue: 'Press your head gently into your hand, forwards, back and to each side, without moving it.',
+        detail: {
+          steps: [
+            'Sit tall and put your hand on your forehead.',
+            'Press your head gently into the hand without moving. Then the back of the head and each side.',
+            'Hold 10 s each way, at light effort.',
+          ],
+          easier: [
+            'Press more gently.',
+            'Hold 5 s.',
+            'Leave out any direction that hurts more.',
+          ],
+          harder: ['Press a little harder.', 'Hold 15 s.'],
+          why: 'Holds without movement build neck strength without moving into pain.',
+        },
       },
     ],
   },
@@ -168,18 +192,64 @@ const levels: Level[] = [
         name: 'Chin tuck, sitting tall',
         dosage: '3 × 10, 5 s each.',
         cue: 'Sitting tall, slide the head straight back without tipping it up or down.',
+        detail: {
+          steps: [
+            'Sit tall, eyes looking straight ahead.',
+            'Slide your head straight back, without tipping it up or down.',
+            'Hold 5 s, then relax.',
+          ],
+          easier: [
+            'Make the movement smaller.',
+            'Do it with your back and head against a wall.',
+          ],
+          harder: [
+            'Hold 10 s.',
+            'At the end, press the back of your head gently into your hand.',
+          ],
+          why: 'It trains holding the head over the shoulders when you sit.',
+        },
       },
       {
         id: 'band-row',
         name: 'Band row',
         dosage: '3 × 12–15.',
         cue: 'Pull your elbows back and squeeze your shoulder blades together, shoulders down.',
+        detail: {
+          steps: [
+            'Tie the band to a door handle at chest height and hold one end in each hand.',
+            'Pull the elbows back close to your sides and squeeze the shoulder blades together, shoulders down.',
+            'Pull in 2 s, back in 3 s, without shrugging.',
+          ],
+          easier: [
+            'Use a lighter band.',
+            'Stand a step closer to the door.',
+            'Still too much: go back to Level 1.',
+          ],
+          harder: [
+            'Use a stronger band.',
+            'Hold 2 s with the shoulder blades squeezed.',
+          ],
+          why: 'It strengthens the muscles between the shoulder blades, which help hold the neck and shoulders up.',
+        },
       },
       {
         id: 'neck-rotation',
         name: 'Neck turns',
         dosage: '2 × 10 each way.',
         cue: 'Sitting tall, turn your head slowly to look over each shoulder, as far as is comfortable.',
+        detail: {
+          steps: [
+            'Sit tall, shoulders relaxed.',
+            'Turn your head slowly to look over one shoulder, as far as is comfortable.',
+            'Come back to the middle, then turn to the other side.',
+          ],
+          easier: ['Turn less far.', 'Do 5 each way.'],
+          harder: [
+            'Hold 3 s at the end of each turn.',
+            'Do a gentle chin tuck before you turn.',
+          ],
+          why: 'Gentle movement keeps the neck from stiffening and helps it feel safe to move.',
+        },
       },
     ],
   },
@@ -194,18 +264,51 @@ const levels: Level[] = [
         name: 'Chin tuck with head lift',
         dosage: '3 × 5, 10 s each.',
         cue: 'Lying on your back, tuck the chin, then lift the head just off the pillow and hold.',
+        detail: {
+          steps: [
+            'Lie on your back, knees bent.',
+            'Tuck the chin, then lift the head just off the pillow.',
+            'Hold 10 s, then lower slowly.',
+          ],
+          easier: ['Hold 5 s.', 'Use a higher pillow.'],
+          harder: ['Hold 15 s.', 'Do 6–8 per set.'],
+          why: 'It builds endurance in the deep neck muscles that hold your head up.',
+        },
       },
       {
         id: 'prone-y-raise',
         name: 'Y raise lying face down',
         dosage: '3 × 10.',
         cue: 'Arms out in a Y, thumbs up, lift the arms a little by drawing the shoulder blades down.',
+        detail: {
+          steps: [
+            'Lie face down, forehead on a folded towel.',
+            'Arms out in a Y, thumbs up.',
+            'Draw the shoulder blades down and lift the arms a little. Hold 2 s, lower slowly.',
+          ],
+          easier: [
+            'Lift one arm at a time.',
+            'Do it standing, sliding the arms up a wall.',
+          ],
+          harder: ['Hold a light weight in each hand.', 'Hold 5 s at the top.'],
+          why: 'It strengthens the lower muscles of the shoulder blade, which take strain off the neck.',
+        },
       },
       {
         id: 'shrug',
         name: 'Shoulder shrug with weights',
         dosage: '3 × 10–12.',
         cue: 'Holding a weight in each hand, lift the shoulders towards the ears, then lower slowly.',
+        detail: {
+          steps: [
+            'Stand tall, a weight in each hand, arms by your sides.',
+            'Lift the shoulders straight up towards the ears.',
+            'Lower slowly, over 3 s.',
+          ],
+          easier: ['Use lighter weights.', 'Lift less high.'],
+          harder: ['Use heavier weights.', 'Hold 2 s at the top.'],
+          why: 'It strengthens the upper shoulder muscles, which carry your arms and support the neck.',
+        },
       },
     ],
   },

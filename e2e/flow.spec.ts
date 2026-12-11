@@ -66,8 +66,7 @@ test('shoulder: an exercise opens its detail, then the next one', async ({
   // The stop line is always on the page, never behind a tab.
   await expect(page.getByText(/stop and get it checked/)).toBeVisible()
 
-  // Next opens the next exercise. Without its own text yet, its cue is the
-  // only step.
+  // Next opens the next exercise, with its own steps.
   await page.getByRole('button', { name: 'Next: Band row' }).click()
   await expect(
     page.getByRole('heading', { level: 2, name: 'Band row' }),
@@ -75,9 +74,7 @@ test('shoulder: an exercise opens its detail, then the next one', async ({
   await expect(
     page
       .locator('.exercise-pane')
-      .getByText(
-        'Pull your elbows back and squeeze your shoulder blades together.',
-      ),
+      .getByText('Pull in 2 s, back in 3 s, without shrugging.'),
   ).toBeVisible()
 
   // Escape closes it and gives the focus back to its card in the list.
