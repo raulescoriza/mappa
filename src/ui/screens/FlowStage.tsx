@@ -36,6 +36,10 @@ export function FlowStage({
   // From 768 px the list opens inside the panel; on a phone, in a sheet.
   const wide = useMediaQuery(WIDE)
   const inlineList = listOpen && wide
+  // While the phone sheet is open, the body shows only the side marked in
+  // the sheet: the picked region until another side is tapped, so two spots
+  // are never lit at once, and the body zooms to it.
+  const sheetOpen = listOpen && !wide
   const [confirmingRestart, setConfirmingRestart] = useState(false)
 
   const onMap = state.step === 'map'
@@ -43,6 +47,7 @@ export function FlowStage({
     !onMap && state.step !== 'referral' && state.step !== 'outOfScope'
   const picked = state.step === 'map' ? (state.picked ?? null) : null
   const focus = focusOf(state)
+  const sheetSpot = sheetOpen ? (preview ?? picked) : null
 
   const panelState: PanelState = inlineList
     ? 'list'
@@ -54,7 +59,7 @@ export function FlowStage({
   // like tapping next to the body. The phone's list sheet handles its own
   // Escape, so nothing listens while it is open.
   useEffect(() => {
-    if (listOpen && !wide) return
+    if (sheetOpen) return
     if (!inlineList && picked === null) return
     function onKey(event: KeyboardEvent) {
       if (event.key !== 'Escape') return
@@ -65,7 +70,7 @@ export function FlowStage({
     }
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
-  }, [picked, listOpen, wide, inlineList, dispatch])
+  }, [picked, sheetOpen, inlineList, dispatch])
 
   function closeList() {
     setListOpen(false)
@@ -118,7 +123,7 @@ export function FlowStage({
   return (
     <div
       className={`map-shell${picked !== null ? ' has-pick' : ''}${
-        listOpen && !wide ? ' has-sheet' : ''
+        sheetOpen ? ' has-sheet' : ''
       }`}
     >
       <header className="map-topbar">
@@ -192,11 +197,11 @@ export function FlowStage({
                   ? viewOf(focus.regionId, focus.side)
                   : 'front'
             }
-            selected={onMap ? picked : focus}
-            preview={onMap ? preview : null}
-            // Phone list sheet: the body zooms gently to the side tapped in
+            selected={onMap ? (sheetOpen ? null : picked) : focus}
+            preview={onMap ? (sheetOpen ? sheetSpot : preview) : null}
+            // Phone list sheet: the body zooms gently to the side marked in
             // the sheet. The questions then zoom further into the same spot.
-            focus={onMap ? (listOpen && !wide ? preview : null) : focus}
+            focus={onMap ? sheetSpot : focus}
             zoom={onMap ? 'preview' : 'step'}
             interactive={onMap}
             onToggleView={toggleView}
@@ -233,7 +238,7 @@ export function FlowStage({
       </div>
 
       <RegionListDialog
-        open={listOpen && !wide}
+        open={sheetOpen}
         selected={picked}
         onPreview={previewFromSheet}
         onConfirm={startFromSheet}
