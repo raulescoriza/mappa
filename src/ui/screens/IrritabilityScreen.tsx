@@ -39,6 +39,7 @@ export function IrritabilityScreen({
     >
       <StepQuestion
         key={question.id}
+        label="Your pain"
         position={index + 1}
         total={questions.length}
         question={question.question}

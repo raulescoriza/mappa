@@ -7,7 +7,6 @@ import { isOnView, shapeFor, viewOf } from '../bodyMap/shapes'
 import type { BodyView, RegionSide } from '../bodyMap/shapes'
 import { focusOf, type FlowEvent, type FlowState } from '../flow'
 import { CASE_STUDY_URL } from '../links'
-import { RestartContext } from '../restart'
 import { useMediaQuery, WIDE } from '../useMediaQuery'
 import type { SelectedRegion } from '../components/RegionList'
 import { StepPanel } from './StepPanel'
@@ -40,6 +39,8 @@ export function FlowStage({
   const [confirmingRestart, setConfirmingRestart] = useState(false)
 
   const onMap = state.step === 'map'
+  const canRestart =
+    !onMap && state.step !== 'referral' && state.step !== 'outOfScope'
   const picked = state.step === 'map' ? (state.picked ?? null) : null
   const focus = focusOf(state)
 
@@ -80,6 +81,22 @@ export function FlowStage({
     closeList()
   }
 
+  // Phone list sheet: a tapped side lights its spot on the body above the
+  // sheet, turning the body round first if the spot is on the other view.
+  function previewFromSheet(region: SelectedRegion) {
+    setPreview(region)
+    if (region !== null && !isOnView(region.regionId, region.side, view))
+      setView(viewOf(region.regionId, region.side))
+  }
+
+  // Phone list sheet: "Continue with ..." starts the questions at once. The
+  // view is kept on the region's side for when Back returns to the map.
+  function startFromSheet(regionId: string, side: RegionSide) {
+    setView(viewOf(regionId, side))
+    closeList()
+    dispatch({ type: 'SELECT_REGION', regionId, side })
+  }
+
   // Going back to the body map from any later step loses the answers, so it
   // is always confirmed first.
   function requestRestart() {
@@ -99,7 +116,11 @@ export function FlowStage({
   }
 
   return (
-    <div className={`map-shell${picked !== null ? ' has-pick' : ''}`}>
+    <div
+      className={`map-shell${picked !== null ? ' has-pick' : ''}${
+        listOpen && !wide ? ' has-sheet' : ''
+      }`}
+    >
       <header className="map-topbar">
         {onMap ? (
           <span className="map-logo">Mappa</span>
@@ -121,7 +142,21 @@ export function FlowStage({
           >
             Case study ↗
           </a>
-          <span className="map-demo-chip">Concept demo</span>
+          {/* "Start over" is about the whole demo, not one step, so it sits
+              in the top bar, in place of the demo chip. The outcome screens
+              end with their own "Start over", and the map has nothing to
+              start over. */}
+          {canRestart ? (
+            <button
+              type="button"
+              className="map-restart"
+              onClick={requestRestart}
+            >
+              Start over
+            </button>
+          ) : (
+            <span className="map-demo-chip">Concept demo</span>
+          )}
         </div>
       </header>
 
@@ -159,7 +194,10 @@ export function FlowStage({
             }
             selected={onMap ? picked : focus}
             preview={onMap ? preview : null}
-            focus={focus}
+            // Phone list sheet: the body zooms gently to the side tapped in
+            // the sheet. The questions then zoom further into the same spot.
+            focus={onMap ? (listOpen && !wide ? preview : null) : focus}
+            zoom={onMap ? 'preview' : 'step'}
             interactive={onMap}
             onToggleView={toggleView}
             onSelect={(regionId, side) => pick(regionId, side)}
@@ -190,23 +228,15 @@ export function FlowStage({
             }}
           />
         ) : (
-          <RestartContext.Provider
-            value={
-              // The outcome screens already end with their own "Start over".
-              state.step === 'referral' || state.step === 'outOfScope'
-                ? null
-                : requestRestart
-            }
-          >
-            <StepPanel state={state} dispatch={dispatch} />
-          </RestartContext.Provider>
+          <StepPanel state={state} dispatch={dispatch} />
         )}
       </div>
 
       <RegionListDialog
         open={listOpen && !wide}
         selected={picked}
-        onPick={pick}
+        onPreview={previewFromSheet}
+        onConfirm={startFromSheet}
         onClose={closeList}
       />
 

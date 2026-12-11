@@ -54,6 +54,19 @@ export function ExerciseDetailPane({
             <span className="on-phone">← Your plan</span>
             <span className="on-wide">Close ×</span>
           </button>
+          {/* Next sits top right, level with the way back, so it never
+              takes room at the bottom of a phone screen. The last exercise
+              has none: "← Your plan" is the way out. */}
+          {next !== undefined && (
+            <button
+              type="button"
+              className="exercise-next"
+              aria-label={`Next: ${next.name}`}
+              onClick={onNext}
+            >
+              Next →
+            </button>
+          )}
         </div>
         <h2 id={titleId} ref={title} tabIndex={-1} className="exercise-title">
           {exercise.name}
@@ -109,16 +122,6 @@ export function ExerciseDetailPane({
           </svg>
           <span>{stopLine}</span>
         </p>
-      </div>
-
-      <div className="exercise-pane-foot">
-        <button
-          type="button"
-          className="btn-primary"
-          onClick={next === undefined ? onClose : onNext}
-        >
-          {next === undefined ? 'Back to your plan' : `Next: ${next.name} →`}
-        </button>
       </div>
     </section>
   )

@@ -45,6 +45,7 @@ export function RedFlagsScreen({
     >
       <StepQuestion
         key={flag.id}
+        label="Safety check"
         position={index + 1}
         total={flags.length}
         question={flag.headline}

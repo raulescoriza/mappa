@@ -5,7 +5,7 @@ import { expect, type Page } from '@playwright/test'
 
 export async function startDemo(page: Page) {
   await page.goto('./')
-  await page.getByRole('button', { name: 'Start the demo' }).click()
+  await page.getByRole('button', { name: 'I understand, start' }).click()
   await expect(
     page.getByRole('heading', { name: 'Where does it hurt?' }).first(),
   ).toBeVisible()
@@ -22,11 +22,12 @@ export async function pickOnMap(page: Page, label: string) {
 }
 
 // Answers the questions of one step, one screen at a time, in this order.
-// After each click it waits until the "Question n of N" line has changed,
+// After each click it waits until the "Safety check · n of N" line has
+// changed,
 // because the next question appears after a short delay.
 export async function answerEach(page: Page, answers: string[]) {
   for (const answer of answers) {
-    const counter = page.getByText(/^Question \d+ of \d+$/)
+    const counter = page.getByText(/ · \d+ of \d+$/)
     const before = (await counter.textContent()) ?? ''
     await page.getByRole('button', { name: answer, exact: true }).click()
     await expect(page.getByText(before, { exact: true })).toHaveCount(0)

@@ -103,14 +103,13 @@ export function PlanScreen({
             tone="decision"
             onBack={() => dispatch({ type: 'BACK' })}
           >
-            <div className="chip-row">
-              <Chip variant="primary">Level {current.level}</Chip>
-              <Chip variant="neutral">{level.frequency}</Chip>
-              {current.load === 'reduced' && (
+            {/* Only a change of load is worth a chip here; the level and how
+                often go on each exercise instead. */}
+            {current.load === 'reduced' && (
+              <div className="chip-row">
                 <Chip variant="accent">Reduced load</Chip>
-              )}
-              <Chip variant="neutral">{exercises.length} exercises</Chip>
-            </div>
+              </div>
+            )}
             {message !== undefined && (
               <p className={`plan-message tone-${messageTone}`}>{message}</p>
             )}
@@ -123,7 +122,7 @@ export function PlanScreen({
                     else items.current.set(exercise.id, button)
                   }}
                   name={exercise.name}
-                  dosage={dosageOf(exercise.dosage)}
+                  dosage={`${dosageOf(exercise.dosage).replace(/\.$/, '')} · ${level.frequency}`}
                   cue={exercise.cue}
                   media={exercise.media}
                   current={exercise.id === openId}
@@ -131,7 +130,6 @@ export function PlanScreen({
                 />
               ))}
             </ul>
-            <p className="plan-note">{region.planNote}</p>
           </Screen>
           {footer}
         </div>
