@@ -8,6 +8,18 @@ import {
   startDemo,
 } from './helpers'
 
+test('the (i) button opens "About Mappa", and × closes it', async ({
+  page,
+}) => {
+  await page.goto('./')
+  await page.getByRole('button', { name: 'About Mappa' }).click()
+  const about = page.getByRole('dialog', { name: 'About Mappa' })
+  await expect(about).toBeVisible()
+  await expect(about.getByText(/^Available now:/)).toBeVisible()
+  await about.getByRole('button', { name: 'Close' }).click()
+  await expect(about).toBeHidden()
+})
+
 test('shoulder: from the entry screen to a plan', async ({ page }) => {
   await startDemo(page)
   await pickOnMap(page, 'Right shoulder')
@@ -56,7 +68,7 @@ test('shoulder: an exercise opens its detail, then the next one', async ({
 
   // Next opens the next exercise. Without its own text yet, its cue is the
   // only step.
-  await page.getByRole('button', { name: 'Next: Band row →' }).click()
+  await page.getByRole('button', { name: 'Next: Band row' }).click()
   await expect(
     page.getByRole('heading', { level: 2, name: 'Band row' }),
   ).toBeFocused()
@@ -74,9 +86,15 @@ test('shoulder: an exercise opens its detail, then the next one', async ({
   await expect(page.getByRole('button', { name: /^Band row/ })).toBeFocused()
   if (!phone) await expect(page.locator('svg.body-map')).toBeVisible()
 
-  // The last exercise has no "Next": it goes back to the plan.
+  // The last exercise has no "Next".
   await page.getByRole('button', { name: /^Scaption to 90°/ }).click()
-  await page.getByRole('button', { name: 'Back to your plan' }).click()
+  // Wait until the detail is really open: the opening animation applies the
+  // change a frame later, and an Escape pressed before that is lost.
+  await expect(
+    page.getByRole('heading', { level: 2, name: /^Scaption to 90°/ }),
+  ).toBeFocused()
+  await expect(page.getByRole('button', { name: /^Next/ })).toHaveCount(0)
+  await page.keyboard.press('Escape')
   await expect(page.getByRole('heading', { level: 2 })).toHaveCount(0)
 
   // The close button: "← Your plan" on a phone, "Close ×" on desktop.
@@ -133,17 +151,28 @@ test('lower back: picked on the back view, through to a plan', async ({
 
 test('picking the lower back from the list turns the body round', async ({
   page,
-}) => {
+}, testInfo) => {
+  const phone = testInfo.project.name.startsWith('phone')
   await startDemo(page)
   await page.getByRole('button', { name: 'Pick from a list' }).click()
   await regionList(page).getByRole('button', { name: 'Lower back' }).click()
 
-  await expect(page.getByRole('heading', { name: 'Lower back' })).toBeVisible()
+  // The page behind the phone sheet is inert, so the switch is found by its
+  // class rather than by its role.
   await expect(
-    page
-      .getByRole('group', { name: 'Body view' })
-      .getByRole('button', { name: 'Back' }),
+    page.locator('.map-toggle button', { hasText: 'Back' }),
   ).toHaveAttribute('aria-pressed', 'true')
+
+  if (phone) {
+    await page.getByRole('button', { name: 'Continue with lower back' }).click()
+    await expect(
+      page.getByRole('heading', { name: 'First, a few safety questions' }),
+    ).toBeVisible()
+  } else {
+    await expect(
+      page.getByRole('heading', { name: 'Lower back' }),
+    ).toBeVisible()
+  }
 })
 
 test('back from the first question keeps the region picked', async ({
@@ -159,7 +188,7 @@ test('back from the first question keeps the region picked', async ({
 
   await expect(page.getByRole('heading', { name: 'Left knee' })).toBeVisible()
   await page.getByRole('button', { name: 'Continue' }).click()
-  await expect(page.getByText('Question 1 of 6')).toBeVisible()
+  await expect(page.getByText('Safety check · 1 of 6')).toBeVisible()
 })
 
 test('start over asks first, then goes back to the body map', async ({
@@ -174,7 +203,7 @@ test('start over asks first, then goes back to the body map', async ({
   await expect(dialog).toBeVisible()
 
   await dialog.getByRole('button', { name: 'Keep going' }).click()
-  await expect(page.getByText('Question 2 of 5')).toBeVisible()
+  await expect(page.getByText('Safety check · 2 of 5')).toBeVisible()
 
   await page.getByRole('button', { name: 'Start over' }).click()
   await dialog.getByRole('button', { name: 'Start over' }).click()
@@ -196,7 +225,8 @@ test('a tap next to the body clears the picked region', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Continue' })).toBeHidden()
 })
 
-test('a region can be picked from the list', async ({ page }) => {
+test('a region can be picked from the list', async ({ page }, testInfo) => {
+  const phone = testInfo.project.name.startsWith('phone')
   await startDemo(page)
   await page.getByRole('button', { name: 'Pick from a list' }).click()
 
@@ -204,12 +234,24 @@ test('a region can be picked from the list', async ({ page }) => {
   await expect(list).toBeVisible()
   await list.getByRole('button', { name: 'Left knee' }).click()
 
-  await expect(list).toBeHidden()
-  await expect(page.getByRole('heading', { name: 'Left knee' })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Continue' })).toBeVisible()
+  if (phone) {
+    // Phone: the tap only marks the side; the sheet stays open until
+    // "Continue with ...", which starts the questions.
+    await expect(list).toBeVisible()
+    await list.getByRole('button', { name: 'Continue with left knee' }).click()
+    await expect(list).toBeHidden()
+    await expect(page.getByText('Safety check · 1 of 6')).toBeVisible()
+  } else {
+    await expect(list).toBeHidden()
+    await expect(page.getByRole('heading', { name: 'Left knee' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Continue' })).toBeVisible()
+  }
 })
 
-test('"pick another region" switches the picked region', async ({ page }) => {
+test('"pick another region" switches the picked region', async ({
+  page,
+}, testInfo) => {
+  const phone = testInfo.project.name.startsWith('phone')
   await startDemo(page)
   await page
     .locator('svg.body-map')
@@ -220,10 +262,17 @@ test('"pick another region" switches the picked region', async ({ page }) => {
   await page.getByRole('button', { name: 'pick another region' }).click()
   await regionList(page).getByRole('button', { name: 'Right shoulder' }).click()
 
-  await expect(
-    page.getByRole('heading', { name: 'Right shoulder' }),
-  ).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Continue' })).toBeVisible()
+  if (phone) {
+    await page
+      .getByRole('button', { name: 'Continue with right shoulder' })
+      .click()
+    await expect(page.getByText('Safety check · 1 of 5')).toBeVisible()
+  } else {
+    await expect(
+      page.getByRole('heading', { name: 'Right shoulder' }),
+    ).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Continue' })).toBeVisible()
+  }
 })
 
 test.describe('phone', () => {
@@ -235,6 +284,10 @@ test.describe('phone', () => {
 
     const dialog = page.getByRole('dialog', { name: 'Pick a region' })
     await expect(dialog).toBeVisible()
+    // The title has the focus, not "Close" (which iOS would draw a box on).
+    await expect(
+      dialog.getByRole('heading', { name: 'Pick a region' }),
+    ).toBeFocused()
 
     // Inside the list: it stays open.
     await dialog.getByRole('heading', { name: 'Pick a region' }).click()
@@ -243,6 +296,65 @@ test.describe('phone', () => {
     // The dimmed page in the top-left corner: it closes.
     await page.mouse.click(5, 5)
     await expect(dialog).toBeHidden()
+  })
+
+  test('the region sheet closes with its × and by dragging it down', async ({
+    page,
+  }) => {
+    await startDemo(page)
+    const dialog = page.getByRole('dialog', { name: 'Pick a region' })
+
+    await page.getByRole('button', { name: 'Pick from a list' }).click()
+    await dialog.getByRole('button', { name: 'Close' }).click()
+    await expect(dialog).toBeHidden()
+
+    // A short drag springs back; a long one closes it.
+    await page.getByRole('button', { name: 'Pick from a list' }).click()
+    const grab = dialog.locator('.list-dialog-grabber')
+    const box = await grab.boundingBox()
+    if (box === null) throw new Error('No grabber')
+    const x = box.x + box.width / 2
+    const y = box.y + box.height / 2
+    await page.mouse.move(x, y)
+    await page.mouse.down()
+    await page.mouse.move(x, y + 30, { steps: 3 })
+    await page.mouse.up()
+    await expect(dialog).toBeVisible()
+
+    await page.mouse.move(x, y)
+    await page.mouse.down()
+    await page.mouse.move(x, y + 200, { steps: 5 })
+    await page.mouse.up()
+    await expect(dialog).toBeHidden()
+  })
+})
+
+// iPhone 13 with Safari's bars showing: about 390 x 664 of page.
+test.describe('short phone', () => {
+  test.use({ viewport: { width: 390, height: 664 } })
+
+  test('the start button is on screen without scrolling', async ({ page }) => {
+    await page.goto('./')
+    await expect(
+      page.getByRole('button', { name: 'I understand, start' }),
+    ).toBeInViewport({ ratio: 1 })
+  })
+
+  test('every answer is on screen without scrolling', async ({ page }) => {
+    await startDemo(page)
+    await pickOnMap(page, 'Right shoulder')
+    const answers = [
+      ...Array(5).fill('No'),
+      ...Array(2).fill('No'),
+      'No',
+      'Rarely',
+      'Minutes',
+    ]
+    for (const answer of answers) {
+      const button = page.getByRole('button', { name: answer, exact: true })
+      await expect(button).toBeInViewport({ ratio: 1 })
+      await answerEach(page, [answer])
+    }
   })
 })
 

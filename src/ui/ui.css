@@ -92,10 +92,23 @@
   gap: 4px;
 }
 
+/* "Safety check · 2 of 5": a small label in the step's colour, orange for
+   the safety questions. */
 .step-count {
   margin: 0;
-  font-size: 14px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
   color: var(--muted);
+}
+
+.tone-stop .step-count {
+  color: var(--accent);
+}
+
+.tone-decision .step-count {
+  color: var(--primary);
 }
 
 .step-heading {
@@ -245,28 +258,12 @@ button {
 }
 
 /* Back sits at the top left of a step, before the title, so it is also the
-   first thing reached with the keyboard. "Start over" sits opposite it. */
+   first thing reached with the keyboard. "Start over" is in the top bar. */
 .screen-top {
   display: flex;
   justify-content: space-between;
   align-items: center;
   margin: 0 0 -4px;
-}
-
-.btn-restart {
-  margin-left: auto;
-  padding: 10px 0;
-  border: 0;
-  background: none;
-  color: var(--muted);
-  font-size: 15px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.btn-restart:hover {
-  color: var(--ink);
-  text-decoration: underline;
 }
 
 .btn-back {
@@ -413,12 +410,6 @@ button {
   color: var(--muted);
 }
 
-.plan-note {
-  margin: 0;
-  font-size: 14px;
-  color: var(--muted);
-}
-
 /* Pain slider */
 .pain-value {
   margin: 0;
@@ -453,6 +444,21 @@ button {
   overflow: hidden;
 }
 
+/* iOS lets a page that does not scroll bounce ("rubber band") when it is
+   dragged. The stage never scrolls as a page, so the bounce is turned off
+   while it is on screen. The sheets and cards still scroll on their own,
+   and their scroll does not pass on to the page. */
+html:has(.map-shell),
+html:has(.map-shell) body {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+.panel,
+.list-dialog {
+  overscroll-behavior: contain;
+}
+
 .map-topbar {
   display: flex;
   align-items: center;
@@ -484,6 +490,22 @@ button {
 }
 
 .map-casestudy:hover {
+  color: var(--ink);
+  text-decoration: underline;
+}
+
+.map-restart {
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.map-restart:hover {
   color: var(--ink);
   text-decoration: underline;
 }
@@ -655,6 +677,7 @@ button {
    from the top: higher on a phone, so the bottom sheet does not cover it. */
 .map-zoom {
   --zoom-ty: 120;
+  --zoom-scale: 2.3;
   transform-origin: 0 0;
   transition: transform 700ms cubic-bezier(0.3, 0.7, 0.2, 1);
 }
@@ -682,7 +705,16 @@ button {
 
 .body-map.is-zoomed .map-zoom {
   transform: translate(calc(var(--zmid) * 1px), calc(var(--zoom-ty) * 1px))
-    scale(2.3) translate(calc(var(--zx) * -1px), calc(var(--zy) * -1px));
+    scale(var(--zoom-scale))
+    translate(calc(var(--zx) * -1px), calc(var(--zy) * -1px));
+}
+
+/* Phone list sheet: a gentler zoom, centred in the small space above the
+   sheet, so the tapped spot is easy to see and the rest of the body still
+   tells which side it is. Moving to another spot glides, like the steps. */
+.body-map.is-zoom-preview .map-zoom {
+  --zoom-ty: 220;
+  --zoom-scale: 1.5;
 }
 
 .body-map.is-zoomed .region-label,
@@ -710,6 +742,16 @@ button {
 }
 
 /* Interactive region glyphs ------------------------------------------------ */
+/* The spots fade in once the body picture under them has loaded. */
+.map-spots {
+  opacity: 0;
+  transition: opacity 200ms ease-out;
+}
+
+.map-spots.is-ready {
+  opacity: 1;
+}
+
 .map-region .region-hit {
   fill: transparent;
   pointer-events: all;
@@ -1177,25 +1219,121 @@ button {
   }
 }
 
-/* Entry screen ------------------------------------------------------------ */
+/* Entry screen ------------------------------------------------------------
+   One floating card over a softly blurred body: the notice and the start
+   button. The rest is in the "About Mappa" sheet behind the (i) button. */
+.entry-stage {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: 72px 20px 32px;
+  overflow: hidden;
+}
 
-/* Reuses the .app column (centred, max 480 px, min-height 100svh). One column
-   works at every width, so this screen needs no media query. */
-.entry {
-  gap: 20px;
+/* Blurred, but still readable as a body: a hint of the next screen. */
+.entry-backdrop {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.entry-backdrop img {
+  height: 92%;
+  margin-top: 6%;
+  filter: blur(4px);
+  opacity: 0.75;
+}
+
+.entry-top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 24px;
 }
 
 .entry-brand {
-  margin: 0;
   font-family: var(--font-heading);
   font-weight: 600;
   font-size: 22px;
   letter-spacing: -0.01em;
 }
 
-.entry-lede {
+.entry-info {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.75);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.entry-info:hover {
+  background: var(--surface);
+}
+
+.entry-card {
+  position: relative;
+  display: grid;
+  gap: 12px;
+  width: 100%;
+  max-width: 420px;
+  padding: 24px 22px 20px;
+  border-radius: 24px;
+  background: var(--surface);
+  box-shadow: 0 24px 60px rgba(20, 32, 28, 0.18);
+  animation: panel-fade-in 260ms ease-out;
+}
+
+/* After the .entry-card rule on purpose: with equal selectors, the later
+   rule wins, so this one must come second to switch the fade-in off. */
+@media (prefers-reduced-motion: reduce) {
+  .entry-card {
+    animation: none;
+  }
+}
+
+.entry-shield {
+  color: var(--accent);
+}
+
+.entry-title {
   margin: 0;
+  font-family: var(--font-heading);
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.entry-notice {
+  margin: 0 0 6px;
   color: var(--muted);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.list-dialog.about-dialog {
+  max-height: 85vh;
+  max-height: 85dvh;
+}
+
+.about-body {
+  display: grid;
+  gap: 12px;
+}
+
+.about-lede {
+  margin: 0;
 }
 
 .entry-available {
@@ -1204,30 +1342,16 @@ button {
   color: var(--muted);
 }
 
-.entry-notice-title {
-  margin: 0 0 8px;
-  font-size: 17px;
-  font-weight: 700;
-}
-
-.entry-notice-list {
-  margin: 0;
-  padding-left: 20px;
-  display: grid;
-  gap: 6px;
-  font-size: 15px;
-}
-
-.entry-link {
-  align-self: center;
-  padding: 10px 18px;
+.about-link {
+  justify-self: start;
+  padding: 6px 0;
   color: var(--primary);
   font-size: 15px;
   font-weight: 600;
   text-decoration: none;
 }
 
-.entry-link:hover {
+.about-link:hover {
   text-decoration: underline;
 }
 
@@ -1347,6 +1471,75 @@ button {
   }
 }
 
+/* Phone: the answers are always on screen, without scrolling. The sheet
+   keeps its 58% height for most questions and grows (up to 88%) only when
+   a question and its details need more room. "Step n of 3" and the step's
+   title are left to the label above the question, the progress bar and
+   screen readers, and the gaps and the answer buttons
+   are a little tighter. If a very small screen still runs out of room, the
+   answers stay pinned to the bottom of the sheet and the text scrolls
+   above them. */
+@media (max-width: 767.98px) {
+  .panel[data-step='redFlags'],
+  .panel[data-step='scope'],
+  .panel[data-step='irritability'] {
+    height: auto;
+    min-height: 58vh;
+    min-height: 58dvh;
+    max-height: 88vh;
+    max-height: 88dvh;
+    gap: 12px;
+    padding-top: 14px;
+  }
+
+  .panel[data-step='redFlags'] .eyebrow,
+  .panel[data-step='scope'] .eyebrow,
+  .panel[data-step='irritability'] .eyebrow,
+  .panel[data-step='redFlags'] .screen-title,
+  .panel[data-step='scope'] .screen-title,
+  .panel[data-step='irritability'] .screen-title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .panel[data-state='step'] .screen {
+    gap: 10px;
+  }
+
+  .panel[data-state='step'] .screen-top {
+    margin: -6px 0;
+  }
+
+  .panel[data-state='step'] .step-heading {
+    margin-bottom: 6px;
+  }
+
+  .panel[data-state='step'] .step-question .question-details {
+    margin-bottom: 12px;
+  }
+
+  .panel[data-state='step'] .answer-card {
+    min-height: 52px;
+    padding: 12px 16px;
+  }
+
+  .panel[data-state='step'] .answer-grid--two .answer-card {
+    min-height: 60px;
+  }
+
+  .panel[data-state='step'] .answer-grid {
+    position: sticky;
+    bottom: 0;
+    padding-top: 8px;
+    background: var(--surface);
+    box-shadow: 0 -12px 12px -4px var(--surface);
+  }
+}
+
 .panel[data-step='redFlags'] .screen,
 .panel[data-step='scope'] .screen,
 .panel[data-step='irritability'] .screen {
@@ -1461,11 +1654,61 @@ button {
 /* The padding lives on this inner box, not on the dialog: a click on the
    dialog element itself then always means "outside the content". */
 .list-dialog-body {
-  padding: 18px 20px calc(20px + env(safe-area-inset-bottom, 0px));
+  padding: 10px 20px calc(16px + env(safe-area-inset-bottom, 0px));
 }
 
+/* A light dim: the body stays readable above the sheet, so the spot a tap
+   lights up can be seen. */
 .list-dialog::backdrop {
-  background: rgba(20, 32, 28, 0.35);
+  background: rgba(20, 32, 28, 0.12);
+}
+
+/* Phone: the sheet takes a little over half the screen, so the body above
+   it shows the lit spot. While dragged, it follows the finger; let go, and
+   it slides back (or closes past 80 px). */
+@media (max-width: 767.98px) {
+  .list-dialog {
+    max-height: 58vh;
+    max-height: 58dvh;
+    transition: transform 200ms ease-out;
+  }
+
+  .list-dialog.is-dragging {
+    transition: none;
+  }
+
+  /* While the sheet is open, the body shrinks into the space above it,
+     so every spot a tap can light (knee and ankle too) stays in sight.
+     The title, the Front / Back switch, the footer and the picked-region
+     card ("pick another region" opens the sheet from it) step aside. */
+  .map-shell.has-sheet .map-intro,
+  .map-shell.has-sheet .map-toggle,
+  .map-shell.has-sheet .map-footer,
+  .map-shell.has-sheet .panel[data-state='selected'] {
+    display: none;
+  }
+
+  .map-shell.has-sheet .map-main {
+    flex: none;
+    height: calc(42vh - 64px);
+    height: calc(42dvh - 64px);
+    padding-bottom: 8px;
+  }
+}
+
+/* The top of the sheet (the title row) is the part that can be dragged; touch-action keeps the browser from scrolling the page instead. */
+.list-dialog-grab {
+  touch-action: none;
+  cursor: grab;
+}
+
+/* No visible grabber: the sheet has one height, and Apple keeps the grabber
+   for sheets that resize. The × is the visible way out; dragging the top
+   of the sheet down still closes it. This strip keeps the top spacing and
+   gives the e2e test a place to start the drag. */
+.list-dialog-grabber {
+  display: block;
+  height: 8px;
 }
 
 .list-dialog-head {
@@ -1473,6 +1716,37 @@ button {
   align-items: center;
   justify-content: space-between;
   margin-bottom: 12px;
+}
+
+.sheet-close {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.sheet-close:hover {
+  color: var(--ink);
+}
+
+/* "Continue with ..." stays at the bottom of the sheet while the list
+   scrolls under it. */
+.list-dialog-foot {
+  position: sticky;
+  bottom: 0;
+  margin: 0 -20px calc(-16px - env(safe-area-inset-bottom, 0px));
+  padding: 12px 20px calc(16px + env(safe-area-inset-bottom, 0px));
+  background: var(--surface);
+  box-shadow: 0 -10px 12px -6px var(--surface);
+}
+
+.list-dialog .panel-title:focus {
+  outline: none;
 }
 
 /* The page behind an open dialog does not scroll. */
@@ -1751,6 +2025,25 @@ html:has(dialog[open]) {
 
 .exercise-pane-top {
   display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+.exercise-next {
+  padding: 6px 0;
+  border: 0;
+  background: none;
+  color: var(--primary);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.exercise-next:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .exercise-close {
@@ -1891,17 +2184,6 @@ html:has(dialog[open]) {
   color: var(--accent);
 }
 
-.exercise-pane-foot {
-  flex: none;
-  padding: 12px 20px calc(16px + env(safe-area-inset-bottom, 0px));
-  border-top: 1px solid var(--line);
-  background: var(--surface);
-}
-
-.exercise-pane-foot .btn-primary {
-  width: 100%;
-}
-
 /* Phone: while the detail page is open, what is under it is hidden from
    screen readers and the keyboard too. visibility keeps the list's scroll
    position for when the person comes back. */
@@ -2040,16 +2322,6 @@ html:has(dialog[open]) {
 
   .exercise-stop {
     grid-area: stop;
-  }
-
-  .exercise-pane-foot {
-    display: flex;
-    justify-content: flex-end;
-    padding: 16px 32px;
-  }
-
-  .exercise-pane-foot .btn-primary {
-    width: auto;
   }
 }
 

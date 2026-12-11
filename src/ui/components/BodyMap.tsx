@@ -121,6 +121,7 @@ export function BodyMap({
   selected,
   preview = null,
   focus = null,
+  zoom = 'step',
   interactive = true,
   onToggleView,
   onSelect,
@@ -130,12 +131,19 @@ export function BodyMap({
   selected: Spot | null
   preview?: Spot | null
   focus?: Spot | null
+  zoom?: 'step' | 'preview'
   interactive?: boolean
   onToggleView: (view: BodyView) => void
   onSelect: (regionId: RegionId, side: RegionSide, label: string) => void
   onClear?: () => void
 }) {
   const [hoveredId, setHoveredId] = useState<string | null>(null)
+  // Which body pictures have finished loading. The spots wait for the
+  // picture they sit on, so they never float on an empty stage.
+  const [loaded, setLoaded] = useState<Record<BodyView, boolean>>({
+    front: false,
+    back: false,
+  })
 
   const shapes = shapesForView(view)
   const hovered = shapes.find((shape) => shape.id === hoveredId) ?? null
@@ -184,7 +192,11 @@ export function BodyMap({
       >
         <div className="map-svg-wrap">
           <svg
-            className={`body-map${zoomStyle !== undefined ? ' is-zoomed' : ''}`}
+            className={`body-map${zoomStyle !== undefined ? ' is-zoomed' : ''}${
+              zoomStyle !== undefined && zoom === 'preview'
+                ? ' is-zoom-preview'
+                : ''
+            }`}
             viewBox={BODY_VIEWBOX}
             role={interactive ? 'group' : undefined}
             aria-label={interactive ? 'Body map' : undefined}
@@ -205,48 +217,60 @@ export function BodyMap({
             </defs>
 
             <g className="map-zoom" style={zoomStyle}>
-              <image
-                className="map-body"
-                aria-hidden="true"
-                href={view === 'back' ? bodyBack : bodyFront}
-                x={0}
-                y={0}
-                width={BODY_WIDTH}
-                height={BODY_HEIGHT}
-              />
-
-              {shapes.map((shape) => (
-                <RegionGlyph
-                  key={shape.id}
-                  shape={shape}
-                  interactive={interactive}
-                  enabled={isRegisteredRegion(shape.regionId)}
-                  selected={
-                    selected !== null &&
-                    selected.regionId === shape.regionId &&
-                    selected.side === shape.side
+              {/* Both pictures stay in the page and only the shown one is
+                  visible, so Front / Back swaps at once, with no download
+                  in between. */}
+              {views.map((target) => (
+                <image
+                  key={target}
+                  className="map-body"
+                  aria-hidden="true"
+                  href={target === 'back' ? bodyBack : bodyFront}
+                  x={0}
+                  y={0}
+                  width={BODY_WIDTH}
+                  height={BODY_HEIGHT}
+                  visibility={target === view ? 'visible' : 'hidden'}
+                  onLoad={() =>
+                    setLoaded((prev) => ({ ...prev, [target]: true }))
                   }
-                  previewed={
-                    preview !== null &&
-                    preview.regionId === shape.regionId &&
-                    preview.side === shape.side
-                  }
-                  onSelect={press}
-                  onHover={(target) => setHoveredId(target?.id ?? null)}
                 />
               ))}
 
-              {sideMarkers(view).map((marker) => (
-                <text
-                  key={marker.text}
-                  className="map-marker"
-                  x={marker.x}
-                  y={11}
-                  textAnchor={marker.anchor}
-                >
-                  {marker.text}
-                </text>
-              ))}
+              <g className={`map-spots${loaded[view] ? ' is-ready' : ''}`}>
+                {shapes.map((shape) => (
+                  <RegionGlyph
+                    key={shape.id}
+                    shape={shape}
+                    interactive={interactive}
+                    enabled={isRegisteredRegion(shape.regionId)}
+                    selected={
+                      selected !== null &&
+                      selected.regionId === shape.regionId &&
+                      selected.side === shape.side
+                    }
+                    previewed={
+                      preview !== null &&
+                      preview.regionId === shape.regionId &&
+                      preview.side === shape.side
+                    }
+                    onSelect={press}
+                    onHover={(target) => setHoveredId(target?.id ?? null)}
+                  />
+                ))}
+
+                {sideMarkers(view).map((marker) => (
+                  <text
+                    key={marker.text}
+                    className="map-marker"
+                    x={marker.x}
+                    y={11}
+                    textAnchor={marker.anchor}
+                  >
+                    {marker.text}
+                  </text>
+                ))}
+              </g>
             </g>
           </svg>
         </div>

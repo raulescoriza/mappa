@@ -37,6 +37,7 @@ export function ScopeScreen({
     <Screen title="A few more quick questions" step={2} onBack={back}>
       <StepQuestion
         key={question.id}
+        label="Quick check"
         position={index + 1}
         total={questions.length}
         question={question.headline}

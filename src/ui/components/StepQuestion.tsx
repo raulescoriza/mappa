@@ -5,11 +5,14 @@ export interface AnswerOption<V> {
   value: V
 }
 
-// One question on its own: "Question n of N", the question as a heading, its
+// One question on its own: a short label with "n of N" (for example
+// "Safety check · 2 of 5", coloured by the step's tone), the question as a
+// heading, its
 // detail lines, and one large button per answer. Choosing an answer calls
 // onAnswer; the screen decides what comes next. Focus moves to the question
 // every time it changes, so keyboard and screen-reader users follow along.
 export function StepQuestion<V>({
+  label,
   position,
   total,
   question,
@@ -18,6 +21,7 @@ export function StepQuestion<V>({
   value,
   onAnswer,
 }: {
+  label: string
   position: number
   total: number
   question: string
@@ -37,7 +41,7 @@ export function StepQuestion<V>({
   return (
     <section className="step-question">
       <p className="step-count">
-        Question {position} of {total}
+        {label} · {position} of {total}
       </p>
       <h2
         className="step-heading"
