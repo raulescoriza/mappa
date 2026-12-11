@@ -31,13 +31,14 @@ describe.each(regions.map((region) => [region.id, region] as const))(
         expect(question.headline.length).toBeLessThanOrEqual(60)
     })
 
-    it('every exercise detail has steps, easier options and a reason', () => {
+    it('every exercise has a detail page with steps, easier and harder options and a reason', () => {
       for (const level of region.levels)
-        for (const { detail } of level.exercises) {
-          if (detail === undefined) continue
-          expect(detail.steps.length).toBeGreaterThan(0)
-          expect(detail.easier.length).toBeGreaterThan(0)
-          expect(detail.why.length).toBeGreaterThan(0)
+        for (const { id, detail } of level.exercises) {
+          expect(detail, id).toBeDefined()
+          expect(detail?.steps.length).toBeGreaterThan(0)
+          expect(detail?.easier.length).toBeGreaterThan(0)
+          expect(detail?.harder.length).toBeGreaterThan(0)
+          expect(detail?.why.length).toBeGreaterThan(0)
         }
     })
 

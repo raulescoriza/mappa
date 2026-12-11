@@ -155,12 +155,32 @@ const levels: Level[] = [
         name: 'Calf raise hold (isometric)',
         dosage: '5 × 30–45 s, no more than mild discomfort.',
         cue: 'Standing on both feet, holding a counter, lift the heels a little and hold.',
+        detail: {
+          steps: [
+            'Stand on both feet, holding a counter.',
+            'Lift the heels a little off the floor.',
+            'Hold 30–45 s, weight evenly on both feet.',
+          ],
+          easier: ['Lift the heels less.', 'Hold 20 s.'],
+          harder: ['Hold 60 s.', 'Hold with the heels higher.'],
+          why: 'A hold without movement often eases Achilles pain, and it starts loading the tendon.',
+        },
       },
       {
         id: 'seated-calf-hold',
         name: 'Seated calf raise hold (isometric)',
         dosage: '5 × 30 s.',
         cue: 'Sitting, knees bent, a weight or your hands pressing down on the knees, lift the heels and hold.',
+        detail: {
+          steps: [
+            'Sit with the knees bent at 90°, feet flat.',
+            'Press down on your knees with your hands or a weight.',
+            'Lift the heels and hold 30 s.',
+          ],
+          easier: ['Press down more gently.', 'Hold 20 s.'],
+          harder: ['Hold 45 s.', 'Hold with the heels higher.'],
+          why: 'With the knee bent, it works the deeper calf muscle (soleus), which carries much of the load when you walk and run.',
+        },
       },
     ],
   },
@@ -175,12 +195,39 @@ const levels: Level[] = [
         name: 'Calf raise on both feet',
         dosage: '3 × 15.',
         cue: 'Holding a counter, rise onto the balls of both feet, then lower slowly.',
+        detail: {
+          steps: [
+            'Stand holding a counter, feet hip-width apart.',
+            'Rise onto the balls of both feet in 2 s.',
+            'Lower slowly, over 3 s.',
+          ],
+          easier: [
+            'Rise only halfway.',
+            'Do fewer repetitions per set.',
+            'Still too much: go back to Level 1.',
+          ],
+          harder: [
+            'Put more weight on the sore leg.',
+            'Hold a weight in one hand.',
+          ],
+          why: 'Slow calf raises load the Achilles tendon, so it gets stronger and less sensitive.',
+        },
       },
       {
         id: 'seated-calf-raise',
         name: 'Seated calf raise',
         dosage: '3 × 15.',
         cue: 'Sitting, knees bent, a weight on the knees, rise onto the balls of the feet and lower slowly.',
+        detail: {
+          steps: [
+            'Sit with the knees bent at 90°, a weight or a heavy bag on your knees.',
+            'Rise onto the balls of the feet.',
+            'Lower slowly, over 3 s.',
+          ],
+          easier: ['Use less weight.', 'Rise only halfway.'],
+          harder: ['Use a heavier weight.', 'Pause 2 s at the top.'],
+          why: 'It strengthens the soleus, the deeper calf muscle, with the knee bent.',
+        },
       },
     ],
   },
@@ -195,18 +242,57 @@ const levels: Level[] = [
         name: 'Single-leg calf raise',
         dosage: '3 × 10–15 each leg.',
         cue: 'Rise as high as you can on one foot, then lower slowly over 3 seconds.',
+        detail: {
+          steps: [
+            'Stand on the sore leg, holding a counter for balance.',
+            'Rise as high as you can on the ball of the foot.',
+            'Lower slowly, over 3 s.',
+          ],
+          easier: [
+            'Push a little with the other foot.',
+            'Still too much: go back to calf raises on both feet (Level 2).',
+          ],
+          harder: [
+            'Hold a weight in one hand.',
+            'Wear a backpack with some weight in it.',
+          ],
+          why: 'It loads the tendon with your full body weight, close to what fast walking and running ask of it.',
+        },
       },
       {
         id: 'step-calf-raise',
         name: 'Calf raise on a step',
         dosage: '3 × 10–12.',
-        cue: 'Balls of the feet on a step, rise up, then lower slowly to level with the step.',
+        cue: 'Balls of the feet on a step, rise up, then lower slowly, heels a little below the step.',
+        detail: {
+          steps: [
+            'Stand with the balls of both feet on a step, holding a rail.',
+            'Rise up onto your toes.',
+            'Lower slowly, letting the heels drop a little below the step.',
+          ],
+          easier: [
+            'Stop when the heels are level with the step.',
+            'Do it on flat floor.',
+          ],
+          harder: ['Do it on one leg.', 'Hold a weight in one hand.'],
+          why: 'Lowering below the step works the calf and the tendon through a longer range, which they need for running and jumping.',
+        },
       },
       {
         id: 'weighted-seated-calf-raise',
         name: 'Seated calf raise, heavier',
         dosage: '3 × 8–12.',
         cue: 'As before, with a heavier weight on the knees: 3 seconds up, 3 seconds down.',
+        detail: {
+          steps: [
+            'Sit with the knees bent at 90°, a heavier weight on your knees than at Level 2.',
+            'Rise onto the balls of the feet in 3 s.',
+            'Lower in 3 s.',
+          ],
+          easier: ['Use the Level 2 weight.', 'Do fewer repetitions per set.'],
+          harder: ['Add more weight.', 'Do one leg at a time.'],
+          why: 'Heavy, slow work makes the soleus and the tendon strong enough for running and jumping.',
+        },
       },
     ],
   },

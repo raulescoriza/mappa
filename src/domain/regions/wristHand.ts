@@ -149,12 +149,42 @@ const levels: Level[] = [
         name: 'Wrist holds in four directions (isometric)',
         dosage: '5 × 15–20 s each direction, no more than mild discomfort.',
         cue: 'Forearm on a table, press the hand up, down and to each side into your other hand without moving it.',
+        detail: {
+          steps: [
+            'Forearm on a table, hand over the edge.',
+            'Press the hand up, down and to each side into your other hand, without it moving.',
+            'Hold 15–20 s each way.',
+          ],
+          easier: [
+            'Press more gently.',
+            'Hold 10 s.',
+            'Leave out any direction that hurts more.',
+          ],
+          harder: [
+            'Hold 30 s.',
+            'Start with the wrist a little further towards the direction you press.',
+          ],
+          why: 'Holds without movement can ease wrist pain and start loading the muscles around it.',
+        },
       },
       {
         id: 'tendon-glides',
         name: 'Tendon glides',
         dosage: '2 × 10, gently.',
         cue: 'Move slowly from open hand to hook fist, full fist and flat fist, back to open.',
+        detail: {
+          steps: [
+            'Start with the hand open, fingers straight.',
+            'Bend into a hook, then a full fist, then a flat fist (fingers bent only at the knuckles).',
+            'Go back to open between each one, slowly.',
+          ],
+          easier: ['Make each position smaller.', 'Do 5 at a time.'],
+          harder: [
+            'Hold each position for 3 s.',
+            'Add a straight fist (fingers bent at the middle joints).',
+          ],
+          why: 'It helps the tendons of the hand slide freely and eases stiffness.',
+        },
       },
     ],
   },
@@ -169,12 +199,36 @@ const levels: Level[] = [
         name: 'Wrist curls, palm up and palm down',
         dosage: '3 × 12–15 each way.',
         cue: 'Forearm on a table, hand over the edge, lift a light weight and lower it slowly.',
+        detail: {
+          steps: [
+            'Forearm on a table, hand over the edge, a light weight in the hand.',
+            'Palm up: lift the hand, then lower it in 3 s. Then the same palm down.',
+            'Keep the forearm on the table.',
+          ],
+          easier: [
+            'Use a lighter weight, or none.',
+            'Make the movement smaller.',
+            'Still too much: go back to Level 1.',
+          ],
+          harder: ['Use a slightly heavier weight.', 'Lower in 4–5 s.'],
+          why: 'It strengthens the muscles that bend and lift the wrist.',
+        },
       },
       {
         id: 'grip-squeeze',
         name: 'Grip squeeze',
         dosage: '3 × 10, 5 s each.',
         cue: 'Squeeze a soft ball or putty, then let go slowly.',
+        detail: {
+          steps: [
+            'Hold a soft ball, putty or a rolled towel.',
+            'Squeeze for 5 s.',
+            'Let go slowly.',
+          ],
+          easier: ['Squeeze more gently.', 'Use something softer.'],
+          harder: ['Use a firmer ball.', 'Squeeze for 10 s.'],
+          why: 'It builds the grip strength you need for carrying and opening things.',
+        },
       },
     ],
   },
@@ -190,18 +244,60 @@ const levels: Level[] = [
         name: 'Forearm rotation with a hammer',
         dosage: '3 × 12–15.',
         cue: 'Elbow bent at your side, hold a hammer by the handle and turn the palm slowly up and down.',
+        detail: {
+          steps: [
+            'Sit with the forearm on a table or your thigh, elbow bent at 90°.',
+            'Hold a hammer by the handle, head pointing up.',
+            'Turn the palm slowly down, back to the middle, then up.',
+          ],
+          easier: [
+            'Hold the hammer closer to its head.',
+            'Make the turn smaller.',
+          ],
+          harder: [
+            'Hold the hammer nearer the end of the handle.',
+            'Turn more slowly.',
+          ],
+          why: 'It strengthens turning the hand, which you use to open jars and doors.',
+        },
       },
       {
         id: 'wall-push-up',
         name: 'Wall push-up',
         dosage: '3 × 10–12.',
         cue: 'Hands flat on a wall at shoulder height, bend the elbows and push back, weight through the palms.',
+        detail: {
+          steps: [
+            'Hands flat on a wall at shoulder height, shoulder-width apart.',
+            'Bend the elbows to bring your chest close to the wall.',
+            'Push back, with the weight through your palms.',
+          ],
+          easier: [
+            'Stand closer to the wall.',
+            'Use fists instead of flat hands, to keep the wrist straight.',
+          ],
+          harder: [
+            'Stand further from the wall.',
+            'Use a sturdy table instead of the wall.',
+          ],
+          why: 'It gets the wrist used to taking weight through the palm, as when you push yourself up.',
+        },
       },
       {
         id: 'farmer-carry',
         name: 'Carry a weight',
         dosage: '3 × 30 s each hand.',
         cue: 'Walk holding a bag or weight at your side, wrist straight, shoulders level.',
+        detail: {
+          steps: [
+            'Hold a bag or a weight at your side.',
+            'Walk tall, wrist straight, shoulders level.',
+            'Walk for 30 s, then swap hands.',
+          ],
+          easier: ['Use a lighter bag.', 'Walk for 15 s.'],
+          harder: ['Use a heavier bag.', 'Walk for 45 s.'],
+          why: 'It builds grip and wrist strength for carrying shopping and bags.',
+        },
       },
     ],
   },

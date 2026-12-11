@@ -158,18 +158,63 @@ const levels: Level[] = [
         name: 'Pelvic tilt',
         dosage: '2 × 10.',
         cue: 'Lying on your back, knees bent, gently flatten your back into the floor, then let it arch a little.',
+        detail: {
+          steps: [
+            'Lie on your back, knees bent, feet flat.',
+            'Gently flatten your lower back into the floor.',
+            'Then let it arch a little. Move slowly, within comfort.',
+          ],
+          easier: [
+            'Make the movement smaller.',
+            'Put a pillow under your knees.',
+          ],
+          harder: ['Do it sitting on a chair.', 'Hold 3 s at each end.'],
+          why: 'Gentle movement helps a sore back feel less stiff and less guarded.',
+        },
       },
       {
         id: 'cat-camel',
         name: 'Cat and camel',
         dosage: '2 × 10.',
         cue: 'On hands and knees, slowly round your back up, then let it dip, only as far as is comfortable.',
+        detail: {
+          steps: [
+            'On hands and knees, hands under shoulders, knees under hips.',
+            'Slowly round your back up towards the ceiling.',
+            'Then let it dip, only as far as is comfortable.',
+          ],
+          easier: [
+            'Make the movement smaller.',
+            'Do pelvic tilts lying down instead.',
+          ],
+          harder: [
+            'Move more slowly, breathing out as you round.',
+            'Do 15 per set.',
+          ],
+          why: 'It moves each part of the back gently, which eases stiffness.',
+        },
       },
       {
         id: 'walk',
         name: 'Walk',
         dosage: '10–20 minutes.',
         cue: 'At a comfortable pace. Several short walks are fine.',
+        detail: {
+          steps: [
+            'Walk at a pace that feels comfortable.',
+            'Aim for 10–20 minutes in total.',
+            'Several short walks during the day are fine.',
+          ],
+          easier: [
+            'Walk for 5 minutes, a few times a day.',
+            'Walk on flat ground.',
+          ],
+          harder: [
+            'Walk for longer, up to 30 minutes.',
+            'Walk a little faster.',
+          ],
+          why: 'Staying active is one of the best things for low back pain, and walking is the simplest way.',
+        },
       },
     ],
   },
@@ -184,18 +229,57 @@ const levels: Level[] = [
         name: 'Glute bridge',
         dosage: '3 × 12–15.',
         cue: 'Lying on your back, knees bent, lift your hips until your body is straight from shoulders to knees.',
+        detail: {
+          steps: [
+            'Lie on your back, knees bent, feet flat and hip-width apart.',
+            'Squeeze your buttocks and lift your hips until your body is straight from shoulders to knees.',
+            'Hold 2 s at the top, lower in 3 s.',
+          ],
+          easier: [
+            'Lift the hips only halfway.',
+            'Do fewer repetitions per set.',
+          ],
+          harder: ['Hold 5 s at the top.', 'Rest a weight across your hips.'],
+          why: 'It strengthens the buttocks, so they share the work with your back when you bend and lift.',
+        },
       },
       {
         id: 'bird-dog',
         name: 'Bird dog',
         dosage: '3 × 8 each side, 5 s each.',
         cue: 'On hands and knees, reach one arm and the opposite leg out, keeping your back still.',
+        detail: {
+          steps: [
+            'On hands and knees, back flat.',
+            'Reach one arm forward and the opposite leg back, keeping your back still.',
+            'Hold 5 s, then swap sides.',
+          ],
+          easier: [
+            'Move only the leg, or only the arm.',
+            'Slide the leg along the floor instead of lifting it.',
+          ],
+          harder: [
+            'Hold 10 s.',
+            'Draw a small square in the air with the hand and foot.',
+          ],
+          why: 'It trains your trunk to keep the back steady while the arms and legs move.',
+        },
       },
       {
         id: 'side-plank-knees',
         name: 'Side plank on your knees',
         dosage: '3 × 15–20 s each side.',
         cue: 'On your side, knees bent, lift your hips so your body is straight from head to knees.',
+        detail: {
+          steps: [
+            'Lie on your side, elbow under your shoulder, knees bent.',
+            'Lift your hips so your body is straight from head to knees.',
+            'Hold 15–20 s, then lower. Swap sides.',
+          ],
+          easier: ['Hold 10 s.', 'Lift the hips only a little.'],
+          harder: ['Hold 30 s.', 'Move on to the full side plank (Level 3).'],
+          why: 'It strengthens the muscles at the side of the trunk, which support the back.',
+        },
       },
     ],
   },
@@ -210,18 +294,51 @@ const levels: Level[] = [
         name: 'Hip hinge with a weight',
         dosage: '3 × 8–10.',
         cue: 'Holding a weight, push your hips back with a long back, then stand up tall.',
+        detail: {
+          steps: [
+            'Stand with feet hip-width apart, a weight held in front of your thighs.',
+            'Push your hips back with a long back and soft knees, the weight sliding down your thighs.',
+            'Stand up tall by pushing the hips forward.',
+          ],
+          easier: ['Use a lighter weight, or none.', 'Bend less far.'],
+          harder: ['Use a heavier weight.', 'Lower in 3 s.'],
+          why: 'It teaches bending with the hips doing the work, which you need to lift things from the floor.',
+        },
       },
       {
         id: 'goblet-squat',
         name: 'Squat to a chair, holding a weight',
         dosage: '3 × 8–10.',
         cue: 'Weight held at your chest, sit back to touch the chair, then stand up.',
+        detail: {
+          steps: [
+            'Stand in front of a chair, a weight held at your chest.',
+            'Sit back until you lightly touch the chair.',
+            'Stand up tall.',
+          ],
+          easier: ['Use a lighter weight, or none.', 'Use a higher chair.'],
+          harder: ['Use a heavier weight.', 'Use a lower chair.'],
+          why: 'It strengthens the legs and trunk together, as when you lift and carry.',
+        },
       },
       {
         id: 'side-plank',
         name: 'Side plank',
         dosage: '3 × 20–30 s each side.',
         cue: 'On your elbow and feet, lift your hips so your body is in one straight line.',
+        detail: {
+          steps: [
+            'Lie on your side, elbow under your shoulder, legs straight.',
+            'Lift your hips so your body is in one straight line.',
+            'Hold 20–30 s, then lower. Swap sides.',
+          ],
+          easier: [
+            'Hold 15 s.',
+            'Still too much: go back to the side plank on your knees (Level 2).',
+          ],
+          harder: ['Hold 45 s.', 'Lift the top leg a little.'],
+          why: 'It builds endurance in the side of the trunk, which helps when you carry things on one side.',
+        },
       },
     ],
   },
