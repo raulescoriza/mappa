@@ -118,7 +118,7 @@ Match the Figma landing / case study.
 --bg:#F5F3EE; --surface:#FFFFFF; --ink:#14201C; --muted:#5A6763;
 --primary:#0E6B5C; --primary-soft:#DCEEE8; --accent:#E2603F; --accent-soft:#FBE3DA;
 --line:#E2DDD3; --body:#D8D2C6;
-Headings: Fraunces 600 · Body: DM Sans (Google Fonts)
+Headings: Fraunces 600 · Body: DM Sans (self-hosted with Fontsource, no request to Google)
 ```
 - Body map layout, states and motion: see [docs/design/body-map-spec.md](docs/design/body-map-spec.md).
 - Red flags / referral use `--accent`; out-of-scope uses neutral tones; plan uses `--primary`.
