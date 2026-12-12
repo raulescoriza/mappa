@@ -6,9 +6,10 @@ A small web prototype of the region-based exercise flow described in the case st
 and be demoable in about 2 minutes. It is a portfolio piece, not a product.
 
 ## Scope
-The regions registered in `src/domain/regions/index.ts`. The app opens on an **entry screen**: what the demo is, a
-"Portfolio demo, not for clinical use" notice, a "Start the demo" button and a link to the
-case study. "Start over" later returns to the body map, not to the entry screen.
+The regions registered in `src/domain/regions/index.ts`. The app opens on an **entry screen**: one card over a
+blurred body with the "Portfolio demo, not for clinical use" notice and an "I understand, start" button. An (i)
+button opens "About Mappa": what the demo is, the regions and a link to the case study. "Start over" (top bar,
+from the first question to the plan) later returns to the body map, not to the entry screen.
 Then six steps:
 
 1. **Body map** – front/back toggle. Registered regions are selectable (per side, or as one
@@ -20,7 +21,8 @@ Then six steps:
 4. **Irritability** – the region's multiple-choice questions → irritability (high / moderate / low)
    → starting level.
 5. **Plan** – the exercises of the current level with dosage, frequency and a plain-language cue.
-   Video area is a placeholder ("Avatar demo · in development").
+   Each exercise opens a detail page (steps, easier / harder, why, stop line). Video area is a
+   placeholder ("Avatar demo · in development").
 6. **Weekly check-in** – the user reports symptom response; the app says level up / stay /
    reduce load / level down and shows the new plan. Hidden in the UI until progress can be
    saved between visits; the rules stay in the engine with their tests.
