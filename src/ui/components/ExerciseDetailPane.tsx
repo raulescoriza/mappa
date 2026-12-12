@@ -8,8 +8,8 @@ type Side = 'easier' | 'harder'
 
 // The detail of one exercise. On a phone it is a full-screen page over the
 // plan, with "← Your plan" to go back; on desktop it sits next to the list,
-// where the body was, with "Close". The stop line is never behind a tap: it is
-// safety information.
+// where the body was, with "Close" at the top and Next in a bar at the bottom
+// right. The stop line is never behind a tap: it is safety information.
 //
 // PlanScreen gives this component a `key` per exercise, so "Next" mounts a
 // fresh one: it starts at the top, on "Easier", with the title focused.
@@ -20,6 +20,8 @@ export function ExerciseDetailPane({
   painGuide,
   stopLine,
   next,
+  position,
+  total,
   onNext,
   onClose,
 }: {
@@ -29,6 +31,8 @@ export function ExerciseDetailPane({
   painGuide: string
   stopLine: string
   next?: Exercise
+  position: number
+  total: number
   onNext: () => void
   onClose: () => void
 }) {
@@ -54,10 +58,11 @@ export function ExerciseDetailPane({
             <span className="on-phone">← Your plan</span>
             <span className="on-wide">Close ×</span>
           </button>
-          {/* Next sits top right, level with the way back, so it never
-              takes room at the bottom of a phone screen. The last exercise
-              has none: "← Your plan" is the way out. */}
-          {next !== undefined && (
+          {/* Phone: Next sits top right, level with the way back, so it
+              never takes room at the bottom of the screen. Desktop: it goes
+              in the bar at the bottom right (below). The last exercise has
+              none: the way back is the way out. */}
+          {!wide && next !== undefined && (
             <button
               type="button"
               className="exercise-next"
@@ -123,6 +128,18 @@ export function ExerciseDetailPane({
           <span>{stopLine}</span>
         </p>
       </div>
+      {wide && (
+        <div className="exercise-pane-foot">
+          <p className="exercise-count">
+            {position} of {total}
+          </p>
+          {next !== undefined && (
+            <button type="button" className="exercise-next" onClick={onNext}>
+              Next: {next.name} <span aria-hidden="true">→</span>
+            </button>
+          )}
+        </div>
+      )}
     </section>
   )
 }

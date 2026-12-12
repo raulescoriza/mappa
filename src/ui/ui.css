@@ -858,8 +858,14 @@ html:has(.map-shell) body {
   fill-opacity: 0.9;
 }
 
-/* Keyboard focus also gets a clear outline ring around the spot. */
-.map-region:focus-within .region-hit {
+/* A click or a tap shows the orange spot and nothing else: no browser focus
+   box, no ring. Keyboard focus (focus-visible) still gets a dark ring around
+   the spot, so a keyboard user always sees where they are. */
+.map-region .region-hit {
+  outline: none;
+}
+
+.map-region .region-hit:focus-visible {
   stroke: var(--ink);
   stroke-width: 2;
 }
@@ -2065,6 +2071,38 @@ html:has(dialog[open]) {
   display: none;
 }
 
+/* Desktop only (ExerciseDetailPane renders it from 768 px): a bar under the
+   scrolling detail, with where you are on the left and Next on the right,
+   where a "next page" button is expected. */
+.exercise-pane-foot {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 32px;
+  border-top: 1px solid var(--line);
+}
+
+.exercise-count {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.exercise-pane-foot .exercise-next {
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--surface);
+}
+
+.exercise-pane-foot .exercise-next:hover {
+  text-decoration: none;
+  filter: brightness(1.1);
+}
+
 .exercise-title {
   margin: 0;
   font-family: var(--font-heading);
@@ -2450,7 +2488,13 @@ html[data-transition='next']::view-transition-new(*) {
     view-transition-name: body-stage;
   }
 
-  .plan-list {
+  /* The list card is animated on its own only when it moves (open and
+     close). Picking another exercise while a detail is open ("next") leaves
+     it out: it stays still, and only the detail cross-fades. Named on every
+     change, its content faded out and back in, and the whole screen seemed
+     to reload. */
+  html[data-transition='open'] .plan-list,
+  html[data-transition='close'] .plan-list {
     view-transition-name: plan-list;
   }
 
