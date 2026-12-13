@@ -731,6 +731,34 @@ html:has(.map-shell) body {
   text-align: center;
 }
 
+.stage-caption-eyebrow {
+  display: none;
+}
+
+/* >= 768px the region name is the page heading of the questions: large,
+   on the left, in line with the logo, with a small orange line above. */
+@media (min-width: 768px) {
+  .stage-caption {
+    position: relative;
+    z-index: 2;
+    margin: 6px 0 0;
+    font-size: clamp(30px, 2.8vw, 40px);
+    line-height: 1.1;
+    text-align: left;
+  }
+
+  .stage-caption-eyebrow {
+    display: block;
+    margin-bottom: 6px;
+    font-family: var(--font-body);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+}
+
 /* Read by screen readers only. */
 .visually-hidden {
   position: absolute;
@@ -2245,12 +2273,31 @@ html:has(dialog[open]) {
     display: block;
   }
 
-  .map-main:has(.plan.has-detail) {
-    grid-template-columns: minmax(0, 1fr);
+  /* With a detail open, the body stays where it was, blurred, as the
+     background of the two cards: the panel spans both columns, on top of
+     it. The cards are a little see-through, so the body shows through
+     them without being in the way. Closing the detail brings it back
+     sharp (view transition "body-stage" below). */
+  .map-main:has(.plan.has-detail) .map-column {
+    grid-column: 1;
+    grid-row: 1;
+    filter: blur(6px);
+    pointer-events: none;
   }
 
-  .map-main:has(.plan.has-detail) .map-column {
-    display: none;
+  .map-main:has(.plan.has-detail) .stage-caption {
+    visibility: hidden;
+  }
+
+  .map-main:has(.plan.has-detail) .panel {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+
+  .plan.has-detail .plan-list,
+  .plan.has-detail .exercise-pane {
+    background: rgb(255 255 255 / 0.78);
+    backdrop-filter: blur(8px);
   }
 
   /* On desktop the white card is the list itself, not the panel, so the
@@ -2383,20 +2430,6 @@ html[data-transition='next']::view-transition-new(*) {
   animation-duration: 200ms;
 }
 
-@keyframes vt-out-left {
-  to {
-    opacity: 0;
-    transform: translateX(-40px);
-  }
-}
-
-@keyframes vt-in-left {
-  from {
-    opacity: 0;
-    transform: translateX(-40px);
-  }
-}
-
 @keyframes vt-in-right {
   from {
     opacity: 0;
@@ -2480,9 +2513,9 @@ html[data-transition='next']::view-transition-new(*) {
   }
 }
 
-/* Desktop: the body fades out to the left, the list card slides from the
-   right column to the left one, and the detail card comes in from the
-   right. Closing plays it backwards. */
+/* Desktop: the body blurs where it is, the list card slides from the right
+   column to the left one, and the detail card comes in from the right.
+   Closing plays it backwards. */
 @media (min-width: 768px) {
   .map-column {
     view-transition-name: body-stage;
@@ -2524,14 +2557,9 @@ html[data-transition='next']::view-transition-new(*) {
     animation-name: vt-content-in;
   }
 
-  html[data-transition='open']::view-transition-old(body-stage) {
-    animation-name: vt-out-left;
-    animation-fill-mode: both;
-  }
-
-  html[data-transition='close']::view-transition-new(body-stage) {
-    animation-name: vt-in-left;
-  }
+  /* The body does not move: its sharp and blurred pictures simply
+     cross-fade (the default animation), so it blurs on open and comes
+     back sharp on close. */
 
   html[data-transition='open']::view-transition-new(exercise-detail) {
     animation-name: vt-in-right;
