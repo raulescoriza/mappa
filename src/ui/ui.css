@@ -1419,14 +1419,25 @@ html:has(.map-shell) body {
   .panel[data-state='step'] {
     align-self: center;
     justify-self: start;
-    width: 100%;
+    /* A little off the body, but not fully centred in its column. The
+       width leaves room for that margin, so the card never runs into the
+       right edge of the screen. */
+    --card-offset: clamp(0px, 3vw, 56px);
+    width: calc(100% - var(--card-offset));
     max-width: 720px;
-    /* A little off the body, but not fully centred in its column. */
-    margin-left: clamp(0px, 3vw, 56px);
+    margin-left: var(--card-offset);
     max-height: 100%;
     padding: 28px 32px;
     border: 0;
     box-shadow: 0 12px 40px rgba(20, 32, 28, 0.1);
+  }
+
+  /* A tablet held upright: the card needs more of the narrow width than
+     the body, which is zoomed in anyway. */
+  @media (orientation: portrait) {
+    .map-main:has(.panel[data-state='step']) {
+      grid-template-columns: minmax(0, 37fr) minmax(320px, 63fr);
+    }
   }
 
   /* The question steps get a fixed height, so a centred card does not move
@@ -1518,8 +1529,8 @@ html:has(.map-shell) body {
   .panel[data-step='scope'],
   .panel[data-step='irritability'] {
     height: auto;
-    min-height: 58vh;
-    min-height: 58dvh;
+    min-height: 40vh;
+    min-height: 40dvh;
     max-height: 88vh;
     max-height: 88dvh;
     gap: 12px;
@@ -2275,9 +2286,9 @@ html:has(dialog[open]) {
 
   /* With a detail open, the body stays where it was, blurred, as the
      background of the two cards: the panel spans both columns, on top of
-     it. The cards are a little see-through, so the body shows through
-     them without being in the way. Closing the detail brings it back
-     sharp (view transition "body-stage" below). */
+     it. The cards are almost opaque: the body only needs to be there, in
+     the same place, for when the detail closes. Closing the detail brings
+     it back sharp (view transition "body-stage" below). */
   .map-main:has(.plan.has-detail) .map-column {
     grid-column: 1;
     grid-row: 1;
@@ -2296,7 +2307,7 @@ html:has(dialog[open]) {
 
   .plan.has-detail .plan-list,
   .plan.has-detail .exercise-pane {
-    background: rgb(255 255 255 / 0.78);
+    background: rgb(255 255 255 / 0.94);
     backdrop-filter: blur(8px);
   }
 
@@ -2433,14 +2444,14 @@ html[data-transition='next']::view-transition-new(*) {
 @keyframes vt-in-right {
   from {
     opacity: 0;
-    transform: translateX(48px);
+    transform: translateX(140px);
   }
 }
 
 @keyframes vt-out-right {
   to {
     opacity: 0;
-    transform: translateX(48px);
+    transform: translateX(140px);
   }
 }
 
@@ -2557,19 +2568,30 @@ html[data-transition='next']::view-transition-new(*) {
     animation-name: vt-content-in;
   }
 
+  /* Opening and closing are slower on desktop than on a phone: the cards
+     travel further, and the move should be easy to follow. */
+  html[data-transition='open']::view-transition-group(*),
+  html[data-transition='open']::view-transition-old(*),
+  html[data-transition='open']::view-transition-new(*),
+  html[data-transition='close']::view-transition-group(*),
+  html[data-transition='close']::view-transition-old(*),
+  html[data-transition='close']::view-transition-new(*) {
+    animation-duration: 550ms;
+  }
+
   /* The body does not move: its sharp and blurred pictures simply
      cross-fade (the default animation), so it blurs on open and comes
      back sharp on close. */
 
   html[data-transition='open']::view-transition-new(exercise-detail) {
     animation-name: vt-in-right;
-    animation-delay: 120ms;
+    animation-delay: 180ms;
     animation-fill-mode: both;
   }
 
   html[data-transition='close']::view-transition-old(exercise-detail) {
     animation-name: vt-out-right;
-    animation-duration: 250ms;
+    animation-duration: 380ms;
     animation-fill-mode: both;
   }
 }
