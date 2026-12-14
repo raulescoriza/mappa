@@ -328,6 +328,9 @@ test.describe('phone', () => {
 
     // A short drag springs back; a long one closes it.
     await page.getByRole('button', { name: 'Pick from a list' }).click()
+    // While the sheet slides in (a view transition), the page takes no
+    // pointer events, so a drag started then would never reach the sheet.
+    await expect(page.locator('html[data-transition]')).toHaveCount(0)
     const grab = dialog.locator('.list-dialog-grabber')
     const box = await grab.boundingBox()
     if (box === null) throw new Error('No grabber')
