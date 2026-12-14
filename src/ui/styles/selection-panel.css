@@ -1,0 +1,125 @@
+/* The panel on the map step: empty, selected (with Continue) and, on a
+   phone, the compact bottom sheet. */
+
+/* Selection panel / bottom sheet -------------------------------------------
+   One component. Mobile: a fixed bottom sheet. >= 768px: a side panel that
+   participates in the grid and scrolls on its own (phone landscape). */
+.panel {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 10;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+  border-radius: 20px 20px 0 0;
+  box-shadow: 0 -10px 30px rgba(20, 32, 28, 0.08);
+  padding: 18px 20px calc(20px + env(safe-area-inset-bottom, 0px));
+  max-height: 75vh;
+  max-height: 75dvh;
+  overflow-y: auto;
+  transform: translateY(100%);
+  visibility: hidden;
+  transition:
+    transform 220ms ease-out,
+    visibility 0s linear 220ms;
+}
+
+.panel[data-state='selected'] {
+  transform: translateY(0);
+  visibility: visible;
+  transition: transform 220ms ease-out;
+}
+
+.panel[data-state='step'] {
+  transform: none;
+  visibility: visible;
+  transition: none;
+  max-height: 58vh;
+  max-height: 58dvh;
+}
+
+/* Outcomes and the plan are longer reads, so the sheet opens higher. */
+.panel[data-step='referral'],
+.panel[data-step='outOfScope'],
+.panel[data-step='plan'],
+.panel[data-step='checkIn'] {
+  max-height: 80vh;
+  max-height: 80dvh;
+}
+
+.panel-intro {
+  display: none;
+}
+
+.panel-title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: 24px;
+  line-height: 1.2;
+}
+
+.panel-lede {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+/* After a pick: Continue, with the list as the quiet alternative beside it. */
+.panel-next {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+  margin-top: 16px;
+}
+
+.panel-next .btn-primary {
+  width: auto;
+  padding: 14px 36px;
+}
+
+.panel-alt {
+  color: var(--muted);
+  font-size: 15px;
+}
+
+/* The heading block fades in each time it changes (coach mark -> region,
+   or one region -> another). */
+.panel-intro,
+.panel-selected,
+.panel-list {
+  animation: panel-fade-in 260ms ease-out;
+}
+
+@keyframes panel-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+.panel-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Phone, once a region is picked: the intro and the footer step aside so the
+   body keeps as much height as possible above the compact sheet. */
+@media (max-width: 767.98px) {
+  .map-shell.has-pick .map-intro,
+  .map-shell.has-pick .map-footer {
+    display: none;
+  }
+
+  .panel[data-state='selected'] {
+    gap: 0;
+    padding-top: 16px;
+  }
+}

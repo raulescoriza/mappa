@@ -1,0 +1,381 @@
+/* The region list: inline in the panel from 768 px, a bottom sheet
+   (dialog) on a phone. */
+
+/* Region list ------------------------------------------------------------- */
+.region-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+}
+
+/* One row per region, head to toe: the name, then Right / Left (or one
+   button for a midline region), or "Coming soon". */
+.region-list-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 52px;
+  border-bottom: 1px solid var(--line);
+  font-size: 17px;
+}
+
+.region-list-name {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.region-list-item.is-soon .region-list-name {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.region-list-soon {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.region-list-sides {
+  display: flex;
+  gap: 8px;
+}
+
+/* 44 px tall with the row's padding, so each one is easy to tap. */
+.region-list-side {
+  min-height: 40px;
+  min-width: 64px;
+  border: 1.5px solid var(--primary);
+  border-radius: 999px;
+  padding: 7px 16px;
+  background: var(--surface);
+  color: var(--primary);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.region-list-side:hover,
+.region-list-side:focus-visible,
+.region-list-side.is-selected {
+  background: var(--primary);
+  color: #fff;
+}
+
+/* The list inside the panel (from 768 px). */
+.panel-list-back {
+  border: 0;
+  background: none;
+  padding: 8px 0;
+  margin: -8px 0 6px;
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.panel-list-back:hover {
+  color: var(--ink);
+}
+
+.panel-list .panel-title {
+  margin-bottom: 22px;
+}
+
+.panel-list .panel-title:focus {
+  outline: none;
+}
+
+/* >= 768px: two columns, the panel becomes a scrolling side panel. */
+@media (min-width: 768px) {
+  .map-casestudy {
+    display: inline;
+  }
+
+  .map-intro {
+    display: none;
+  }
+
+  .map-main {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(320px, 3fr);
+    gap: clamp(32px, 4vw, 64px);
+    align-items: stretch;
+  }
+
+  .panel {
+    position: static;
+    transform: none;
+    visibility: visible;
+    transition: none;
+    flex: none;
+    min-height: 0;
+    max-height: none;
+    overflow: visible;
+    overflow-y: auto;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    box-shadow: none;
+    padding: 22px 24px;
+  }
+
+  .map-zoom {
+    --zoom-ty: 220;
+  }
+
+  .panel[data-state='step'] {
+    max-height: none;
+  }
+
+  /* Before a pick: no box, a large heading and a hand-drawn arrow toward the
+     body, like a tutorial hint. The block sits a little above the middle
+     (the optical centre) and away from the body so the arrow has room. */
+  .panel[data-state='empty'],
+  .panel[data-state='selected'],
+  .panel[data-state='list'] {
+    align-self: center;
+    margin-bottom: 14vh;
+    padding: 0 8px 0 clamp(24px, 5vw, 80px);
+    background: none;
+    border: 0;
+    overflow: visible;
+  }
+
+  .panel[data-state='empty'] .panel-intro {
+    display: block;
+  }
+
+  .panel[data-state='empty'] .panel-title,
+  .panel[data-state='selected'] .panel-title {
+    font-size: clamp(40px, 4vw, 56px);
+    line-height: 1.05;
+  }
+
+  .panel[data-state='empty'] .panel-lede,
+  .panel[data-state='selected'] .panel-lede {
+    position: relative;
+    margin-top: 22px;
+    font-size: 19px;
+    line-height: 1.45;
+  }
+
+  .panel[data-state='empty'] .panel-lede strong {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  /* The arrow shrinks with the window so it never reaches the body. */
+  .coach-arrow {
+    --arrow-w: clamp(100px, 12vw, 195px);
+    display: block;
+    position: absolute;
+    width: var(--arrow-w);
+    height: auto;
+    left: calc(-1 * var(--arrow-w) - 10px);
+    top: calc(var(--arrow-w) * -0.3);
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  @media (max-width: 899.98px) {
+    .coach-arrow {
+      display: none;
+    }
+  }
+
+  .coach-arrow path {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .panel[data-state='list'] {
+    margin-bottom: 6vh;
+  }
+
+  .panel-list {
+    max-width: 440px;
+  }
+
+  .panel[data-state='list'] .panel-title {
+    font-size: clamp(32px, 3.2vw, 44px);
+    line-height: 1.05;
+  }
+
+  .panel[data-state='selected'] .panel-next {
+    margin-top: 30px;
+  }
+
+  .panel[data-state='selected'] .panel-next .btn-primary {
+    padding: 15px 40px;
+    font-size: 17px;
+  }
+
+  .panel[data-state='selected'] .panel-alt {
+    font-size: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel-intro,
+  .panel-selected,
+  .panel-list {
+    animation: none;
+  }
+
+  .map-zoom,
+  .panel,
+  .map-region .spot-glow,
+  .map-region .spot-ring,
+  .map-region .spot-core,
+  .map-region .region-label {
+    transition: none;
+  }
+}
+
+/* Region list dialog: a bottom sheet on a phone, a centred box from 768 px. */
+.list-dialog {
+  width: 100%;
+  max-width: 100%;
+  max-height: 80vh;
+  max-height: 80dvh;
+  margin: auto 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: 20px 20px 0 0;
+  background: var(--surface);
+  color: var(--ink);
+  overflow-y: auto;
+}
+
+/* The padding lives on this inner box, not on the dialog: a click on the
+   dialog element itself then always means "outside the content". */
+.list-dialog-body {
+  padding: 10px 20px calc(16px + env(safe-area-inset-bottom, 0px));
+}
+
+/* A light dim: the body stays readable above the sheet, so the spot a tap
+   lights up can be seen. */
+.list-dialog::backdrop {
+  background: rgba(20, 32, 28, 0.12);
+}
+
+/* Phone: the sheet takes a little over half the screen, so the body above
+   it shows the lit spot. While dragged, it follows the finger; let go, and
+   it slides back (or closes past 80 px). */
+@media (max-width: 767.98px) {
+  .list-dialog {
+    max-height: 58vh;
+    max-height: 58dvh;
+    transition: transform 200ms ease-out;
+  }
+
+  .list-dialog.is-dragging {
+    transition: none;
+  }
+
+  /* While the sheet is open, the body shrinks into the space above it,
+     so every spot a tap can light (knee and ankle too) stays in sight.
+     The title, the Front / Back switch, the footer and the picked-region
+     card ("pick another region" opens the sheet from it) step aside. */
+  .map-shell.has-sheet .map-intro,
+  .map-shell.has-sheet .map-toggle,
+  .map-shell.has-sheet .map-footer,
+  .map-shell.has-sheet .panel[data-state='selected'] {
+    display: none;
+  }
+
+  .map-shell.has-sheet .map-main {
+    flex: none;
+    height: calc(42vh - 64px);
+    height: calc(42dvh - 64px);
+    padding-bottom: 8px;
+  }
+}
+
+/* The top of the sheet (the title row) is the part that can be dragged; touch-action keeps the browser from scrolling the page instead.
+   It stays at the top while the list scrolls under it, so the × can close
+   the sheet at any moment (like "Continue with ..." at the bottom). The
+   negative margin lets its white cover the padding edge. */
+.list-dialog-grab {
+  touch-action: none;
+  cursor: grab;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin: -10px -20px 0;
+  padding: 10px 20px 0;
+  background: var(--surface);
+  box-shadow: 0 10px 12px -6px var(--surface);
+}
+
+/* No visible grabber: the sheet has one height, and Apple keeps the grabber
+   for sheets that resize. The × is the visible way out; dragging the top
+   of the sheet down still closes it. This strip keeps the top spacing and
+   gives the e2e test a place to start the drag. */
+.list-dialog-grabber {
+  display: block;
+  height: 8px;
+}
+
+.list-dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.sheet-close {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.sheet-close:hover {
+  color: var(--ink);
+}
+
+/* "Continue with ..." stays at the bottom of the sheet while the list
+   scrolls under it. */
+.list-dialog-foot {
+  position: sticky;
+  bottom: 0;
+  margin: 0 -20px calc(-16px - env(safe-area-inset-bottom, 0px));
+  padding: 12px 20px calc(16px + env(safe-area-inset-bottom, 0px));
+  background: var(--surface);
+  box-shadow: 0 -10px 12px -6px var(--surface);
+}
+
+.list-dialog .panel-title:focus {
+  outline: none;
+}
+
+/* The page behind an open dialog does not scroll. */
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
+@media (min-width: 768px) {
+  .list-dialog {
+    width: min(480px, calc(100vw - 48px));
+    margin: auto;
+    border-radius: 20px;
+  }
+
+  .list-dialog-body {
+    padding: 22px 24px;
+  }
+
+  .list-dialog-grab {
+    margin: -22px -24px 0;
+    padding: 22px 24px 0;
+  }
+}

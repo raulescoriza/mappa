@@ -3,7 +3,7 @@
 How the map step looks and behaves today. The code is the source of truth:
 `src/ui/screens/FlowStage.tsx`, `src/ui/components/BodyMap.tsx`,
 `src/ui/components/SelectionPanel.tsx`, `src/ui/bodyMap/shapes.ts` and
-`src/ui/ui.css`. Update this file when the behaviour changes.
+`src/ui/styles/body-map.css`. Update this file when the behaviour changes.
 
 ## The body
 

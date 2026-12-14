@@ -27,7 +27,7 @@ export function IrritabilityScreen({
       (id) => answerFor(id) !== undefined,
     ),
     // The last answer leads to the plan: the question card leaves and the
-    // plan card comes in (ui.css, "toPlan").
+    // plan card comes in (styles/transitions.css, "toPlan").
     onFinish: () =>
       withViewTransition('toPlan', () => dispatch({ type: 'SUBMIT_STEP' })),
     onLeave: () => dispatch({ type: 'BACK' }),

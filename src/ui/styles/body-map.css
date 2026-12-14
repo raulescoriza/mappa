@@ -1,0 +1,567 @@
+/* The body map: the stage, the body picture, zoom, edge fades, the
+   region spots and the Front / Back switch. */
+
+/* Body map screen -------------------------------------------------------- */
+
+/* The map step owns its own full-bleed layout so the body can be sized by the
+   available height (dvh) and the page never scrolls on this step. */
+.map-shell {
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* iOS lets a page that does not scroll bounce ("rubber band") when it is
+   dragged. The stage never scrolls as a page, so the bounce is turned off
+   while it is on screen. The sheets and cards still scroll on their own,
+   and their scroll does not pass on to the page. */
+html:has(.map-shell),
+html:has(.map-shell) body {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+.panel,
+.list-dialog {
+  overscroll-behavior: contain;
+}
+
+.map-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 24px;
+  flex: none;
+}
+
+.map-logo {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: 22px;
+  letter-spacing: -0.01em;
+}
+
+.map-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.map-casestudy {
+  display: none;
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.map-casestudy:hover {
+  color: var(--ink);
+  text-decoration: underline;
+}
+
+.map-restart {
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.map-restart:hover {
+  color: var(--ink);
+  text-decoration: underline;
+}
+
+.map-demo-chip {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 5px 12px;
+  border-radius: 999px;
+}
+
+.map-main {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 0 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.map-column {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.map-footer {
+  flex: none;
+  padding: 12px 24px 18px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+/* Mobile: a single column, intro on top, map below. */
+.map-intro {
+  flex: none;
+}
+
+.map-title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: 28px;
+  line-height: 1.15;
+}
+
+.map-lede {
+  margin: 6px 0 8px;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+/* "pick from a list": a link inside the sentence, not a second button that
+   competes with the body. The vertical padding makes the tap target taller
+   without moving the text. */
+.map-picklist {
+  border: 0;
+  padding: 8px 0;
+  margin: -8px 0;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.map-picklist:hover {
+  text-decoration-thickness: 2px;
+}
+
+.map-picklist:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.map {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.map-toggle {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  align-self: center;
+  border-radius: 999px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  flex: none;
+}
+
+.map-toggle button {
+  border: 0;
+  border-radius: 999px;
+  padding: 6px 16px;
+  background: none;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.map-toggle button.on {
+  background: var(--ink);
+  color: #fff;
+}
+
+.map-toggle button:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* The body is sized by the available height: the wrap grows, the SVG takes
+   100% of its height and a width derived from the viewBox ratio, capped at the
+   column width so it is never cropped and never forces the page to scroll. */
+.map-stage {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.map-svg-wrap {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.body-map {
+  display: block;
+  height: 100%;
+  width: auto;
+  max-width: 100%;
+  aspect-ratio: 236 / 440;
+  overflow: visible;
+}
+
+/* "Your right / Your left": in body units, so 10 is about 12 px on a small
+   laptop and 17 px on a large screen. */
+.map-marker {
+  font-family: var(--font-body);
+  font-size: 10px;
+  font-weight: 700;
+  fill: var(--muted);
+}
+
+/* Zoom: on the steps after the map, the body zooms to the chosen region.
+   BodyMap sets the region's center as --zx / --zy (viewBox units). The
+   transform moves that point to the horizontal middle and --zoom-ty down
+   from the top: higher on a phone, so the bottom sheet does not cover it. */
+.map-zoom {
+  --zoom-ty: 120;
+  --zoom-scale: 2.3;
+  transform-origin: 0 0;
+  transition: transform 700ms cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+.body-map.is-zoomed {
+  width: 100%;
+  aspect-ratio: auto;
+  overflow: hidden;
+}
+
+/* >= 768px the zoomed body may run past its column sideways, so it is never
+   cut with a hard edge: it goes into the page margin on the left and behind
+   the card on the right. It is still clipped at the top and bottom. */
+@media (min-width: 768px) {
+  .body-map.is-zoomed {
+    overflow: visible;
+    clip-path: inset(0 -100vw);
+  }
+
+  .panel[data-state='step'] {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Where the zoomed body is cut at the top and bottom of its column, it
+     fades into the background instead of ending on a hard line. The two
+     strips run past the column sideways, like the body itself, and sit
+     under the card and the heading (z-index 1). */
+  .map-column:has(.body-map.is-zoomed) {
+    position: relative;
+  }
+
+  .map-column:has(.body-map.is-zoomed)::before,
+  .map-column:has(.body-map.is-zoomed)::after {
+    content: '';
+    position: absolute;
+    left: -100vw;
+    right: -100vw;
+    height: 72px;
+    pointer-events: none;
+  }
+
+  .map-column:has(.body-map.is-zoomed)::before {
+    top: 0;
+    background: linear-gradient(var(--bg), rgb(245 243 238 / 0));
+  }
+
+  .map-column:has(.body-map.is-zoomed)::after {
+    bottom: 0;
+    background: linear-gradient(rgb(245 243 238 / 0), var(--bg));
+  }
+}
+
+.body-map.is-zoomed .map-zoom {
+  transform: translate(calc(var(--zmid) * 1px), calc(var(--zoom-ty) * 1px))
+    scale(var(--zoom-scale))
+    translate(calc(var(--zx) * -1px), calc(var(--zy) * -1px));
+}
+
+/* Phone list sheet: a gentler zoom, centred in the small space above the
+   sheet, so the tapped spot is easy to see and the rest of the body still
+   tells which side it is. Moving to another spot glides, like the steps. */
+.body-map.is-zoom-preview .map-zoom {
+  --zoom-ty: 220;
+  --zoom-scale: 1.5;
+}
+
+.body-map.is-zoomed .region-label,
+.body-map.is-zoomed .map-marker {
+  display: none;
+}
+
+.stage-caption {
+  flex: none;
+  margin: 0 0 8px;
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: 22px;
+  text-align: center;
+}
+
+/* >= 768 px during the questions: the region name as the page heading,
+   just above the card, in the card's column. The body's column spans all
+   rows, the heading and the card sit together in the middle of the other
+   one, and the card keeps its fixed height (up to 560 px) below it. */
+.stage-heading {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .map-main:has(.stage-heading) {
+    grid-template-rows: minmax(0, 1fr) auto minmax(0, 560px) minmax(0, 1fr);
+    row-gap: 0;
+  }
+
+  .map-main:has(.stage-heading) .map-column {
+    grid-column: 1;
+    grid-row: 1 / -1;
+  }
+
+  .map-main:has(.stage-heading) .panel {
+    grid-column: 2;
+    grid-row: 3;
+    align-self: start;
+  }
+
+  /* Above the zoomed body, which may run past its column into this one. */
+  .stage-heading {
+    position: relative;
+    z-index: 1;
+    display: block;
+    grid-column: 2;
+    grid-row: 2;
+    margin: 0 0 18px clamp(0px, 3vw, 56px);
+  }
+
+  /* The zoomed body can run behind the heading (a hand, an arm). A soft
+     patch of background colour behind the text keeps it readable without
+     a visible box. */
+  .stage-heading::before {
+    content: '';
+    position: absolute;
+    inset: -14px -28px -10px -24px;
+    z-index: -1;
+    border-radius: 999px;
+    background: var(--bg);
+    opacity: 0.9;
+    filter: blur(14px);
+  }
+
+  .stage-heading-eyebrow {
+    margin: 0 0 6px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .stage-heading-title {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: clamp(30px, 2.8vw, 40px);
+    font-weight: 600;
+    line-height: 1.1;
+    text-shadow:
+      0 0 2px var(--bg),
+      0 0 10px var(--bg);
+  }
+}
+
+/* Read by screen readers only. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Interactive region glyphs ------------------------------------------------ */
+/* The spots fade in once the body picture under them has loaded. */
+.map-spots {
+  opacity: 0;
+  transition: opacity 200ms ease-out;
+}
+
+.map-spots.is-ready {
+  opacity: 1;
+}
+
+.map-region .region-hit {
+  fill: transparent;
+  pointer-events: all;
+  cursor: pointer;
+}
+
+.map-region.is-soon .region-hit {
+  cursor: default;
+}
+
+/* After the map, a click anywhere on the body asks to start over (from
+   768 px), so the whole picture shows a pointer, coming-soon spots too. */
+.map-stage.is-clickable,
+.map-stage.is-clickable .region-hit {
+  cursor: pointer;
+}
+
+.map-region .spot-glow,
+.map-region .spot-ring,
+.map-region .spot-core,
+.map-region .region-dot {
+  pointer-events: none;
+  transition:
+    fill 150ms ease,
+    stroke 150ms ease,
+    fill-opacity 150ms ease;
+}
+
+.glow-idle {
+  stop-color: var(--primary);
+}
+
+.glow-active {
+  stop-color: var(--accent);
+}
+
+.map-region .spot-glow {
+  fill: url(#mappa-glow-idle);
+}
+
+.map-region .spot-ring {
+  fill: none;
+  stroke: var(--primary);
+  stroke-opacity: 0.5;
+  stroke-width: 1;
+}
+
+.map-region .spot-core {
+  fill: var(--primary);
+  fill-opacity: 0.6;
+}
+
+/* Coming soon: a small grey dot, dark enough to see on the body. */
+.map-region .region-dot {
+  fill: var(--muted);
+  fill-opacity: 0.55;
+}
+
+.map-region .region-label {
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 600;
+  fill: var(--ink);
+  paint-order: stroke;
+  stroke: var(--bg);
+  stroke-width: 3px;
+  opacity: 0;
+  transition: opacity 100ms ease;
+  pointer-events: none;
+}
+
+/* Active = hovered (pointer devices only), focused or picked: the spot turns
+   orange. Coming-soon dots never change colour. */
+@media (hover: hover) {
+  .map-region:not(.is-soon):hover .spot-glow {
+    fill: url(#mappa-glow-active);
+  }
+
+  .map-region:not(.is-soon):hover .spot-ring {
+    stroke: var(--accent);
+    stroke-opacity: 0.75;
+  }
+
+  .map-region:not(.is-soon):hover .spot-core {
+    fill: var(--accent);
+    fill-opacity: 0.9;
+  }
+
+  .map-region:hover .region-label {
+    opacity: 1;
+  }
+}
+
+.map-region:not(.is-soon):focus-within .spot-glow,
+.map-region.is-selected .spot-glow,
+.map-region.is-preview .spot-glow {
+  fill: url(#mappa-glow-active);
+}
+
+.map-region:not(.is-soon):focus-within .spot-ring,
+.map-region.is-selected .spot-ring,
+.map-region.is-preview .spot-ring {
+  stroke: var(--accent);
+  stroke-opacity: 0.75;
+}
+
+.map-region:not(.is-soon):focus-within .spot-core,
+.map-region.is-selected .spot-core,
+.map-region.is-preview .spot-core {
+  fill: var(--accent);
+  fill-opacity: 0.9;
+}
+
+/* A click or a tap shows the orange spot and nothing else: no browser focus
+   box, no ring. Keyboard focus (focus-visible) still gets a dark ring around
+   the spot, so a keyboard user always sees where they are. */
+.map-region .region-hit {
+  outline: none;
+}
+
+.map-region .region-hit:focus-visible {
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+
+.map-region:focus-within .region-label {
+  opacity: 1;
+}
+
+.map-region.is-selected .region-label {
+  opacity: 0;
+}
+
+.map-region.is-preview .region-label {
+  opacity: 1;
+}
+
+/* Body view switch: small, under the body, so the body gets the height. */
+.map-toggle {
+  margin-top: 8px;
+}
+
+.map-toggle button {
+  padding: 5px 14px;
+  font-size: 13px;
+}
