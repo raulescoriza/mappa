@@ -1516,9 +1516,8 @@ html:has(.map-shell) body {
   }
 }
 
-/* Phone: the answers are always on screen, without scrolling. The sheet
-   keeps its 58% height for most questions and grows (up to 88%) only when
-   a question and its details need more room. "Step n of 3" and the step's
+/* Phone: the answers are always on screen, without scrolling, and the
+   sheet has the same height for every question. "Step n of 3" and the step's
    title are left to the label above the question, the progress bar and
    screen readers, and the gaps and the answer buttons
    are a little tighter. If a very small screen still runs out of room, the
@@ -1528,9 +1527,12 @@ html:has(.map-shell) body {
   .panel[data-step='redFlags'],
   .panel[data-step='scope'],
   .panel[data-step='irritability'] {
-    height: auto;
-    min-height: 40vh;
-    min-height: 40dvh;
+    /* One height for every question, so nothing moves from one to the
+       next: what the longest question needs (about 47% of a phone, at
+       least 380px on short screens). If a very small screen still runs
+       out of room, the text scrolls above the pinned answers. */
+    height: clamp(380px, 47vh, 88vh);
+    height: clamp(380px, 47dvh, 88dvh);
     max-height: 88vh;
     max-height: 88dvh;
     gap: 12px;
@@ -2350,6 +2352,18 @@ html:has(dialog[open]) {
 
   .plan.has-detail .exercise-cue {
     display: none;
+  }
+
+  /* Tablets in landscape and small laptops: the list column is narrow, so
+     its cards drop the picture and keep the name on one or two lines. */
+  @media (max-width: 1279.98px) {
+    .plan.has-detail {
+      grid-template-columns: minmax(240px, 0.8fr) minmax(0, 1.85fr);
+    }
+
+    .plan.has-detail .exercise-media.is-thumb {
+      display: none;
+    }
   }
 
   .exercise-pane {
