@@ -794,6 +794,20 @@ html:has(.map-shell) body {
     margin: 0 0 18px clamp(0px, 3vw, 56px);
   }
 
+  /* The zoomed body can run behind the heading (a hand, an arm). A soft
+     patch of background colour behind the text keeps it readable without
+     a visible box. */
+  .stage-heading::before {
+    content: '';
+    position: absolute;
+    inset: -14px -28px -10px -24px;
+    z-index: -1;
+    border-radius: 999px;
+    background: var(--bg);
+    opacity: 0.9;
+    filter: blur(14px);
+  }
+
   .stage-heading-eyebrow {
     margin: 0 0 6px;
     font-size: 13px;
@@ -809,6 +823,9 @@ html:has(.map-shell) body {
     font-size: clamp(30px, 2.8vw, 40px);
     font-weight: 600;
     line-height: 1.1;
+    text-shadow:
+      0 0 2px var(--bg),
+      0 0 10px var(--bg);
   }
 }
 
