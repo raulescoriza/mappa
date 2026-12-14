@@ -731,31 +731,53 @@ html:has(.map-shell) body {
   text-align: center;
 }
 
-.stage-caption-eyebrow {
+/* >= 768 px during the questions: the region name as the page heading,
+   just above the card, in the card's column. The body's column spans all
+   rows, the heading and the card sit together in the middle of the other
+   one, and the card keeps its fixed height (up to 560 px) below it. */
+.stage-heading {
   display: none;
 }
 
-/* >= 768px the region name is the page heading of the questions: large,
-   on the left, in line with the logo, with a small orange line above. */
 @media (min-width: 768px) {
-  .stage-caption {
-    position: relative;
-    z-index: 2;
-    margin: 6px 0 0;
-    font-size: clamp(30px, 2.8vw, 40px);
-    line-height: 1.1;
-    text-align: left;
+  .map-main:has(.stage-heading) {
+    grid-template-rows: minmax(0, 1fr) auto minmax(0, 560px) minmax(0, 1fr);
+    row-gap: 0;
   }
 
-  .stage-caption-eyebrow {
+  .map-main:has(.stage-heading) .map-column {
+    grid-column: 1;
+    grid-row: 1 / -1;
+  }
+
+  .map-main:has(.stage-heading) .panel {
+    grid-column: 2;
+    grid-row: 3;
+    align-self: start;
+  }
+
+  .stage-heading {
     display: block;
-    margin-bottom: 6px;
-    font-family: var(--font-body);
+    grid-column: 2;
+    grid-row: 2;
+    margin: 0 0 18px clamp(0px, 3vw, 56px);
+  }
+
+  .stage-heading-eyebrow {
+    margin: 0 0 6px;
     font-size: 13px;
     font-weight: 700;
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--accent);
+  }
+
+  .stage-heading-title {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: clamp(30px, 2.8vw, 40px);
+    font-weight: 600;
+    line-height: 1.1;
   }
 }
 
@@ -1943,8 +1965,37 @@ html:has(dialog[open]) {
   cursor: pointer;
 }
 
-.exercise-item:hover {
-  border-color: var(--primary);
+/* Pointer devices: the card lifts a little and its arrow moves, so it
+   reads clearly as something to open. */
+@media (hover: hover) {
+  .exercise-item {
+    transition:
+      border-color 150ms ease,
+      box-shadow 150ms ease,
+      transform 150ms ease;
+  }
+
+  .exercise-item:hover {
+    border-color: var(--primary);
+    box-shadow: 0 8px 22px rgba(14, 107, 92, 0.14);
+    transform: translateY(-2px);
+  }
+
+  .exercise-chevron {
+    transition: transform 150ms ease;
+  }
+
+  .exercise-item:hover .exercise-chevron {
+    color: var(--primary);
+    transform: translateX(3px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .exercise-item:hover,
+  .exercise-item:hover .exercise-chevron {
+    transform: none;
+  }
 }
 
 .exercise-item[aria-current='true'] {
@@ -2313,10 +2364,6 @@ html:has(dialog[open]) {
     pointer-events: none;
   }
 
-  .map-main:has(.plan.has-detail) .stage-caption {
-    visibility: hidden;
-  }
-
   .map-main:has(.plan.has-detail) .panel {
     grid-column: 1 / -1;
     grid-row: 1;
@@ -2468,6 +2515,39 @@ html:has(dialog[open]) {
 html[data-transition='next']::view-transition-old(*),
 html[data-transition='next']::view-transition-new(*) {
   animation-duration: 200ms;
+}
+
+/* Last question -> plan: the question card leaves upwards and fades, then
+   the plan card rises into place. Each has its own name, so the two cards
+   never stretch into each other's size. */
+html[data-transition='toPlan'] .panel[data-step='irritability'] {
+  view-transition-name: question-card;
+}
+
+html[data-transition='toPlan'] .panel[data-step='plan'] {
+  view-transition-name: plan-card;
+}
+
+html[data-transition='toPlan']::view-transition-old(question-card) {
+  animation: vt-card-out 300ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+html[data-transition='toPlan']::view-transition-new(plan-card) {
+  animation: vt-card-in 500ms cubic-bezier(0.2, 0.8, 0.2, 1) 220ms both;
+}
+
+@keyframes vt-card-out {
+  to {
+    opacity: 0;
+    transform: translateY(-24px) scale(0.98);
+  }
+}
+
+@keyframes vt-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(40px);
+  }
 }
 
 @keyframes vt-in-right {
