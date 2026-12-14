@@ -1743,10 +1743,20 @@ html:has(.map-shell) body {
   }
 }
 
-/* The top of the sheet (the title row) is the part that can be dragged; touch-action keeps the browser from scrolling the page instead. */
+/* The top of the sheet (the title row) is the part that can be dragged; touch-action keeps the browser from scrolling the page instead.
+   It stays at the top while the list scrolls under it, so the × can close
+   the sheet at any moment (like "Continue with ..." at the bottom). The
+   negative margin lets its white cover the padding edge. */
 .list-dialog-grab {
   touch-action: none;
   cursor: grab;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin: -10px -20px 0;
+  padding: 10px 20px 0;
+  background: var(--surface);
+  box-shadow: 0 10px 12px -6px var(--surface);
 }
 
 /* No visible grabber: the sheet has one height, and Apple keeps the grabber
@@ -1810,6 +1820,11 @@ html:has(dialog[open]) {
 
   .list-dialog-body {
     padding: 22px 24px;
+  }
+
+  .list-dialog-grab {
+    margin: -22px -24px 0;
+    padding: 22px 24px 0;
   }
 }
 
@@ -2542,7 +2557,11 @@ html[data-transition='next']::view-transition-new(*) {
    column to the left one, and the detail card comes in from the right.
    Closing plays it backwards. */
 @media (min-width: 768px) {
-  .map-column {
+  /* Named only while the detail opens or closes. A named element is drawn
+     above the rest of the page during a transition, so on "next" the
+     blurred body would cover the list card for a moment. */
+  html[data-transition='open'] .map-column,
+  html[data-transition='close'] .map-column {
     view-transition-name: body-stage;
   }
 
