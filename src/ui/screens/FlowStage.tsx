@@ -41,6 +41,10 @@ export function FlowStage({
   // are never lit at once, and the body zooms to it.
   const sheetOpen = listOpen && !wide
   const [confirmingRestart, setConfirmingRestart] = useState(false)
+  // A click on the body during the later steps also asks to start over. If
+  // it landed on an available region, the map comes back with that region
+  // picked (still waiting for Continue); otherwise with nothing picked.
+  const [restartPick, setRestartPick] = useState<SelectedRegion>(null)
 
   const onMap = state.step === 'map'
   const asking =
@@ -108,13 +112,19 @@ export function FlowStage({
 
   // Going back to the body map from any later step loses the answers, so it
   // is always confirmed first.
-  function requestRestart() {
+  function requestRestart(then: SelectedRegion = null) {
+    setRestartPick(then)
     setConfirmingRestart(true)
   }
 
   function restart() {
     setConfirmingRestart(false)
     dispatch({ type: 'RESTART' })
+    if (restartPick !== null) {
+      dispatch({ type: 'PICK_REGION', ...restartPick })
+      setView(viewOf(restartPick.regionId, restartPick.side))
+    }
+    setRestartPick(null)
   }
 
   function toggleView(next: BodyView) {
@@ -137,7 +147,7 @@ export function FlowStage({
           <button
             type="button"
             className="map-logo map-logo-button"
-            onClick={requestRestart}
+            onClick={() => requestRestart()}
           >
             Mappa
           </button>
@@ -159,7 +169,7 @@ export function FlowStage({
             <button
               type="button"
               className="map-restart"
-              onClick={requestRestart}
+              onClick={() => requestRestart()}
             >
               Start over
             </button>
@@ -214,6 +224,12 @@ export function FlowStage({
             onToggleView={toggleView}
             onSelect={(regionId, side) => pick(regionId, side)}
             onClear={() => dispatch({ type: 'CLEAR_PICK' })}
+            // From 768 px the body stays big next to the questions and the
+            // plan, and invites a click: it asks to start over. On a phone
+            // the sheet covers most of it, and a stray tap would interrupt.
+            onPictureClick={
+              wide && canRestart ? (spot) => requestRestart(spot) : undefined
+            }
           />
         </div>
 
@@ -266,11 +282,21 @@ export function FlowStage({
       <ConfirmDialog
         open={confirmingRestart}
         title="Start over?"
-        body="You'll go back to the body map and your answers will be lost."
+        body={
+          restartPick === null
+            ? "You'll go back to the body map and your answers will be lost."
+            : `You'll go back to the body map with ${
+                shapeFor(restartPick.regionId, restartPick.side)?.label ??
+                'that region'
+              } picked, and your answers will be lost.`
+        }
         confirmLabel="Start over"
         cancelLabel="Keep going"
         onConfirm={restart}
-        onCancel={() => setConfirmingRestart(false)}
+        onCancel={() => {
+          setConfirmingRestart(false)
+          setRestartPick(null)
+        }}
       />
 
       <footer className="map-footer">

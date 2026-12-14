@@ -420,6 +420,47 @@ test.describe('desktop', () => {
     await expect(list).toBeHidden()
   })
 
+  test('a click on a region of the body asks to start over with it', async ({
+    page,
+  }) => {
+    await startDemo(page)
+    await pickOnMap(page, 'Right shoulder')
+    await answerEach(page, ['No'])
+
+    await page.locator('[data-spot="Right shoulder"]').click()
+    const dialog = page.getByRole('dialog', { name: 'Start over?' })
+    await dialog.getByRole('button', { name: 'Keep going' }).click()
+    await expect(page.getByText('Safety check · 2 of 5')).toBeVisible()
+
+    await page.locator('[data-spot="Right shoulder"]').click()
+    await dialog.getByRole('button', { name: 'Start over' }).click()
+    // Back on the map with that region picked, waiting for Continue.
+    await expect(
+      page
+        .locator('svg.body-map')
+        .getByRole('button', { name: 'Right shoulder', exact: true }),
+    ).toHaveAttribute('aria-pressed', 'true')
+    await expect(page.getByRole('button', { name: 'Continue' })).toBeVisible()
+  })
+
+  test('a click next to the body asks to start over with nothing picked', async ({
+    page,
+  }) => {
+    await startDemo(page)
+    await pickOnMap(page, 'Right shoulder')
+    await answerEach(page, ['No'])
+
+    await page.locator('.map-stage').click({ position: { x: 4, y: 4 } })
+    await page
+      .getByRole('dialog', { name: 'Start over?' })
+      .getByRole('button', { name: 'Start over' })
+      .click()
+    await expect(
+      page.getByRole('heading', { name: 'Where does it hurt?' }),
+    ).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Continue' })).toHaveCount(0)
+  })
+
   test('hovering a list option lights its spot on the body', async ({
     page,
   }) => {

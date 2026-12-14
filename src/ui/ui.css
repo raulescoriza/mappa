@@ -860,6 +860,13 @@ html:has(.map-shell) body {
   cursor: default;
 }
 
+/* After the map, a click anywhere on the body asks to start over (from
+   768 px), so the whole picture shows a pointer, coming-soon spots too. */
+.map-stage.is-clickable,
+.map-stage.is-clickable .region-hit {
+  cursor: pointer;
+}
+
 .map-region .spot-glow,
 .map-region .spot-ring,
 .map-region .spot-core,
