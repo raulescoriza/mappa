@@ -225,6 +225,24 @@ test('a tap next to the body clears the picked region', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Continue' })).toBeHidden()
 })
 
+test('turning the body round keeps the picked region', async ({ page }) => {
+  await startDemo(page)
+  await page
+    .locator('svg.body-map')
+    .getByRole('button', { name: 'Left knee', exact: true })
+    .press('Enter')
+
+  const views = page.getByRole('group', { name: 'Body view' })
+  await views.getByRole('button', { name: 'Back' }).click()
+  await expect(page.getByRole('button', { name: 'Continue' })).toBeVisible()
+  await views.getByRole('button', { name: 'Front' }).click()
+  await expect(
+    page
+      .locator('svg.body-map')
+      .getByRole('button', { name: 'Left knee', exact: true }),
+  ).toHaveAttribute('aria-pressed', 'true')
+})
+
 test('a region can be picked from the list', async ({ page }, testInfo) => {
   const phone = testInfo.project.name.startsWith('phone')
   await startDemo(page)

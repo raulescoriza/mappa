@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type PointerEvent } from 'react'
+import { useLayoutEffect, useRef, useState, type PointerEvent } from 'react'
 
 import { shapeFor, type RegionId, type RegionSide } from '../bodyMap/shapes'
 import { RegionList, type SelectedRegion } from './RegionList'
@@ -40,7 +40,10 @@ export function RegionListDialog({
   const dragStart = useRef<number | null>(null)
   const [dragY, setDragY] = useState(0)
 
-  useEffect(() => {
+  // A layout effect, so the sheet opens and closes in the same commit as
+  // the state change: the view transition that slides it in or out takes
+  // its "after" picture right then (FlowStage, "sheetOpen" / "sheetClose").
+  useLayoutEffect(() => {
     const dialog = ref.current
     if (dialog === null) return
     if (open && !dialog.open) {
@@ -94,7 +97,18 @@ export function RegionListDialog({
       className={`list-dialog${dragY > 0 ? ' is-dragging' : ''}`}
       style={dragY > 0 ? { transform: `translateY(${dragY}px)` } : undefined}
       aria-labelledby="list-dialog-title"
-      onClose={onClose}
+      // The "close" event also fires when this component closes the sheet
+      // itself (open turned false); only a close the page did not ask for
+      // is reported, or a second transition would cut the slide down short.
+      onClose={() => {
+        if (open) onClose()
+      }}
+      // Escape: the browser would close the sheet at once, before the slide
+      // down could start. It is closed through onClose instead, like the ×.
+      onCancel={(event) => {
+        event.preventDefault()
+        onClose()
+      }}
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose()
       }}

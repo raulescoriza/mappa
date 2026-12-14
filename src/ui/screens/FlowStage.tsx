@@ -9,6 +9,7 @@ import { focusOf, type FlowEvent, type FlowState } from '../flow'
 import { CASE_STUDY_URL } from '../links'
 import { useMediaQuery, WIDE } from '../useMediaQuery'
 import type { SelectedRegion } from '../components/RegionList'
+import { withViewTransition, type TransitionKind } from '../viewTransition'
 import { StepPanel } from './StepPanel'
 
 type Dispatch = (event: FlowEvent) => void
@@ -74,11 +75,34 @@ export function FlowStage({
       if (inlineList) {
         setListOpen(false)
         setPreview(null)
-      } else dispatch({ type: 'CLEAR_PICK' })
+      } else if (wide) dispatch({ type: 'CLEAR_PICK' })
+      else withViewTransition('unpick', () => dispatch({ type: 'CLEAR_PICK' }))
     }
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
-  }, [picked, sheetOpen, inlineList, dispatch])
+  }, [picked, sheetOpen, inlineList, wide, dispatch])
+
+  // Phone: picking a region, clearing it, and opening or closing the list
+  // sheet move several things at once (the body grows or shrinks, a sheet
+  // slides, the title steps aside), so they run as a view transition
+  // (styles/transitions.css). From 768 px the panel has its own fade.
+  function animate(kind: TransitionKind, update: () => void) {
+    if (wide) update()
+    else withViewTransition(kind, update)
+  }
+
+  function clearPick() {
+    if (picked === null) return
+    animate('unpick', () => dispatch({ type: 'CLEAR_PICK' }))
+  }
+
+  function openList() {
+    animate('sheetOpen', () => setListOpen(true))
+  }
+
+  function closeSheet() {
+    animate('sheetClose', closeList)
+  }
 
   function closeList() {
     setListOpen(false)
@@ -89,9 +113,11 @@ export function FlowStage({
   // the lower back are only on the back view): then the body turns so the
   // picked spot is on screen.
   function pick(regionId: string, side: RegionSide) {
-    dispatch({ type: 'PICK_REGION', regionId, side })
-    if (!isOnView(regionId, side, view)) setView(viewOf(regionId, side))
-    closeList()
+    animate('pick', () => {
+      dispatch({ type: 'PICK_REGION', regionId, side })
+      if (!isOnView(regionId, side, view)) setView(viewOf(regionId, side))
+      closeList()
+    })
   }
 
   // Phone list sheet: a tapped side lights its spot on the body above the
@@ -127,10 +153,12 @@ export function FlowStage({
     setRestartPick(null)
   }
 
+  // Turning the body round is looking, not changing one's mind: the picked
+  // region stays picked (and Continue still works) even when it is on the
+  // other side. A tap next to the body, Escape or another pick change it.
   function toggleView(next: BodyView) {
     if (next === view) return
     setView(next)
-    dispatch({ type: 'CLEAR_PICK' })
     closeList()
   }
 
@@ -189,7 +217,7 @@ export function FlowStage({
                 <button
                   type="button"
                   className="map-picklist"
-                  onClick={() => setListOpen(true)}
+                  onClick={openList}
                 >
                   pick from a list
                 </button>
@@ -223,7 +251,7 @@ export function FlowStage({
             interactive={onMap}
             onToggleView={toggleView}
             onSelect={(regionId, side) => pick(regionId, side)}
-            onClear={() => dispatch({ type: 'CLEAR_PICK' })}
+            onClear={clearPick}
             // From 768 px the body stays big next to the questions and the
             // plan, and invites a click: it asks to start over. On a phone
             // the sheet covers most of it, and a stray tap would interrupt.
@@ -257,7 +285,7 @@ export function FlowStage({
                       picked.regionId,
                   }
             }
-            onOpenList={() => setListOpen(true)}
+            onOpenList={openList}
             onCloseList={closeList}
             onPick={pick}
             onPreview={setPreview}
@@ -276,7 +304,7 @@ export function FlowStage({
         selected={picked}
         onPreview={previewFromSheet}
         onConfirm={startFromSheet}
-        onClose={closeList}
+        onClose={closeSheet}
       />
 
       <ConfirmDialog
