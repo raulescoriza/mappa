@@ -4,6 +4,7 @@ import type { IrritabilityAnswer, Region } from '../../domain/types'
 import type { FlowEvent } from '../flow'
 import { openingIndex } from '../stepper'
 import { useStepper } from '../useStepper'
+import { withViewTransition } from '../viewTransition'
 
 type Dispatch = (event: FlowEvent) => void
 
@@ -25,7 +26,10 @@ export function IrritabilityScreen({
       questions.map((question) => question.id),
       (id) => answerFor(id) !== undefined,
     ),
-    onFinish: () => dispatch({ type: 'SUBMIT_STEP' }),
+    // The last answer leads to the plan: the question card leaves and the
+    // plan card comes in (ui.css, "toPlan").
+    onFinish: () =>
+      withViewTransition('toPlan', () => dispatch({ type: 'SUBMIT_STEP' })),
     onLeave: () => dispatch({ type: 'BACK' }),
   })
   const question = questions[index]

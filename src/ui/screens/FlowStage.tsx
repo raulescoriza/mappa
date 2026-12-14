@@ -43,6 +43,10 @@ export function FlowStage({
   const [confirmingRestart, setConfirmingRestart] = useState(false)
 
   const onMap = state.step === 'map'
+  const asking =
+    state.step === 'redFlags' ||
+    state.step === 'scope' ||
+    state.step === 'irritability'
   const canRestart =
     !onMap && state.step !== 'referral' && state.step !== 'outOfScope'
   const picked = state.step === 'map' ? (state.picked ?? null) : null
@@ -183,13 +187,11 @@ export function FlowStage({
             </div>
           )}
 
-          {focus !== null && (
+          {/* Phone: the region name sits over the body. From 768 px it
+              moves next to the card (stage-heading, below), so the body's
+              column keeps one height on every step and never re-zooms. */}
+          {focus !== null && !wide && (
             <p className="stage-caption">
-              {/* Desktop only (ui.css): a small line over the region name
-                  during the questions. The plan has its own eyebrow. */}
-              {state.step !== 'plan' && (
-                <span className="stage-caption-eyebrow">Your assessment</span>
-              )}
               {shapeFor(focus.regionId, focus.side)?.label}
             </p>
           )}
@@ -214,6 +216,17 @@ export function FlowStage({
             onClear={() => dispatch({ type: 'CLEAR_PICK' })}
           />
         </div>
+
+        {/* >= 768 px, during the questions: the region name as the page
+            heading, on the right, just above the card. */}
+        {wide && asking && focus !== null && (
+          <div className="stage-heading">
+            <p className="stage-heading-eyebrow">Your assessment</p>
+            <p className="stage-heading-title">
+              {shapeFor(focus.regionId, focus.side)?.label}
+            </p>
+          </div>
+        )}
 
         {onMap ? (
           <SelectionPanel

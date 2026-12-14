@@ -101,7 +101,11 @@ export function PlanScreen({
             title={level.name}
             eyebrow={`Your plan · ${regionLabel}`}
             tone="decision"
-            onBack={() => dispatch({ type: 'BACK' })}
+            // Back to the last question: the reverse of the move into the
+            // plan (ui.css, "fromPlan").
+            onBack={() =>
+              withViewTransition('fromPlan', () => dispatch({ type: 'BACK' }))
+            }
           >
             {/* Only a change of load is worth a chip here; the level and how
                 often go on each exercise instead. */}

@@ -701,6 +701,34 @@ html:has(.map-shell) body {
     position: relative;
     z-index: 1;
   }
+
+  /* Where the zoomed body is cut at the top and bottom of its column, it
+     fades into the background instead of ending on a hard line. The two
+     strips run past the column sideways, like the body itself, and sit
+     under the card and the heading (z-index 1). */
+  .map-column:has(.body-map.is-zoomed) {
+    position: relative;
+  }
+
+  .map-column:has(.body-map.is-zoomed)::before,
+  .map-column:has(.body-map.is-zoomed)::after {
+    content: '';
+    position: absolute;
+    left: -100vw;
+    right: -100vw;
+    height: 72px;
+    pointer-events: none;
+  }
+
+  .map-column:has(.body-map.is-zoomed)::before {
+    top: 0;
+    background: linear-gradient(var(--bg), rgb(245 243 238 / 0));
+  }
+
+  .map-column:has(.body-map.is-zoomed)::after {
+    bottom: 0;
+    background: linear-gradient(rgb(245 243 238 / 0), var(--bg));
+  }
 }
 
 .body-map.is-zoomed .map-zoom {
@@ -731,31 +759,73 @@ html:has(.map-shell) body {
   text-align: center;
 }
 
-.stage-caption-eyebrow {
+/* >= 768 px during the questions: the region name as the page heading,
+   just above the card, in the card's column. The body's column spans all
+   rows, the heading and the card sit together in the middle of the other
+   one, and the card keeps its fixed height (up to 560 px) below it. */
+.stage-heading {
   display: none;
 }
 
-/* >= 768px the region name is the page heading of the questions: large,
-   on the left, in line with the logo, with a small orange line above. */
 @media (min-width: 768px) {
-  .stage-caption {
-    position: relative;
-    z-index: 2;
-    margin: 6px 0 0;
-    font-size: clamp(30px, 2.8vw, 40px);
-    line-height: 1.1;
-    text-align: left;
+  .map-main:has(.stage-heading) {
+    grid-template-rows: minmax(0, 1fr) auto minmax(0, 560px) minmax(0, 1fr);
+    row-gap: 0;
   }
 
-  .stage-caption-eyebrow {
+  .map-main:has(.stage-heading) .map-column {
+    grid-column: 1;
+    grid-row: 1 / -1;
+  }
+
+  .map-main:has(.stage-heading) .panel {
+    grid-column: 2;
+    grid-row: 3;
+    align-self: start;
+  }
+
+  /* Above the zoomed body, which may run past its column into this one. */
+  .stage-heading {
+    position: relative;
+    z-index: 1;
     display: block;
-    margin-bottom: 6px;
-    font-family: var(--font-body);
+    grid-column: 2;
+    grid-row: 2;
+    margin: 0 0 18px clamp(0px, 3vw, 56px);
+  }
+
+  /* The zoomed body can run behind the heading (a hand, an arm). A soft
+     patch of background colour behind the text keeps it readable without
+     a visible box. */
+  .stage-heading::before {
+    content: '';
+    position: absolute;
+    inset: -14px -28px -10px -24px;
+    z-index: -1;
+    border-radius: 999px;
+    background: var(--bg);
+    opacity: 0.9;
+    filter: blur(14px);
+  }
+
+  .stage-heading-eyebrow {
+    margin: 0 0 6px;
     font-size: 13px;
     font-weight: 700;
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--accent);
+  }
+
+  .stage-heading-title {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: clamp(30px, 2.8vw, 40px);
+    font-weight: 600;
+    line-height: 1.1;
+    text-shadow:
+      0 0 2px var(--bg),
+      0 0 10px var(--bg);
   }
 }
 
@@ -1743,10 +1813,20 @@ html:has(.map-shell) body {
   }
 }
 
-/* The top of the sheet (the title row) is the part that can be dragged; touch-action keeps the browser from scrolling the page instead. */
+/* The top of the sheet (the title row) is the part that can be dragged; touch-action keeps the browser from scrolling the page instead.
+   It stays at the top while the list scrolls under it, so the × can close
+   the sheet at any moment (like "Continue with ..." at the bottom). The
+   negative margin lets its white cover the padding edge. */
 .list-dialog-grab {
   touch-action: none;
   cursor: grab;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin: -10px -20px 0;
+  padding: 10px 20px 0;
+  background: var(--surface);
+  box-shadow: 0 10px 12px -6px var(--surface);
 }
 
 /* No visible grabber: the sheet has one height, and Apple keeps the grabber
@@ -1810,6 +1890,11 @@ html:has(dialog[open]) {
 
   .list-dialog-body {
     padding: 22px 24px;
+  }
+
+  .list-dialog-grab {
+    margin: -22px -24px 0;
+    padding: 22px 24px 0;
   }
 }
 
@@ -1928,8 +2013,37 @@ html:has(dialog[open]) {
   cursor: pointer;
 }
 
-.exercise-item:hover {
-  border-color: var(--primary);
+/* Pointer devices: the card lifts a little and its arrow moves, so it
+   reads clearly as something to open. */
+@media (hover: hover) {
+  .exercise-item {
+    transition:
+      border-color 150ms ease,
+      box-shadow 150ms ease,
+      transform 150ms ease;
+  }
+
+  .exercise-item:hover {
+    border-color: var(--primary);
+    box-shadow: 0 8px 22px rgba(14, 107, 92, 0.14);
+    transform: translateY(-2px);
+  }
+
+  .exercise-chevron {
+    transition: transform 150ms ease;
+  }
+
+  .exercise-item:hover .exercise-chevron {
+    color: var(--primary);
+    transform: translateX(3px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .exercise-item:hover,
+  .exercise-item:hover .exercise-chevron {
+    transform: none;
+  }
 }
 
 .exercise-item[aria-current='true'] {
@@ -2298,24 +2412,24 @@ html:has(dialog[open]) {
     pointer-events: none;
   }
 
-  .map-main:has(.plan.has-detail) .stage-caption {
-    visibility: hidden;
-  }
-
   .map-main:has(.plan.has-detail) .panel {
     grid-column: 1 / -1;
     grid-row: 1;
   }
 
+  /* No backdrop-filter here: during a view transition the browser moves an
+     element's backdrop-filter onto its whole transition box, where it stays
+     at full strength while the card itself fades or slides away. The body
+     behind those boxes then looked blurred until the very end, and turned
+     sharp at once. The body is already blurred by its own filter. */
   .plan.has-detail .plan-list,
   .plan.has-detail .exercise-pane {
     background: rgb(255 255 255 / 0.94);
-    backdrop-filter: blur(8px);
   }
 
   /* On desktop the white card is the list itself, not the panel, so the
-     same card can slide to the left when a detail opens (view transition
-     "plan-list" below). */
+     list card can move on its own when a detail opens (view transitions
+     "plan-list-wide" and "plan-list-narrow" below). */
   .panel[data-step='plan'] {
     background: none;
     box-shadow: none;
@@ -2455,6 +2569,55 @@ html[data-transition='next']::view-transition-new(*) {
   animation-duration: 200ms;
 }
 
+/* Last question -> plan: the question card leaves upwards and fades, then
+   the plan card rises into place. Each has its own name, so the two cards
+   never stretch into each other's size. */
+html[data-transition='toPlan'] .panel[data-step='irritability'] {
+  view-transition-name: question-card;
+}
+
+html[data-transition='toPlan'] .panel[data-step='plan'] {
+  view-transition-name: plan-card;
+}
+
+html[data-transition='toPlan']::view-transition-old(question-card) {
+  animation: vt-card-out 300ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+html[data-transition='toPlan']::view-transition-new(plan-card) {
+  animation: vt-card-in 500ms cubic-bezier(0.2, 0.8, 0.2, 1) 220ms both;
+}
+
+html[data-transition='fromPlan'] .panel[data-step='plan'] {
+  view-transition-name: plan-card;
+}
+
+html[data-transition='fromPlan'] .panel[data-step='irritability'] {
+  view-transition-name: question-card;
+}
+
+html[data-transition='fromPlan']::view-transition-old(plan-card) {
+  animation: vt-card-down-out 300ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+html[data-transition='fromPlan']::view-transition-new(question-card) {
+  animation: vt-card-down-in 500ms cubic-bezier(0.2, 0.8, 0.2, 1) 220ms both;
+}
+
+@keyframes vt-card-out {
+  to {
+    opacity: 0;
+    transform: translateY(-24px) scale(0.98);
+  }
+}
+
+@keyframes vt-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+}
+
 @keyframes vt-in-right {
   from {
     opacity: 0;
@@ -2469,17 +2632,60 @@ html[data-transition='next']::view-transition-new(*) {
   }
 }
 
-@keyframes vt-content-out {
-  40%,
+/* The same blur as the body behind an open exercise (6px). */
+@keyframes vt-blur-in {
+  to {
+    filter: blur(6px);
+  }
+}
+
+@keyframes vt-blur-out {
+  from {
+    filter: blur(6px);
+  }
+}
+
+@keyframes vt-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes vt-fade-out {
   to {
     opacity: 0;
   }
 }
 
-@keyframes vt-content-in {
-  from,
-  40% {
+/* The wide plan list leaves toward (or comes back from) the left column,
+   about where the narrow list sits. */
+@keyframes vt-list-left-out {
+  to {
     opacity: 0;
+    transform: translateX(-80%);
+  }
+}
+
+@keyframes vt-list-left-in {
+  from {
+    opacity: 0;
+    transform: translateX(-80%);
+  }
+}
+
+/* Plan -> back to the last question: the plan card sinks and fades, the
+   question card comes down into place (the reverse of "toPlan"). */
+@keyframes vt-card-down-out {
+  to {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+}
+
+@keyframes vt-card-down-in {
+  from {
+    opacity: 0;
+    transform: translateY(-24px) scale(0.98);
   }
 }
 
@@ -2542,44 +2748,47 @@ html[data-transition='next']::view-transition-new(*) {
    column to the left one, and the detail card comes in from the right.
    Closing plays it backwards. */
 @media (min-width: 768px) {
-  .map-column {
+  /* Named only while the detail opens or closes. A named element is drawn
+     above the rest of the page during a transition, so on "next" the
+     blurred body would cover the list card for a moment. */
+  html[data-transition='open'] .map-column,
+  html[data-transition='close'] .map-column {
     view-transition-name: body-stage;
   }
 
   /* The list card is animated on its own only when it moves (open and
      close). Picking another exercise while a detail is open ("next") leaves
-     it out: it stays still, and only the detail cross-fades. Named on every
-     change, its content faded out and back in, and the whole screen seemed
-     to reload. */
-  html[data-transition='open'] .plan-list,
-  html[data-transition='close'] .plan-list {
-    view-transition-name: plan-list;
+     it out: it stays still, and only the detail cross-fades.
+
+     The wide list (no detail) and the narrow one (detail open) have two
+     different names, so the browser never stretches one card into the
+     other's size. Opening: the wide card slides left and fades while the
+     narrow one appears in the left column. Closing: the reverse, the wide
+     card slides back in from the left. */
+  html[data-transition='open'] .plan:not(.has-detail) .plan-list,
+  html[data-transition='close'] .plan:not(.has-detail) .plan-list {
+    view-transition-name: plan-list-wide;
   }
 
-  /* The list changes width as it moves: show its pictures at their real
-     size, cut to the moving card, instead of stretching the text. */
-  ::view-transition-old(plan-list),
-  ::view-transition-new(plan-list) {
-    height: 100%;
-    object-fit: none;
-    object-position: left top;
+  html[data-transition='open'] .plan.has-detail .plan-list,
+  html[data-transition='close'] .plan.has-detail .plan-list {
+    view-transition-name: plan-list-narrow;
   }
 
-  /* The card's white stays solid while its content swaps: the old content
-     fades out in the first part of the move, the new one fades in after,
-     so the two layouts never show on top of each other. */
-  ::view-transition-image-pair(plan-list) {
-    overflow: hidden;
-    border-radius: 20px;
-    background: var(--surface);
+  html[data-transition='open']::view-transition-old(plan-list-wide) {
+    animation: vt-list-left-out 420ms cubic-bezier(0.4, 0, 1, 1) both;
   }
 
-  ::view-transition-old(plan-list) {
-    animation-name: vt-content-out;
+  html[data-transition='open']::view-transition-new(plan-list-narrow) {
+    animation: vt-fade-in 360ms ease-out 200ms both;
   }
 
-  ::view-transition-new(plan-list) {
-    animation-name: vt-content-in;
+  html[data-transition='close']::view-transition-old(plan-list-narrow) {
+    animation: vt-fade-out 180ms ease-in both;
+  }
+
+  html[data-transition='close']::view-transition-new(plan-list-wide) {
+    animation: vt-list-left-in 520ms cubic-bezier(0.2, 0.8, 0.2, 1) 60ms both;
   }
 
   /* Opening and closing are slower on desktop than on a phone: the cards
@@ -2593,9 +2802,24 @@ html[data-transition='next']::view-transition-new(*) {
     animation-duration: 550ms;
   }
 
-  /* The body does not move: its sharp and blurred pictures simply
-     cross-fade (the default animation), so it blurs on open and comes
-     back sharp on close. */
+  /* The body does not move; only its blur changes. A cross-fade between
+     the sharp and the blurred picture showed both at once (a ghost, then a
+     jump), so only the sharp picture is used, and its blur is animated:
+     sharp to blurred on open, blurred to sharp on close. The blurred one is
+     hidden. */
+  html[data-transition='open']::view-transition-old(body-stage) {
+    animation: vt-blur-in 550ms cubic-bezier(0.3, 0.7, 0.2, 1) both;
+  }
+
+  html[data-transition='open']::view-transition-new(body-stage),
+  html[data-transition='close']::view-transition-old(body-stage) {
+    animation: none;
+    opacity: 0;
+  }
+
+  html[data-transition='close']::view-transition-new(body-stage) {
+    animation: vt-blur-out 550ms cubic-bezier(0.3, 0.7, 0.2, 1) both;
+  }
 
   html[data-transition='open']::view-transition-new(exercise-detail) {
     animation-name: vt-in-right;
