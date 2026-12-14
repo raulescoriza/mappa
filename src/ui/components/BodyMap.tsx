@@ -45,6 +45,7 @@ interface RegionProps {
   previewed: boolean
   onSelect: (shape: RegionShape) => void
   onHover: (shape: RegionShape | null) => void
+  onPassivePress?: (shape: RegionShape) => void
 }
 
 // A single interactive (or coming-soon) region: a transparent hit target that
@@ -60,6 +61,7 @@ function RegionGlyph({
   previewed,
   onSelect,
   onHover,
+  onPassivePress,
 }: RegionProps) {
   const { x, y, anchor } = labelPlacement(shape)
   const { cx, cy } = shape.center
@@ -95,7 +97,23 @@ function RegionGlyph({
         selected ? ' is-selected' : ''
       }${previewed ? ' is-preview' : ''}`}
     >
-      {interactive && <circle {...hitProps} />}
+      {interactive ? (
+        <circle {...hitProps} />
+      ) : (
+        onPassivePress !== undefined && (
+          // A picture-only body can still be clicked with the mouse (see
+          // onPictureClick). It is not a button: the keyboard and screen
+          // readers use "Start over" in the top bar instead.
+          <circle
+            className="region-hit is-passive"
+            data-spot={shape.label}
+            cx={cx}
+            cy={cy}
+            r={shape.hitR}
+            onClick={() => onPassivePress(shape)}
+          />
+        )
+      )}
       {enabled ? (
         <>
           <circle className="spot-glow" cx={cx} cy={cy} r={shape.hitR} />
@@ -129,6 +147,7 @@ export function BodyMap({
   onToggleView,
   onSelect,
   onClear,
+  onPictureClick,
 }: {
   view: BodyView
   selected: Spot | null
@@ -139,6 +158,10 @@ export function BodyMap({
   onToggleView: (view: BodyView) => void
   onSelect: (regionId: RegionId, side: RegionSide, label: string) => void
   onClear?: () => void
+  // Only when the map is not interactive (the steps after the map): a click
+  // on the picture, with the available region under the pointer, or null
+  // when the click missed every available region.
+  onPictureClick?: (spot: Spot | null) => void
 }) {
   const [hoveredId, setHoveredId] = useState<string | null>(null)
   // Which body pictures have finished loading. The spots wait for the
@@ -187,10 +210,14 @@ export function BodyMap({
     <div className="map">
       {/* A tap next to the body, outside any region, clears the pick. */}
       <div
-        className="map-stage"
+        className={`map-stage${
+          !interactive && onPictureClick !== undefined ? ' is-clickable' : ''
+        }`}
         onClick={(event) => {
           const target = event.target as Element
-          if (interactive && target.closest('.region-hit') === null) onClear?.()
+          if (target.closest('.region-hit') !== null) return
+          if (interactive) onClear?.()
+          else onPictureClick?.(null)
         }}
       >
         <div className="map-svg-wrap">
@@ -259,6 +286,19 @@ export function BodyMap({
                     }
                     onSelect={press}
                     onHover={(target) => setHoveredId(target?.id ?? null)}
+                    onPassivePress={
+                      onPictureClick === undefined
+                        ? undefined
+                        : (target) =>
+                            onPictureClick(
+                              isRegisteredRegion(target.regionId)
+                                ? {
+                                    regionId: target.regionId,
+                                    side: target.side,
+                                  }
+                                : null,
+                            )
+                    }
                   />
                 ))}
 
