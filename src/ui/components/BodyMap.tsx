@@ -27,11 +27,14 @@ function labelPlacement(shape: RegionShape): {
   anchor: 'start' | 'middle' | 'end'
 } {
   const { cx, cy } = shape.center
-  if (shape.side === 'center')
-    return { x: cx, y: cy - shape.hitR - 8, anchor: 'middle' }
-  if (shape.side === 'right')
-    return { x: cx - shape.hitR - 8, y: cy, anchor: 'end' }
-  return { x: cx + shape.hitR + 8, y: cy, anchor: 'start' }
+  const y = cy - shape.hitR - 6
+  if (shape.side === 'center') return { x: cx, y, anchor: 'middle' }
+  // Side spots: the name sits above the spot and runs toward the middle of
+  // the picture, never outward (on the back view the sides swap, so this
+  // goes by position, not by side). Outward, a wrist or elbow name ran past
+  // the picture, over the text next to it or off the screen.
+  if (cx < BODY_WIDTH / 2) return { x: cx - shape.hitR, y, anchor: 'start' }
+  return { x: cx + shape.hitR, y, anchor: 'end' }
 }
 
 interface RegionProps {
