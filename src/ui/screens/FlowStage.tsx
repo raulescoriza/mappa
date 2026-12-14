@@ -185,6 +185,11 @@ export function FlowStage({
 
           {focus !== null && (
             <p className="stage-caption">
+              {/* Desktop only (ui.css): a small line over the region name
+                  during the questions. The plan has its own eyebrow. */}
+              {state.step !== 'plan' && (
+                <span className="stage-caption-eyebrow">Your assessment</span>
+              )}
               {shapeFor(focus.regionId, focus.side)?.label}
             </p>
           )}

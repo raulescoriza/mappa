@@ -144,6 +144,8 @@ export function PlanScreen({
           painGuide={painGuide(region.checkInThresholds)}
           stopLine={region.exerciseStopLine}
           next={next}
+          position={openIndex + 1}
+          total={exercises.length}
           onNext={() => {
             if (next !== undefined) openExercise(next.id)
           }}

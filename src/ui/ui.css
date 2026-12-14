@@ -731,6 +731,34 @@ html:has(.map-shell) body {
   text-align: center;
 }
 
+.stage-caption-eyebrow {
+  display: none;
+}
+
+/* >= 768px the region name is the page heading of the questions: large,
+   on the left, in line with the logo, with a small orange line above. */
+@media (min-width: 768px) {
+  .stage-caption {
+    position: relative;
+    z-index: 2;
+    margin: 6px 0 0;
+    font-size: clamp(30px, 2.8vw, 40px);
+    line-height: 1.1;
+    text-align: left;
+  }
+
+  .stage-caption-eyebrow {
+    display: block;
+    margin-bottom: 6px;
+    font-family: var(--font-body);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+}
+
 /* Read by screen readers only. */
 .visually-hidden {
   position: absolute;
@@ -858,8 +886,14 @@ html:has(.map-shell) body {
   fill-opacity: 0.9;
 }
 
-/* Keyboard focus also gets a clear outline ring around the spot. */
-.map-region:focus-within .region-hit {
+/* A click or a tap shows the orange spot and nothing else: no browser focus
+   box, no ring. Keyboard focus (focus-visible) still gets a dark ring around
+   the spot, so a keyboard user always sees where they are. */
+.map-region .region-hit {
+  outline: none;
+}
+
+.map-region .region-hit:focus-visible {
   stroke: var(--ink);
   stroke-width: 2;
 }
@@ -1385,14 +1419,25 @@ html:has(.map-shell) body {
   .panel[data-state='step'] {
     align-self: center;
     justify-self: start;
-    width: 100%;
+    /* A little off the body, but not fully centred in its column. The
+       width leaves room for that margin, so the card never runs into the
+       right edge of the screen. */
+    --card-offset: clamp(0px, 3vw, 56px);
+    width: calc(100% - var(--card-offset));
     max-width: 720px;
-    /* A little off the body, but not fully centred in its column. */
-    margin-left: clamp(0px, 3vw, 56px);
+    margin-left: var(--card-offset);
     max-height: 100%;
     padding: 28px 32px;
     border: 0;
     box-shadow: 0 12px 40px rgba(20, 32, 28, 0.1);
+  }
+
+  /* A tablet held upright: the card needs more of the narrow width than
+     the body, which is zoomed in anyway. */
+  @media (orientation: portrait) {
+    .map-main:has(.panel[data-state='step']) {
+      grid-template-columns: minmax(0, 37fr) minmax(320px, 63fr);
+    }
   }
 
   /* The question steps get a fixed height, so a centred card does not move
@@ -1471,9 +1516,8 @@ html:has(.map-shell) body {
   }
 }
 
-/* Phone: the answers are always on screen, without scrolling. The sheet
-   keeps its 58% height for most questions and grows (up to 88%) only when
-   a question and its details need more room. "Step n of 3" and the step's
+/* Phone: the answers are always on screen, without scrolling, and the
+   sheet has the same height for every question. "Step n of 3" and the step's
    title are left to the label above the question, the progress bar and
    screen readers, and the gaps and the answer buttons
    are a little tighter. If a very small screen still runs out of room, the
@@ -1483,9 +1527,12 @@ html:has(.map-shell) body {
   .panel[data-step='redFlags'],
   .panel[data-step='scope'],
   .panel[data-step='irritability'] {
-    height: auto;
-    min-height: 58vh;
-    min-height: 58dvh;
+    /* One height for every question, so nothing moves from one to the
+       next: what the longest question needs (about 47% of a phone, at
+       least 380px on short screens). If a very small screen still runs
+       out of room, the text scrolls above the pinned answers. */
+    height: clamp(380px, 47vh, 88vh);
+    height: clamp(380px, 47dvh, 88dvh);
     max-height: 88vh;
     max-height: 88dvh;
     gap: 12px;
@@ -2065,6 +2112,38 @@ html:has(dialog[open]) {
   display: none;
 }
 
+/* Desktop only (ExerciseDetailPane renders it from 768 px): a bar under the
+   scrolling detail, with where you are on the left and Next on the right,
+   where a "next page" button is expected. */
+.exercise-pane-foot {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 32px;
+  border-top: 1px solid var(--line);
+}
+
+.exercise-count {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.exercise-pane-foot .exercise-next {
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--surface);
+}
+
+.exercise-pane-foot .exercise-next:hover {
+  text-decoration: none;
+  filter: brightness(1.1);
+}
+
 .exercise-title {
   margin: 0;
   font-family: var(--font-heading);
@@ -2207,12 +2286,31 @@ html:has(dialog[open]) {
     display: block;
   }
 
-  .map-main:has(.plan.has-detail) {
-    grid-template-columns: minmax(0, 1fr);
+  /* With a detail open, the body stays where it was, blurred, as the
+     background of the two cards: the panel spans both columns, on top of
+     it. The cards are almost opaque: the body only needs to be there, in
+     the same place, for when the detail closes. Closing the detail brings
+     it back sharp (view transition "body-stage" below). */
+  .map-main:has(.plan.has-detail) .map-column {
+    grid-column: 1;
+    grid-row: 1;
+    filter: blur(6px);
+    pointer-events: none;
   }
 
-  .map-main:has(.plan.has-detail) .map-column {
-    display: none;
+  .map-main:has(.plan.has-detail) .stage-caption {
+    visibility: hidden;
+  }
+
+  .map-main:has(.plan.has-detail) .panel {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+
+  .plan.has-detail .plan-list,
+  .plan.has-detail .exercise-pane {
+    background: rgb(255 255 255 / 0.94);
+    backdrop-filter: blur(8px);
   }
 
   /* On desktop the white card is the list itself, not the panel, so the
@@ -2254,6 +2352,18 @@ html:has(dialog[open]) {
 
   .plan.has-detail .exercise-cue {
     display: none;
+  }
+
+  /* Tablets in landscape and small laptops: the list column is narrow, so
+     its cards drop the picture and keep the name on one or two lines. */
+  @media (max-width: 1279.98px) {
+    .plan.has-detail {
+      grid-template-columns: minmax(240px, 0.8fr) minmax(0, 1.85fr);
+    }
+
+    .plan.has-detail .exercise-media.is-thumb {
+      display: none;
+    }
   }
 
   .exercise-pane {
@@ -2345,31 +2455,17 @@ html[data-transition='next']::view-transition-new(*) {
   animation-duration: 200ms;
 }
 
-@keyframes vt-out-left {
-  to {
-    opacity: 0;
-    transform: translateX(-40px);
-  }
-}
-
-@keyframes vt-in-left {
-  from {
-    opacity: 0;
-    transform: translateX(-40px);
-  }
-}
-
 @keyframes vt-in-right {
   from {
     opacity: 0;
-    transform: translateX(48px);
+    transform: translateX(140px);
   }
 }
 
 @keyframes vt-out-right {
   to {
     opacity: 0;
-    transform: translateX(48px);
+    transform: translateX(140px);
   }
 }
 
@@ -2442,15 +2538,21 @@ html[data-transition='next']::view-transition-new(*) {
   }
 }
 
-/* Desktop: the body fades out to the left, the list card slides from the
-   right column to the left one, and the detail card comes in from the
-   right. Closing plays it backwards. */
+/* Desktop: the body blurs where it is, the list card slides from the right
+   column to the left one, and the detail card comes in from the right.
+   Closing plays it backwards. */
 @media (min-width: 768px) {
   .map-column {
     view-transition-name: body-stage;
   }
 
-  .plan-list {
+  /* The list card is animated on its own only when it moves (open and
+     close). Picking another exercise while a detail is open ("next") leaves
+     it out: it stays still, and only the detail cross-fades. Named on every
+     change, its content faded out and back in, and the whole screen seemed
+     to reload. */
+  html[data-transition='open'] .plan-list,
+  html[data-transition='close'] .plan-list {
     view-transition-name: plan-list;
   }
 
@@ -2480,24 +2582,30 @@ html[data-transition='next']::view-transition-new(*) {
     animation-name: vt-content-in;
   }
 
-  html[data-transition='open']::view-transition-old(body-stage) {
-    animation-name: vt-out-left;
-    animation-fill-mode: both;
+  /* Opening and closing are slower on desktop than on a phone: the cards
+     travel further, and the move should be easy to follow. */
+  html[data-transition='open']::view-transition-group(*),
+  html[data-transition='open']::view-transition-old(*),
+  html[data-transition='open']::view-transition-new(*),
+  html[data-transition='close']::view-transition-group(*),
+  html[data-transition='close']::view-transition-old(*),
+  html[data-transition='close']::view-transition-new(*) {
+    animation-duration: 550ms;
   }
 
-  html[data-transition='close']::view-transition-new(body-stage) {
-    animation-name: vt-in-left;
-  }
+  /* The body does not move: its sharp and blurred pictures simply
+     cross-fade (the default animation), so it blurs on open and comes
+     back sharp on close. */
 
   html[data-transition='open']::view-transition-new(exercise-detail) {
     animation-name: vt-in-right;
-    animation-delay: 120ms;
+    animation-delay: 180ms;
     animation-fill-mode: both;
   }
 
   html[data-transition='close']::view-transition-old(exercise-detail) {
     animation-name: vt-out-right;
-    animation-duration: 250ms;
+    animation-duration: 380ms;
     animation-fill-mode: both;
   }
 }

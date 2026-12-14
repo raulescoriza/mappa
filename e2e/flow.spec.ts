@@ -59,7 +59,10 @@ test('shoulder: an exercise opens its detail, then the next one', async ({
     await expect(page.getByRole('tab', { name: 'Harder' })).toBeFocused()
     await expect(page.getByText('Use a lighter band.')).toHaveCount(0)
   } else {
-    await expect(page.locator('svg.body-map')).toBeHidden()
+    // Desktop: the body stays behind the two cards, blurred.
+    await expect(page.locator('.map-column')).toHaveCSS('filter', 'blur(6px)')
+    // Desktop: where you are, in the bar with Next at the bottom right.
+    await expect(page.getByText('1 of 3', { exact: true })).toBeVisible()
   }
   await expect(page.getByText('Use a stronger band.')).toBeVisible()
 
