@@ -701,6 +701,34 @@ html:has(.map-shell) body {
     position: relative;
     z-index: 1;
   }
+
+  /* Where the zoomed body is cut at the top and bottom of its column, it
+     fades into the background instead of ending on a hard line. The two
+     strips run past the column sideways, like the body itself, and sit
+     under the card and the heading (z-index 1). */
+  .map-column:has(.body-map.is-zoomed) {
+    position: relative;
+  }
+
+  .map-column:has(.body-map.is-zoomed)::before,
+  .map-column:has(.body-map.is-zoomed)::after {
+    content: '';
+    position: absolute;
+    left: -100vw;
+    right: -100vw;
+    height: 72px;
+    pointer-events: none;
+  }
+
+  .map-column:has(.body-map.is-zoomed)::before {
+    top: 0;
+    background: linear-gradient(var(--bg), rgb(245 243 238 / 0));
+  }
+
+  .map-column:has(.body-map.is-zoomed)::after {
+    bottom: 0;
+    background: linear-gradient(rgb(245 243 238 / 0), var(--bg));
+  }
 }
 
 .body-map.is-zoomed .map-zoom {
