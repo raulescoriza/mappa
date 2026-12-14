@@ -756,7 +756,10 @@ html:has(.map-shell) body {
     align-self: start;
   }
 
+  /* Above the zoomed body, which may run past its column into this one. */
   .stage-heading {
+    position: relative;
+    z-index: 1;
     display: block;
     grid-column: 2;
     grid-row: 2;
@@ -2376,8 +2379,8 @@ html:has(dialog[open]) {
   }
 
   /* On desktop the white card is the list itself, not the panel, so the
-     same card can slide to the left when a detail opens (view transition
-     "plan-list" below). */
+     list card can move on its own when a detail opens (view transitions
+     "plan-list-wide" and "plan-list-narrow" below). */
   .panel[data-step='plan'] {
     background: none;
     box-shadow: none;
@@ -2536,6 +2539,22 @@ html[data-transition='toPlan']::view-transition-new(plan-card) {
   animation: vt-card-in 500ms cubic-bezier(0.2, 0.8, 0.2, 1) 220ms both;
 }
 
+html[data-transition='fromPlan'] .panel[data-step='plan'] {
+  view-transition-name: plan-card;
+}
+
+html[data-transition='fromPlan'] .panel[data-step='irritability'] {
+  view-transition-name: question-card;
+}
+
+html[data-transition='fromPlan']::view-transition-old(plan-card) {
+  animation: vt-card-down-out 300ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+html[data-transition='fromPlan']::view-transition-new(question-card) {
+  animation: vt-card-down-in 500ms cubic-bezier(0.2, 0.8, 0.2, 1) 220ms both;
+}
+
 @keyframes vt-card-out {
   to {
     opacity: 0;
@@ -2564,17 +2583,47 @@ html[data-transition='toPlan']::view-transition-new(plan-card) {
   }
 }
 
-@keyframes vt-content-out {
-  40%,
+@keyframes vt-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes vt-fade-out {
   to {
     opacity: 0;
   }
 }
 
-@keyframes vt-content-in {
-  from,
-  40% {
+/* The wide plan list leaves toward (or comes back from) the left column,
+   about where the narrow list sits. */
+@keyframes vt-list-left-out {
+  to {
     opacity: 0;
+    transform: translateX(-80%);
+  }
+}
+
+@keyframes vt-list-left-in {
+  from {
+    opacity: 0;
+    transform: translateX(-80%);
+  }
+}
+
+/* Plan -> back to the last question: the plan card sinks and fades, the
+   question card comes down into place (the reverse of "toPlan"). */
+@keyframes vt-card-down-out {
+  to {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+}
+
+@keyframes vt-card-down-in {
+  from {
+    opacity: 0;
+    transform: translateY(-24px) scale(0.98);
   }
 }
 
@@ -2647,38 +2696,37 @@ html[data-transition='toPlan']::view-transition-new(plan-card) {
 
   /* The list card is animated on its own only when it moves (open and
      close). Picking another exercise while a detail is open ("next") leaves
-     it out: it stays still, and only the detail cross-fades. Named on every
-     change, its content faded out and back in, and the whole screen seemed
-     to reload. */
-  html[data-transition='open'] .plan-list,
-  html[data-transition='close'] .plan-list {
-    view-transition-name: plan-list;
+     it out: it stays still, and only the detail cross-fades.
+
+     The wide list (no detail) and the narrow one (detail open) have two
+     different names, so the browser never stretches one card into the
+     other's size. Opening: the wide card slides left and fades while the
+     narrow one appears in the left column. Closing: the reverse, the wide
+     card slides back in from the left. */
+  html[data-transition='open'] .plan:not(.has-detail) .plan-list,
+  html[data-transition='close'] .plan:not(.has-detail) .plan-list {
+    view-transition-name: plan-list-wide;
   }
 
-  /* The list changes width as it moves: show its pictures at their real
-     size, cut to the moving card, instead of stretching the text. */
-  ::view-transition-old(plan-list),
-  ::view-transition-new(plan-list) {
-    height: 100%;
-    object-fit: none;
-    object-position: left top;
+  html[data-transition='open'] .plan.has-detail .plan-list,
+  html[data-transition='close'] .plan.has-detail .plan-list {
+    view-transition-name: plan-list-narrow;
   }
 
-  /* The card's white stays solid while its content swaps: the old content
-     fades out in the first part of the move, the new one fades in after,
-     so the two layouts never show on top of each other. */
-  ::view-transition-image-pair(plan-list) {
-    overflow: hidden;
-    border-radius: 20px;
-    background: var(--surface);
+  html[data-transition='open']::view-transition-old(plan-list-wide) {
+    animation: vt-list-left-out 420ms cubic-bezier(0.4, 0, 1, 1) both;
   }
 
-  ::view-transition-old(plan-list) {
-    animation-name: vt-content-out;
+  html[data-transition='open']::view-transition-new(plan-list-narrow) {
+    animation: vt-fade-in 360ms ease-out 200ms both;
   }
 
-  ::view-transition-new(plan-list) {
-    animation-name: vt-content-in;
+  html[data-transition='close']::view-transition-old(plan-list-narrow) {
+    animation: vt-fade-out 180ms ease-in both;
+  }
+
+  html[data-transition='close']::view-transition-new(plan-list-wide) {
+    animation: vt-list-left-in 520ms cubic-bezier(0.2, 0.8, 0.2, 1) 60ms both;
   }
 
   /* Opening and closing are slower on desktop than on a phone: the cards
