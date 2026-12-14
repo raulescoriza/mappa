@@ -2417,10 +2417,14 @@ html:has(dialog[open]) {
     grid-row: 1;
   }
 
+  /* No backdrop-filter here: during a view transition the browser moves an
+     element's backdrop-filter onto its whole transition box, where it stays
+     at full strength while the card itself fades or slides away. The body
+     behind those boxes then looked blurred until the very end, and turned
+     sharp at once. The body is already blurred by its own filter. */
   .plan.has-detail .plan-list,
   .plan.has-detail .exercise-pane {
     background: rgb(255 255 255 / 0.94);
-    backdrop-filter: blur(8px);
   }
 
   /* On desktop the white card is the list itself, not the panel, so the
@@ -2628,6 +2632,19 @@ html[data-transition='fromPlan']::view-transition-new(question-card) {
   }
 }
 
+/* The same blur as the body behind an open exercise (6px). */
+@keyframes vt-blur-in {
+  to {
+    filter: blur(6px);
+  }
+}
+
+@keyframes vt-blur-out {
+  from {
+    filter: blur(6px);
+  }
+}
+
 @keyframes vt-fade-in {
   from {
     opacity: 0;
@@ -2785,9 +2802,24 @@ html[data-transition='fromPlan']::view-transition-new(question-card) {
     animation-duration: 550ms;
   }
 
-  /* The body does not move: its sharp and blurred pictures simply
-     cross-fade (the default animation), so it blurs on open and comes
-     back sharp on close. */
+  /* The body does not move; only its blur changes. A cross-fade between
+     the sharp and the blurred picture showed both at once (a ghost, then a
+     jump), so only the sharp picture is used, and its blur is animated:
+     sharp to blurred on open, blurred to sharp on close. The blurred one is
+     hidden. */
+  html[data-transition='open']::view-transition-old(body-stage) {
+    animation: vt-blur-in 550ms cubic-bezier(0.3, 0.7, 0.2, 1) both;
+  }
+
+  html[data-transition='open']::view-transition-new(body-stage),
+  html[data-transition='close']::view-transition-old(body-stage) {
+    animation: none;
+    opacity: 0;
+  }
+
+  html[data-transition='close']::view-transition-new(body-stage) {
+    animation: vt-blur-out 550ms cubic-bezier(0.3, 0.7, 0.2, 1) both;
+  }
 
   html[data-transition='open']::view-transition-new(exercise-detail) {
     animation-name: vt-in-right;
