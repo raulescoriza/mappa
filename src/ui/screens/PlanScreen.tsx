@@ -16,7 +16,7 @@ type Dispatch = (event: FlowEvent) => void
 // region list on the body map: it changes nothing in the flow, so it stays out
 // of the reducer.
 //
-// Layout (ui.css): on a phone the detail is a full-screen page over the list.
+// Layout (styles/plan.css): on a phone the detail is a full-screen page over the list.
 // On desktop the list moves to the left, where the body was, and the detail
 // takes the right.
 export function PlanScreen({
@@ -47,7 +47,7 @@ export function PlanScreen({
   // the render, because on a phone the list is hidden while a detail is open.
   const returnTo = useRef<string | null>(null)
 
-  // Every change of the open exercise is animated (ui.css, "View
+  // Every change of the open exercise is animated (styles/transitions.css, "View
   // transitions"): opening and closing move the cards, Next cross-fades.
   function openExercise(id: string) {
     withViewTransition(openId === null ? 'open' : 'next', () => setOpenId(id))
@@ -102,7 +102,7 @@ export function PlanScreen({
             eyebrow={`Your plan · ${regionLabel}`}
             tone="decision"
             // Back to the last question: the reverse of the move into the
-            // plan (ui.css, "fromPlan").
+            // plan (styles/transitions.css, "fromPlan").
             onBack={() =>
               withViewTransition('fromPlan', () => dispatch({ type: 'BACK' }))
             }

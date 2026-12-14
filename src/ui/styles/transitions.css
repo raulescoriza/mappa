@@ -1,0 +1,287 @@
+/* View transitions: which elements animate on their own, and how, for
+   each change (open, close, next, toPlan, fromPlan). */
+
+/* View transitions -----------------------------------------------------------
+   viewTransition.ts sets html[data-transition] to open, close or next while
+   the browser animates between the old and the new screen. Each named element
+   below is animated on its own; everything else cross-fades. */
+.exercise-pane {
+  view-transition-name: exercise-detail;
+}
+
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: 350ms;
+  animation-timing-function: cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+html[data-transition='next']::view-transition-old(*),
+html[data-transition='next']::view-transition-new(*) {
+  animation-duration: 200ms;
+}
+
+/* Last question -> plan: the question card leaves upwards and fades, then
+   the plan card rises into place. Each has its own name, so the two cards
+   never stretch into each other's size. */
+html[data-transition='toPlan'] .panel[data-step='irritability'] {
+  view-transition-name: question-card;
+}
+
+html[data-transition='toPlan'] .panel[data-step='plan'] {
+  view-transition-name: plan-card;
+}
+
+html[data-transition='toPlan']::view-transition-old(question-card) {
+  animation: vt-card-out 300ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+html[data-transition='toPlan']::view-transition-new(plan-card) {
+  animation: vt-card-in 500ms cubic-bezier(0.2, 0.8, 0.2, 1) 220ms both;
+}
+
+html[data-transition='fromPlan'] .panel[data-step='plan'] {
+  view-transition-name: plan-card;
+}
+
+html[data-transition='fromPlan'] .panel[data-step='irritability'] {
+  view-transition-name: question-card;
+}
+
+html[data-transition='fromPlan']::view-transition-old(plan-card) {
+  animation: vt-card-down-out 300ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+html[data-transition='fromPlan']::view-transition-new(question-card) {
+  animation: vt-card-down-in 500ms cubic-bezier(0.2, 0.8, 0.2, 1) 220ms both;
+}
+
+@keyframes vt-card-out {
+  to {
+    opacity: 0;
+    transform: translateY(-24px) scale(0.98);
+  }
+}
+
+@keyframes vt-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+}
+
+@keyframes vt-in-right {
+  from {
+    opacity: 0;
+    transform: translateX(140px);
+  }
+}
+
+@keyframes vt-out-right {
+  to {
+    opacity: 0;
+    transform: translateX(140px);
+  }
+}
+
+/* The same blur as the body behind an open exercise (6px). */
+@keyframes vt-blur-in {
+  to {
+    filter: blur(6px);
+  }
+}
+
+@keyframes vt-blur-out {
+  from {
+    filter: blur(6px);
+  }
+}
+
+@keyframes vt-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes vt-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+/* The wide plan list leaves toward (or comes back from) the left column,
+   about where the narrow list sits. */
+@keyframes vt-list-left-out {
+  to {
+    opacity: 0;
+    transform: translateX(-80%);
+  }
+}
+
+@keyframes vt-list-left-in {
+  from {
+    opacity: 0;
+    transform: translateX(-80%);
+  }
+}
+
+/* Plan -> back to the last question: the plan card sinks and fades, the
+   question card comes down into place (the reverse of "toPlan"). */
+@keyframes vt-card-down-out {
+  to {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+}
+
+@keyframes vt-card-down-in {
+  from {
+    opacity: 0;
+    transform: translateY(-24px) scale(0.98);
+  }
+}
+
+@keyframes vt-push-in {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes vt-push-out {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes vt-under-out {
+  to {
+    opacity: 0.6;
+    transform: translateX(-25%);
+  }
+}
+
+@keyframes vt-under-in {
+  from {
+    opacity: 0.6;
+    transform: translateX(-25%);
+  }
+}
+
+/* Phone: a "push", as in iOS and Android. The detail page slides in from the
+   right while the plan underneath moves a little to the left; going back
+   does the reverse. */
+@media (max-width: 767.98px) {
+  html[data-transition='open']::view-transition-old(root) {
+    animation-name: vt-under-out;
+    animation-fill-mode: both;
+  }
+
+  html[data-transition='open']::view-transition-new(root),
+  html[data-transition='close']::view-transition-old(root) {
+    animation: none;
+    opacity: 0;
+  }
+
+  html[data-transition='close']::view-transition-new(root) {
+    animation-name: vt-under-in;
+  }
+
+  html[data-transition='open']::view-transition-new(exercise-detail) {
+    animation-name: vt-push-in;
+  }
+
+  html[data-transition='close']::view-transition-old(exercise-detail) {
+    animation-name: vt-push-out;
+    animation-fill-mode: both;
+  }
+}
+
+/* Desktop: the body blurs where it is, the list card slides from the right
+   column to the left one, and the detail card comes in from the right.
+   Closing plays it backwards. */
+@media (min-width: 768px) {
+  /* Named only while the detail opens or closes. A named element is drawn
+     above the rest of the page during a transition, so on "next" the
+     blurred body would cover the list card for a moment. */
+  html[data-transition='open'] .map-column,
+  html[data-transition='close'] .map-column {
+    view-transition-name: body-stage;
+  }
+
+  /* The list card is animated on its own only when it moves (open and
+     close). Picking another exercise while a detail is open ("next") leaves
+     it out: it stays still, and only the detail cross-fades.
+
+     The wide list (no detail) and the narrow one (detail open) have two
+     different names, so the browser never stretches one card into the
+     other's size. Opening: the wide card slides left and fades while the
+     narrow one appears in the left column. Closing: the reverse, the wide
+     card slides back in from the left. */
+  html[data-transition='open'] .plan:not(.has-detail) .plan-list,
+  html[data-transition='close'] .plan:not(.has-detail) .plan-list {
+    view-transition-name: plan-list-wide;
+  }
+
+  html[data-transition='open'] .plan.has-detail .plan-list,
+  html[data-transition='close'] .plan.has-detail .plan-list {
+    view-transition-name: plan-list-narrow;
+  }
+
+  html[data-transition='open']::view-transition-old(plan-list-wide) {
+    animation: vt-list-left-out 420ms cubic-bezier(0.4, 0, 1, 1) both;
+  }
+
+  html[data-transition='open']::view-transition-new(plan-list-narrow) {
+    animation: vt-fade-in 360ms ease-out 200ms both;
+  }
+
+  html[data-transition='close']::view-transition-old(plan-list-narrow) {
+    animation: vt-fade-out 180ms ease-in both;
+  }
+
+  html[data-transition='close']::view-transition-new(plan-list-wide) {
+    animation: vt-list-left-in 520ms cubic-bezier(0.2, 0.8, 0.2, 1) 60ms both;
+  }
+
+  /* Opening and closing are slower on desktop than on a phone: the cards
+     travel further, and the move should be easy to follow. */
+  html[data-transition='open']::view-transition-group(*),
+  html[data-transition='open']::view-transition-old(*),
+  html[data-transition='open']::view-transition-new(*),
+  html[data-transition='close']::view-transition-group(*),
+  html[data-transition='close']::view-transition-old(*),
+  html[data-transition='close']::view-transition-new(*) {
+    animation-duration: 550ms;
+  }
+
+  /* The body does not move; only its blur changes. A cross-fade between
+     the sharp and the blurred picture showed both at once (a ghost, then a
+     jump), so only the sharp picture is used, and its blur is animated:
+     sharp to blurred on open, blurred to sharp on close. The blurred one is
+     hidden. */
+  html[data-transition='open']::view-transition-old(body-stage) {
+    animation: vt-blur-in 550ms cubic-bezier(0.3, 0.7, 0.2, 1) both;
+  }
+
+  html[data-transition='open']::view-transition-new(body-stage),
+  html[data-transition='close']::view-transition-old(body-stage) {
+    animation: none;
+    opacity: 0;
+  }
+
+  html[data-transition='close']::view-transition-new(body-stage) {
+    animation: vt-blur-out 550ms cubic-bezier(0.3, 0.7, 0.2, 1) both;
+  }
+
+  html[data-transition='open']::view-transition-new(exercise-detail) {
+    animation-name: vt-in-right;
+    animation-delay: 180ms;
+    animation-fill-mode: both;
+  }
+
+  html[data-transition='close']::view-transition-old(exercise-detail) {
+    animation-name: vt-out-right;
+    animation-duration: 380ms;
+    animation-fill-mode: both;
+  }
+}

@@ -1,0 +1,137 @@
+/* The entry screen and the "About Mappa" dialog. */
+
+/* Entry screen ------------------------------------------------------------
+   One floating card over a softly blurred body: the notice and the start
+   button. The rest is in the "About Mappa" sheet behind the (i) button. */
+.entry-stage {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: 72px 20px 32px;
+  overflow: hidden;
+}
+
+/* Blurred, but still readable as a body: a hint of the next screen. */
+.entry-backdrop {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.entry-backdrop img {
+  height: 92%;
+  margin-top: 6%;
+  filter: blur(4px);
+  opacity: 0.75;
+}
+
+.entry-top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 24px;
+}
+
+.entry-brand {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: 22px;
+  letter-spacing: -0.01em;
+}
+
+.entry-info {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.75);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.entry-info:hover {
+  background: var(--surface);
+}
+
+.entry-card {
+  position: relative;
+  display: grid;
+  gap: 12px;
+  width: 100%;
+  max-width: 420px;
+  padding: 24px 22px 20px;
+  border-radius: 24px;
+  background: var(--surface);
+  box-shadow: 0 24px 60px rgba(20, 32, 28, 0.18);
+  animation: panel-fade-in 260ms ease-out;
+}
+
+/* After the .entry-card rule on purpose: with equal selectors, the later
+   rule wins, so this one must come second to switch the fade-in off. */
+@media (prefers-reduced-motion: reduce) {
+  .entry-card {
+    animation: none;
+  }
+}
+
+.entry-shield {
+  color: var(--accent);
+}
+
+.entry-title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.entry-notice {
+  margin: 0 0 6px;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.list-dialog.about-dialog {
+  max-height: 85vh;
+  max-height: 85dvh;
+}
+
+.about-body {
+  display: grid;
+  gap: 12px;
+}
+
+.about-lede {
+  margin: 0;
+}
+
+.entry-available {
+  margin: 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.about-link {
+  justify-self: start;
+  padding: 6px 0;
+  color: var(--primary);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.about-link:hover {
+  text-decoration: underline;
+}

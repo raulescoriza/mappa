@@ -1,11 +1,11 @@
 import { flushSync } from 'react-dom'
 
-/** Which change is animating. ui.css picks the animation by this name. */
+/** Which change is animating. styles/transitions.css picks the animation by this name. */
 export type TransitionKind = 'open' | 'close' | 'next' | 'toPlan' | 'fromPlan'
 
 // Runs a state change as a view transition: the browser takes a picture of
 // the page before and after the change and animates between them, using the
-// view-transition names and animations in ui.css.
+// view-transition names and animations in styles/transitions.css.
 //
 // `flushSync` makes React apply the change at once, inside the browser's
 // callback, so the "after" picture is the new screen. Where the browser has

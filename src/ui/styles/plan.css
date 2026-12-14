@@ -1,0 +1,608 @@
+/* The plan: message, exercise list, exercise detail and their layouts. */
+
+/* Plan screen */
+.plan-message {
+  margin: 0;
+  padding: 16px 18px;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+.plan-message.tone-primary {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+}
+
+.plan-message.tone-accent {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.plan-message.tone-neutral {
+  background: var(--bg);
+  color: var(--muted);
+}
+
+/* Plan: exercise list and exercise detail ----------------------------------
+   One list of exercises. Tapping one opens its detail: on a phone a
+   full-screen page over the plan, on desktop a second card that takes the
+   body's place, with the list moved to the left. */
+.plan {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.plan-list {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.plan-list-scroll {
+  flex: 1;
+}
+
+.exercise-items {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* One exercise in the list: the whole card is the button. */
+.exercise-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 10px 14px 10px 10px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Pointer devices: the card lifts a little and its arrow moves, so it
+   reads clearly as something to open. */
+@media (hover: hover) {
+  .exercise-item {
+    transition:
+      border-color 150ms ease,
+      box-shadow 150ms ease,
+      transform 150ms ease;
+  }
+
+  .exercise-item:hover {
+    border-color: var(--primary);
+    box-shadow: 0 8px 22px rgba(14, 107, 92, 0.14);
+    transform: translateY(-2px);
+  }
+
+  .exercise-chevron {
+    transition: transform 150ms ease;
+  }
+
+  .exercise-item:hover .exercise-chevron {
+    color: var(--primary);
+    transform: translateX(3px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .exercise-item:hover,
+  .exercise-item:hover .exercise-chevron {
+    transform: none;
+  }
+}
+
+.exercise-item[aria-current='true'] {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.exercise-item-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+}
+
+.exercise-name {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.exercise-dosage {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--primary);
+}
+
+/* Phone: no cue in the list; the detail page has the text. */
+.exercise-cue {
+  display: none;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.exercise-chevron {
+  flex: none;
+  font-size: 22px;
+  line-height: 1;
+  color: var(--primary);
+}
+
+/* The 16:9 video placeholder, as a thumbnail in the list or large in the
+   detail. Later: the poster frame of the exercise's avatar video. */
+.exercise-media {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 9;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #e4f0ec, #c9e2da);
+  overflow: hidden;
+}
+
+.exercise-media.is-thumb {
+  flex: none;
+  width: 104px;
+  border-radius: 10px;
+}
+
+.exercise-media.is-large {
+  width: 100%;
+  border-radius: 16px;
+}
+
+.exercise-figure {
+  position: absolute;
+  bottom: 0;
+  height: 82%;
+  fill: #9fc8bb;
+}
+
+.exercise-poster {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.exercise-play {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--primary);
+  box-shadow: 0 2px 8px rgba(20, 32, 28, 0.12);
+}
+
+.exercise-play svg {
+  width: 11px;
+  height: 11px;
+  margin-left: 2px;
+}
+
+.exercise-media.is-large .exercise-play {
+  width: 52px;
+  height: 52px;
+}
+
+.exercise-media.is-large .exercise-play svg {
+  width: 16px;
+  height: 16px;
+}
+
+.exercise-media-tag {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.85);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+/* The detail. Phone: a full-screen page over the stage and the plan sheet.
+   The list stays mounted underneath, so going back keeps its scroll. */
+.exercise-pane {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+}
+
+.exercise-pane-scroll {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 16px 20px 24px;
+}
+
+.exercise-pane-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+.exercise-next {
+  padding: 6px 0;
+  border: 0;
+  background: none;
+  color: var(--primary);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.exercise-next:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.exercise-close {
+  padding: 6px 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.exercise-close:hover {
+  color: var(--ink);
+}
+
+.exercise-close .on-wide {
+  display: none;
+}
+
+/* Desktop only (ExerciseDetailPane renders it from 768 px): a bar under the
+   scrolling detail, with where you are on the left and Next on the right,
+   where a "next page" button is expected. */
+.exercise-pane-foot {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 32px;
+  border-top: 1px solid var(--line);
+}
+
+.exercise-count {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.exercise-pane-foot .exercise-next {
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--surface);
+}
+
+.exercise-pane-foot .exercise-next:hover {
+  text-decoration: none;
+  filter: brightness(1.1);
+}
+
+.exercise-title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.exercise-title:focus {
+  outline: none;
+}
+
+.exercise-pane-dosage {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.exercise-subhead {
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.exercise-list {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.exercise-pain {
+  margin: 0 0 10px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+/* Phone: Easier | Harder as a two-part switch. */
+.exercise-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  margin-bottom: 10px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--bg);
+}
+
+.exercise-tab {
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.exercise-tab[aria-selected='true'] {
+  background: var(--surface);
+  color: var(--primary);
+  box-shadow: 0 1px 4px rgba(20, 32, 28, 0.1);
+}
+
+/* Desktop: Easier and Harder side by side. */
+.exercise-sides {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.exercise-side {
+  padding: 14px 18px;
+  border-radius: 14px;
+  background: var(--bg);
+}
+
+.exercise-side-title {
+  margin: 0 0 8px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.exercise-why {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+/* Safety line: neutral and calm, but never hidden. */
+.exercise-stop {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--bg);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.exercise-stop svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--accent);
+}
+
+/* Phone: while the detail page is open, what is under it is hidden from
+   screen readers and the keyboard too. visibility keeps the list's scroll
+   position for when the person comes back. */
+@media (max-width: 767.98px) {
+  .plan.has-detail .plan-list,
+  .map-shell:has(.plan.has-detail) .map-topbar,
+  .map-shell:has(.plan.has-detail) .map-column,
+  .map-shell:has(.plan.has-detail) .map-footer {
+    visibility: hidden;
+  }
+}
+
+/* >= 768px: list-detail. With a detail open, the body steps aside, the plan
+   list takes its column and the detail the rest, as two cards. */
+@media (min-width: 768px) {
+  .exercise-media.is-thumb {
+    width: 168px;
+  }
+
+  .exercise-cue {
+    display: block;
+  }
+
+  /* With a detail open, the body stays where it was, blurred, as the
+     background of the two cards: the panel spans both columns, on top of
+     it. The cards are almost opaque: the body only needs to be there, in
+     the same place, for when the detail closes. Closing the detail brings
+     it back sharp (view transition "body-stage" below). */
+  .map-main:has(.plan.has-detail) .map-column {
+    grid-column: 1;
+    grid-row: 1;
+    filter: blur(6px);
+    pointer-events: none;
+  }
+
+  .map-main:has(.plan.has-detail) .panel {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+
+  /* No backdrop-filter here: during a view transition the browser moves an
+     element's backdrop-filter onto its whole transition box, where it stays
+     at full strength while the card itself fades or slides away. The body
+     behind those boxes then looked blurred until the very end, and turned
+     sharp at once. The body is already blurred by its own filter. */
+  .plan.has-detail .plan-list,
+  .plan.has-detail .exercise-pane {
+    background: rgb(255 255 255 / 0.94);
+  }
+
+  /* On desktop the white card is the list itself, not the panel, so the
+     list card can move on its own when a detail opens (view transitions
+     "plan-list-wide" and "plan-list-narrow" below). */
+  .panel[data-step='plan'] {
+    background: none;
+    box-shadow: none;
+    overflow: visible;
+  }
+
+  .plan-list,
+  .exercise-pane {
+    border-radius: 20px;
+    background: var(--surface);
+    box-shadow: 0 12px 40px rgba(20, 32, 28, 0.1);
+    overflow: hidden;
+  }
+
+  /* With a detail open, the panel holds two cards, each scrolling on its
+     own. */
+  .panel[data-step='plan']:has(.plan.has-detail) {
+    align-self: stretch;
+    max-width: none;
+    margin: 0;
+  }
+
+  .plan.has-detail {
+    display: grid;
+    grid-template-columns: minmax(300px, 1fr) minmax(0, 1.85fr);
+    grid-template-rows: minmax(0, 1fr);
+    gap: clamp(24px, 3vw, 44px);
+    padding-bottom: 8px;
+  }
+
+  .plan.has-detail .exercise-media.is-thumb {
+    width: 104px;
+  }
+
+  .plan.has-detail .exercise-cue {
+    display: none;
+  }
+
+  /* Tablets in landscape and small laptops: the list column is narrow, so
+     its cards drop the picture and keep the name on one or two lines. */
+  @media (max-width: 1279.98px) {
+    .plan.has-detail {
+      grid-template-columns: minmax(240px, 0.8fr) minmax(0, 1.85fr);
+    }
+
+    .plan.has-detail .exercise-media.is-thumb {
+      display: none;
+    }
+  }
+
+  .exercise-pane {
+    position: static;
+    min-height: 0;
+  }
+
+  .exercise-pane-scroll {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    grid-template-areas:
+      'title top'
+      'dosage dosage'
+      'media how'
+      'adjust adjust'
+      'why why'
+      'stop stop';
+    align-content: start;
+    gap: 18px 28px;
+    padding: 28px 32px;
+  }
+
+  .exercise-pane-top {
+    grid-area: top;
+    justify-content: flex-end;
+    align-items: flex-start;
+  }
+
+  .exercise-close .on-phone {
+    display: none;
+  }
+
+  .exercise-close .on-wide {
+    display: inline;
+  }
+
+  .exercise-title {
+    grid-area: title;
+    font-size: 30px;
+  }
+
+  .exercise-pane-dosage {
+    grid-area: dosage;
+    justify-self: start;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: var(--primary-soft);
+    font-size: 15px;
+  }
+
+  .exercise-pane-media {
+    grid-area: media;
+  }
+
+  .exercise-how {
+    grid-area: how;
+  }
+
+  .exercise-adjust {
+    grid-area: adjust;
+  }
+
+  .exercise-why {
+    grid-area: why;
+  }
+
+  .exercise-stop {
+    grid-area: stop;
+  }
+}

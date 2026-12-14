@@ -1,0 +1,295 @@
+/* The panel on the steps after the map: questions, progress, Back, and
+   the scrolling card body. */
+
+/* Step panel ---------------------------------------------------------------
+   Phone: a compact sheet. On the question steps the step title is a small
+   subtitle, so the question is the only large text.
+   >= 768px: a card next to the body (40 / 60 split) with a soft shadow and a
+   larger step title, centred vertically. On the question steps it has a
+   fixed height, so "Back" and the progress bar never move between
+   questions.
+   Answers are white outlined cards side by side at every width. */
+.panel[data-state='step'] .screen {
+  flex: none;
+}
+
+.panel[data-step='redFlags'] .screen-title,
+.panel[data-step='scope'] .screen-title,
+.panel[data-step='irritability'] .screen-title {
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--muted);
+}
+
+.panel[data-state='step'] .answer-card {
+  box-shadow: 0 1px 2px rgba(20, 32, 28, 0.06);
+}
+
+@media (min-width: 768px) {
+  .panel[data-state='step'] {
+    align-self: center;
+    justify-self: start;
+    /* A little off the body, but not fully centred in its column. The
+       width leaves room for that margin, so the card never runs into the
+       right edge of the screen. */
+    --card-offset: clamp(0px, 3vw, 56px);
+    width: calc(100% - var(--card-offset));
+    max-width: 720px;
+    margin-left: var(--card-offset);
+    max-height: 100%;
+    padding: 28px 32px;
+    border: 0;
+    box-shadow: 0 12px 40px rgba(20, 32, 28, 0.1);
+  }
+
+  /* A tablet held upright: the card needs more of the narrow width than
+     the body, which is zoomed in anyway. */
+  @media (orientation: portrait) {
+    .map-main:has(.panel[data-state='step']) {
+      grid-template-columns: minmax(0, 37fr) minmax(320px, 63fr);
+    }
+  }
+
+  /* The question steps get a fixed height, so a centred card does not move
+     when the next question is shorter or longer. */
+  .panel[data-step='redFlags'],
+  .panel[data-step='scope'],
+  .panel[data-step='irritability'] {
+    height: min(560px, 100%);
+  }
+
+  .panel[data-state='step'] .eyebrow {
+    font-size: 15px;
+  }
+
+  .panel[data-step='redFlags'] .screen-title,
+  .panel[data-step='scope'] .screen-title,
+  .panel[data-step='irritability'] .screen-title {
+    font-family: var(--font-heading);
+    font-size: 24px;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+}
+
+/* Progress bar: three parts, one per question step. */
+.progress-bar {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  flex: none;
+}
+
+.progress-part {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.progress-part-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--primary);
+  transition: width 300ms ease-out;
+}
+
+/* Phone, body map: once a region is picked, its sheet takes its place below
+   the body instead of covering it, so the whole body stays visible and can
+   still be tapped. The body shrinks to fit the space above. */
+@media (max-width: 767.98px) {
+  .panel[data-state='selected'] {
+    position: static;
+    margin: 0 -24px;
+    max-height: none;
+    overflow: visible;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .progress-part-fill {
+    transition: none;
+  }
+}
+
+/* Question steps: fixed zones ---------------------------------------------
+   The card has a fixed height and the answers are pinned to its bottom, so
+   nothing jumps when the next question is shorter or longer. Each question
+   slides in, so the change is visible even when two questions look alike. */
+@media (max-width: 767.98px) {
+  .panel[data-step='redFlags'],
+  .panel[data-step='scope'],
+  .panel[data-step='irritability'] {
+    height: 58vh;
+    height: 58dvh;
+  }
+}
+
+/* Phone: the answers are always on screen, without scrolling, and the
+   sheet has the same height for every question. "Step n of 3" and the step's
+   title are left to the label above the question, the progress bar and
+   screen readers, and the gaps and the answer buttons
+   are a little tighter. If a very small screen still runs out of room, the
+   answers stay pinned to the bottom of the sheet and the text scrolls
+   above them. */
+@media (max-width: 767.98px) {
+  .panel[data-step='redFlags'],
+  .panel[data-step='scope'],
+  .panel[data-step='irritability'] {
+    /* One height for every question, so nothing moves from one to the
+       next: what the longest question needs (about 47% of a phone, at
+       least 380px on short screens). If a very small screen still runs
+       out of room, the text scrolls above the pinned answers. */
+    height: clamp(380px, 47vh, 88vh);
+    height: clamp(380px, 47dvh, 88dvh);
+    max-height: 88vh;
+    max-height: 88dvh;
+    gap: 12px;
+    padding-top: 14px;
+  }
+
+  .panel[data-step='redFlags'] .eyebrow,
+  .panel[data-step='scope'] .eyebrow,
+  .panel[data-step='irritability'] .eyebrow,
+  .panel[data-step='redFlags'] .screen-title,
+  .panel[data-step='scope'] .screen-title,
+  .panel[data-step='irritability'] .screen-title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .panel[data-state='step'] .screen {
+    gap: 10px;
+  }
+
+  .panel[data-state='step'] .screen-top {
+    margin: -6px 0;
+  }
+
+  .panel[data-state='step'] .step-heading {
+    margin-bottom: 6px;
+  }
+
+  .panel[data-state='step'] .step-question .question-details {
+    margin-bottom: 12px;
+  }
+
+  .panel[data-state='step'] .answer-card {
+    min-height: 52px;
+    padding: 12px 16px;
+  }
+
+  .panel[data-state='step'] .answer-grid--two .answer-card {
+    min-height: 60px;
+  }
+
+  .panel[data-state='step'] .answer-grid {
+    position: sticky;
+    bottom: 0;
+    padding-top: 8px;
+    background: var(--surface);
+    box-shadow: 0 -12px 12px -4px var(--surface);
+  }
+}
+
+.panel[data-step='redFlags'] .screen,
+.panel[data-step='scope'] .screen,
+.panel[data-step='irritability'] .screen {
+  flex: 1;
+  min-height: 0;
+}
+
+.panel[data-state='step'] .step-question {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  animation: question-in 200ms ease-out;
+}
+
+.panel[data-state='step'] .answer-grid {
+  margin-top: auto;
+}
+
+@keyframes question-in {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+}
+
+/* Plan, check-in and outcomes: longer reads that scroll inside the card.
+   The scrollbar is thin and only shows while the pointer is over the card or
+   it is being scrolled; the content fades out at the top and bottom edges
+   instead of being cut by the rounded corners. */
+.panel-body {
+  display: contents;
+}
+
+.panel[data-step='referral'],
+.panel[data-step='outOfScope'],
+.panel[data-step='plan'],
+.panel[data-step='checkIn'] {
+  overflow: hidden;
+  padding: 0;
+}
+
+.panel[data-step='referral'] .panel-body,
+.panel[data-step='outOfScope'] .panel-body,
+.panel-scroll,
+.panel[data-step='checkIn'] .panel-body {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 20px 20px calc(24px + env(safe-area-inset-bottom, 0px));
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    #000 16px,
+    #000 calc(100% - 24px),
+    transparent 100%
+  );
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+
+.panel-body:hover,
+.panel-body:focus-within,
+.panel-scroll:hover,
+.panel-scroll:focus-within {
+  scrollbar-color: var(--line) transparent;
+}
+
+.panel-body::-webkit-scrollbar,
+.panel-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.panel-body::-webkit-scrollbar-thumb,
+.panel-scroll::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: transparent;
+}
+
+.panel-body:hover::-webkit-scrollbar-thumb,
+.panel-scroll:hover::-webkit-scrollbar-thumb {
+  background: var(--line);
+}
+
+@media (min-width: 768px) {
+  .panel[data-step='referral'] .panel-body,
+  .panel[data-step='outOfScope'] .panel-body,
+  .panel-scroll,
+  .panel[data-step='checkIn'] .panel-body {
+    padding: 28px 32px;
+  }
+}

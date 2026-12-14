@@ -5,7 +5,7 @@ import { ExerciseMedia } from './ExerciseMedia'
 
 // One exercise in the plan list: the whole card is a single button that opens
 // its detail. The cue line only shows on desktop while no detail is open
-// (ui.css); on a phone the list stays short and the detail has the text.
+// (styles/plan.css); on a phone the list stays short and the detail has the text.
 export const ExerciseListItem = forwardRef<
   HTMLButtonElement,
   {
