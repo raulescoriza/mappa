@@ -15,6 +15,7 @@ import type {
   Region,
   RedFlag,
 } from '../types'
+import { sources, systemicEvidence } from '../sources'
 
 const redFlags: RedFlag[] = [
   {
@@ -28,6 +29,7 @@ const redFlags: RedFlag[] = [
     ],
     urgency: 'emergency',
     referralCopy: 'Call the emergency number (112) now.',
+    evidence: { kind: 'guideline', ...sources.ifompt2023 },
   },
   {
     // Adapted for patients from the Canadian C-spine rule (high-risk injury).
@@ -39,6 +41,12 @@ const redFlags: RedFlag[] = [
     urgency: 'urgent',
     referralCopy:
       'Go to A&E / urgent care today. Keep your neck still and call the emergency number (112) if your arms tingle or feel weak.',
+    evidence: {
+      kind: 'paper',
+      ...sources.canadianCSpine2001,
+      deviation:
+        'Uses only the dangerous-mechanism criterion, in lay words. Leaves out age 65 or over and the examination steps, which need a clinician.',
+    },
   },
   {
     id: 'meningitis',
@@ -49,6 +57,10 @@ const redFlags: RedFlag[] = [
     ],
     urgency: 'emergency',
     referralCopy: 'Call the emergency number (112) now.',
+    evidence: {
+      kind: 'clinicalJudgment',
+      note: 'Fever, stiff neck and headache are the classic signs of meningitis. Source still to check: NICE NG240 (2024).',
+    },
   },
   {
     // Cervical myelopathy: spinal cord compression.
@@ -61,6 +73,10 @@ const redFlags: RedFlag[] = [
     ],
     urgency: 'urgent',
     referralCopy: 'See a doctor today.',
+    evidence: {
+      kind: 'clinicalJudgment',
+      note: 'Clumsy hands, unsteady walking or symptoms in both arms or legs suggest spinal cord compression. Source still to check: Cook et al. 2010 clinical cluster for cervical myelopathy.',
+    },
   },
   {
     id: 'systemic',
@@ -72,6 +88,7 @@ const redFlags: RedFlag[] = [
     ],
     urgency: 'gp',
     referralCopy: 'Book an appointment with your GP.',
+    evidence: systemicEvidence,
   },
   {
     // Cervical radiculopathy.
@@ -83,6 +100,10 @@ const redFlags: RedFlag[] = [
     ],
     urgency: 'doctor',
     referralCopy: 'See a doctor before starting exercises.',
+    evidence: {
+      kind: 'clinicalJudgment',
+      note: 'Nerve symptoms need a medical assessment before loading. Still to check: whether progressive weakness should be urgent rather than routine.',
+    },
   },
 ]
 
@@ -92,6 +113,10 @@ const exclusions: ExclusionQuestion[] = [
     headline: 'Neck surgery recently?',
     details: ['In the last few months'],
     outcomeCopy: "Follow your surgeon's rehab protocol.",
+    evidence: {
+      kind: 'scope',
+      note: "After recent surgery the surgeon's protocol applies. Outside the demo.",
+    },
   },
   {
     id: 'dizziness',
@@ -99,6 +124,7 @@ const exclusions: ExclusionQuestion[] = [
     details: [],
     outcomeCopy:
       'Get an in-person assessment: dizziness with neck movement needs a hands-on exam before exercises.',
+    evidence: { kind: 'guideline', ...sources.ifompt2023 },
   },
 ]
 

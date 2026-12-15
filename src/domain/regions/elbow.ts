@@ -16,6 +16,7 @@ import type {
   Region,
   RedFlag,
 } from '../types'
+import { systemicEvidence } from '../sources'
 
 const redFlags: RedFlag[] = [
   {
@@ -29,6 +30,10 @@ const redFlags: RedFlag[] = [
     ],
     urgency: 'urgent',
     referralCopy: 'Go to A&E / urgent care today.',
+    evidence: {
+      kind: 'clinicalJudgment',
+      note: 'Not being able to fully straighten the elbow after a fall suggests a fracture. Source still to check: elbow extension test (Appelboam et al., BMJ 2008).',
+    },
   },
   {
     // Septic arthritis or infected olecranon bursitis.
@@ -40,6 +45,10 @@ const redFlags: RedFlag[] = [
     ],
     urgency: 'urgent',
     referralCopy: 'See a doctor today.',
+    evidence: {
+      kind: 'clinicalJudgment',
+      note: 'A hot, swollen joint with fever can be septic arthritis and needs same-day care. Source still to check: BSR/BOA guideline on the hot swollen joint.',
+    },
   },
   {
     id: 'systemic',
@@ -51,6 +60,7 @@ const redFlags: RedFlag[] = [
     ],
     urgency: 'gp',
     referralCopy: 'Book an appointment with your GP.',
+    evidence: systemicEvidence,
   },
   {
     id: 'neuro',
@@ -61,6 +71,10 @@ const redFlags: RedFlag[] = [
     ],
     urgency: 'doctor',
     referralCopy: 'See a doctor before starting exercises.',
+    evidence: {
+      kind: 'clinicalJudgment',
+      note: 'Nerve symptoms need a medical assessment before loading. Still to check: whether progressive weakness should be urgent rather than routine.',
+    },
   },
 ]
 
@@ -70,6 +84,10 @@ const exclusions: ExclusionQuestion[] = [
     headline: 'Elbow surgery or a fracture recently?',
     details: ['In the last few months'],
     outcomeCopy: "Follow your surgeon's or doctor's rehab protocol.",
+    evidence: {
+      kind: 'scope',
+      note: "After recent surgery or a fracture the surgeon's or doctor's protocol applies. Outside the demo.",
+    },
   },
   {
     id: 'stiffness',
@@ -80,6 +98,10 @@ const exclusions: ExclusionQuestion[] = [
     ],
     outcomeCopy:
       'Get an in-person assessment: a stiff or locking elbow needs a hands-on exam (possible joint problem).',
+    evidence: {
+      kind: 'clinicalJudgment',
+      note: 'A stiff or locking elbow suggests a joint problem that needs a hands-on exam.',
+    },
   },
   {
     id: 'medial',
@@ -87,6 +109,10 @@ const exclusions: ExclusionQuestion[] = [
     details: ['On the side nearest your body, with the palm facing forward'],
     outcomeCopy:
       'Pain on the inside of the elbow needs a different plan, which this demo does not cover yet. Get an in-person assessment.',
+    evidence: {
+      kind: 'scope',
+      note: 'The demo covers lateral elbow pain (tennis elbow) only.',
+    },
   },
   {
     id: 'neckReferral',
@@ -94,6 +120,10 @@ const exclusions: ExclusionQuestion[] = [
     details: ['Neck pain that spreads down the arm to the elbow'],
     outcomeCopy:
       'This may come from your neck rather than the elbow. Get an in-person assessment to find the source.',
+    evidence: {
+      kind: 'scope',
+      note: 'Pain referred from the neck needs the source assessed first. Outside the demo.',
+    },
   },
 ]
 

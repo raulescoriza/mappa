@@ -15,6 +15,7 @@ import type {
   Region,
   RedFlag,
 } from '../types'
+import { caudaEquinaEvidence, sources, systemicEvidence } from '../sources'
 
 const redFlags: RedFlag[] = [
   {
@@ -28,6 +29,7 @@ const redFlags: RedFlag[] = [
     urgency: 'emergency',
     referralCopy:
       'Go to A&E now, or call the emergency number (112). Do not wait.',
+    evidence: caudaEquinaEvidence(false),
   },
   {
     // Abdominal aortic aneurysm.
@@ -39,6 +41,10 @@ const redFlags: RedFlag[] = [
     ],
     urgency: 'emergency',
     referralCopy: 'Call the emergency number (112) now.',
+    evidence: {
+      kind: 'clinicalJudgment',
+      note: 'Sudden severe back or tummy pain with feeling faint can be an aortic aneurysm. Source still to check: NICE NG156.',
+    },
   },
   {
     id: 'fracture',
@@ -49,6 +55,7 @@ const redFlags: RedFlag[] = [
     ],
     urgency: 'urgent',
     referralCopy: 'See a doctor today.',
+    evidence: { kind: 'guideline', ...sources.finucane2020 },
   },
   {
     id: 'infection',
@@ -59,6 +66,7 @@ const redFlags: RedFlag[] = [
     ],
     urgency: 'urgent',
     referralCopy: 'See a doctor today.',
+    evidence: { kind: 'guideline', ...sources.finucane2020 },
   },
   {
     id: 'systemic',
@@ -70,6 +78,7 @@ const redFlags: RedFlag[] = [
     ],
     urgency: 'gp',
     referralCopy: 'Book an appointment with your GP.',
+    evidence: systemicEvidence,
   },
   {
     // Axial spondyloarthritis.
@@ -82,6 +91,12 @@ const redFlags: RedFlag[] = [
     ],
     urgency: 'gp',
     referralCopy: 'Book an appointment with your GP.',
+    evidence: {
+      kind: 'paper',
+      ...sources.asasIbp2009,
+      deviation:
+        'ASAS uses onset before age 40; "before age 45" comes from the ASAS axial spondyloarthritis classification. Morning stiffness over 30 minutes and waking in the second half of the night come from the Berlin criteria (Rudwaleit et al. 2006, not yet linked).',
+    },
   },
   {
     // Nerve root pain (sciatica).
@@ -93,6 +108,10 @@ const redFlags: RedFlag[] = [
     ],
     urgency: 'doctor',
     referralCopy: 'See a doctor before starting exercises.',
+    evidence: {
+      kind: 'clinicalJudgment',
+      note: 'Nerve symptoms need a medical assessment before loading. Still to check: whether progressive weakness should be urgent rather than routine.',
+    },
   },
 ]
 
@@ -102,6 +121,10 @@ const exclusions: ExclusionQuestion[] = [
     headline: 'Back surgery recently?',
     details: ['In the last few months'],
     outcomeCopy: "Follow your surgeon's rehab protocol.",
+    evidence: {
+      kind: 'scope',
+      note: "After recent surgery the surgeon's protocol applies. Outside the demo.",
+    },
   },
   {
     id: 'pregnancy',
@@ -109,6 +132,10 @@ const exclusions: ExclusionQuestion[] = [
     details: [],
     outcomeCopy:
       'Pregnancy changes which exercises suit you. A physiotherapist in pregnancy and pelvic health can tailor them.',
+    evidence: {
+      kind: 'scope',
+      note: 'Exercise in pregnancy and after birth needs a pelvic health physiotherapist. Outside the demo.',
+    },
   },
 ]
 

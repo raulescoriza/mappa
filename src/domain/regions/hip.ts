@@ -16,6 +16,7 @@ import type {
   Region,
   RedFlag,
 } from '../types'
+import { caudaEquinaEvidence, systemicEvidence } from '../sources'
 
 const redFlags: RedFlag[] = [
   {
@@ -30,6 +31,7 @@ const redFlags: RedFlag[] = [
     urgency: 'emergency',
     referralCopy:
       'Go to A&E now, or call the emergency number (112). Do not wait.',
+    evidence: caudaEquinaEvidence(true),
   },
   {
     // A fall followed by not being able to bear weight is a hip fracture until
@@ -42,6 +44,10 @@ const redFlags: RedFlag[] = [
     ],
     urgency: 'urgent',
     referralCopy: 'Go to A&E / urgent care today.',
+    evidence: {
+      kind: 'clinicalJudgment',
+      note: 'After a fall, not being able to bear weight, or a shortened, turned-out leg, is the classic sign of a hip fracture.',
+    },
   },
   {
     id: 'infection',
@@ -52,6 +58,10 @@ const redFlags: RedFlag[] = [
     ],
     urgency: 'urgent',
     referralCopy: 'See a doctor today.',
+    evidence: {
+      kind: 'clinicalJudgment',
+      note: 'A hot, swollen joint with fever can be septic arthritis and needs same-day care. Source still to check: BSR/BOA guideline on the hot swollen joint.',
+    },
   },
   {
     id: 'dvt',
@@ -60,6 +70,10 @@ const redFlags: RedFlag[] = [
     urgency: 'urgent',
     referralCopy:
       'See a doctor today. Call the emergency number (112) if you are also short of breath or have chest pain.',
+    evidence: {
+      kind: 'clinicalJudgment',
+      note: 'Suspected deep vein thrombosis needs same-day medical review. Source still to check: NICE NG158 (2020).',
+    },
   },
   {
     id: 'systemic',
@@ -71,6 +85,7 @@ const redFlags: RedFlag[] = [
     ],
     urgency: 'gp',
     referralCopy: 'Book an appointment with your GP.',
+    evidence: systemicEvidence,
   },
   {
     // Avascular necrosis of the femoral head: risk factors plus groin pain
@@ -84,6 +99,10 @@ const redFlags: RedFlag[] = [
     ],
     urgency: 'gp',
     referralCopy: 'Book an appointment with your GP or an orthopaedic doctor.',
+    evidence: {
+      kind: 'clinicalJudgment',
+      note: 'Long-term steroid tablets and heavy drinking are known risk factors for avascular necrosis of the hip.',
+    },
   },
   {
     id: 'neuro',
@@ -94,6 +113,10 @@ const redFlags: RedFlag[] = [
     ],
     urgency: 'doctor',
     referralCopy: 'See a doctor before starting exercises.',
+    evidence: {
+      kind: 'clinicalJudgment',
+      note: 'Nerve symptoms need a medical assessment before loading. Still to check: whether progressive weakness should be urgent rather than routine.',
+    },
   },
 ]
 
@@ -103,6 +126,10 @@ const exclusions: ExclusionQuestion[] = [
     headline: 'Hip surgery recently?',
     details: ['Including a hip replacement, in the last few months'],
     outcomeCopy: "Follow your surgeon's rehab protocol.",
+    evidence: {
+      kind: 'scope',
+      note: "After recent surgery the surgeon's protocol applies. Outside the demo.",
+    },
   },
   {
     id: 'mechanical',
@@ -113,6 +140,10 @@ const exclusions: ExclusionQuestion[] = [
     ],
     outcomeCopy:
       'Get an in-person assessment: this needs a hands-on exam (possible labral or joint problem).',
+    evidence: {
+      kind: 'clinicalJudgment',
+      note: 'Catching, locking or giving way suggests a labral or joint problem that needs a hands-on exam.',
+    },
   },
   {
     id: 'backReferral',
@@ -123,6 +154,10 @@ const exclusions: ExclusionQuestion[] = [
     ],
     outcomeCopy:
       'This may come from your lower back rather than the hip. Get an in-person assessment to find the source.',
+    evidence: {
+      kind: 'scope',
+      note: 'Pain referred from the lower back needs the source assessed first. Outside the demo.',
+    },
   },
 ]
 

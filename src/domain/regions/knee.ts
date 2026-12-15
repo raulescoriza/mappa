@@ -16,6 +16,7 @@ import type {
   Region,
   RedFlag,
 } from '../types'
+import { caudaEquinaEvidence, sources, systemicEvidence } from '../sources'
 
 const redFlags: RedFlag[] = [
   {
@@ -30,6 +31,7 @@ const redFlags: RedFlag[] = [
     urgency: 'emergency',
     referralCopy:
       'Go to A&E now, or call the emergency number (112). Do not wait.',
+    evidence: caudaEquinaEvidence(true),
   },
   {
     // Adapted for patients from the Ottawa knee rules (weight bearing and
@@ -42,6 +44,12 @@ const redFlags: RedFlag[] = [
     ],
     urgency: 'urgent',
     referralCopy: 'Go to A&E / urgent care today.',
+    evidence: {
+      kind: 'paper',
+      ...sources.ottawaKnee1995,
+      deviation:
+        'Uses 2 of the 5 criteria (cannot take 4 steps, cannot bend to a right angle). Leaves out age 55 or over and tenderness of the kneecap or fibular head, which need an examination.',
+    },
   },
   {
     id: 'dvt',
@@ -50,6 +58,10 @@ const redFlags: RedFlag[] = [
     urgency: 'urgent',
     referralCopy:
       'See a doctor today. Call the emergency number (112) if you are also short of breath or have chest pain.',
+    evidence: {
+      kind: 'clinicalJudgment',
+      note: 'Suspected deep vein thrombosis needs same-day medical review. Source still to check: NICE NG158 (2020).',
+    },
   },
   {
     id: 'infection',
@@ -57,6 +69,10 @@ const redFlags: RedFlag[] = [
     details: ['Without having injured it'],
     urgency: 'urgent',
     referralCopy: 'See a doctor today.',
+    evidence: {
+      kind: 'clinicalJudgment',
+      note: 'A hot, swollen joint with fever can be septic arthritis and needs same-day care. Source still to check: BSR/BOA guideline on the hot swollen joint.',
+    },
   },
   {
     id: 'systemic',
@@ -68,6 +84,7 @@ const redFlags: RedFlag[] = [
     ],
     urgency: 'gp',
     referralCopy: 'Book an appointment with your GP.',
+    evidence: systemicEvidence,
   },
   {
     id: 'neuro',
@@ -78,6 +95,10 @@ const redFlags: RedFlag[] = [
     ],
     urgency: 'doctor',
     referralCopy: 'See a doctor before starting exercises.',
+    evidence: {
+      kind: 'clinicalJudgment',
+      note: 'Nerve symptoms need a medical assessment before loading. Still to check: whether progressive weakness should be urgent rather than routine.',
+    },
   },
 ]
 
@@ -87,6 +108,10 @@ const exclusions: ExclusionQuestion[] = [
     headline: 'Knee surgery recently?',
     details: ['In the last few months'],
     outcomeCopy: "Follow your surgeon's rehab protocol.",
+    evidence: {
+      kind: 'scope',
+      note: "After recent surgery the surgeon's protocol applies. Outside the demo.",
+    },
   },
   {
     id: 'mechanical',
@@ -97,6 +122,10 @@ const exclusions: ExclusionQuestion[] = [
     ],
     outcomeCopy:
       'Get an in-person assessment: this needs a hands-on exam (possible meniscus or ligament injury).',
+    evidence: {
+      kind: 'clinicalJudgment',
+      note: 'True locking or giving way suggests a meniscus or ligament injury that needs a hands-on exam.',
+    },
   },
   {
     id: 'acuteSwelling',
@@ -107,6 +136,10 @@ const exclusions: ExclusionQuestion[] = [
     ],
     outcomeCopy:
       'Get an in-person assessment: fast swelling after an injury needs a hands-on exam (possible ligament injury).',
+    evidence: {
+      kind: 'clinicalJudgment',
+      note: 'Swelling within a few hours of a twisting injury suggests bleeding into the joint, often a ligament injury.',
+    },
   },
 ]
 
