@@ -16,6 +16,7 @@ import type {
   Region,
   RedFlag,
 } from '../types'
+import { caudaEquinaEvidence, sources, systemicEvidence } from '../sources'
 
 const redFlags: RedFlag[] = [
   {
@@ -30,6 +31,7 @@ const redFlags: RedFlag[] = [
     urgency: 'emergency',
     referralCopy:
       'Go to A&E now, or call the emergency number (112). Do not wait.',
+    evidence: caudaEquinaEvidence(true),
   },
   {
     // Adapted for patients from the Ottawa ankle rules (weight bearing only:
@@ -42,6 +44,12 @@ const redFlags: RedFlag[] = [
     ],
     urgency: 'urgent',
     referralCopy: 'Go to A&E / urgent care today.',
+    evidence: {
+      kind: 'paper',
+      ...sources.ottawaAnkle2003,
+      deviation:
+        'Uses only the weight-bearing criterion (4 steps straight after and now). Leaves out bone tenderness at the malleoli, navicular and fifth metatarsal, which needs an examination.',
+    },
   },
   {
     // Achilles tendon rupture.
@@ -53,6 +61,10 @@ const redFlags: RedFlag[] = [
     ],
     urgency: 'urgent',
     referralCopy: 'Go to A&E / urgent care today.',
+    evidence: {
+      kind: 'clinicalJudgment',
+      note: 'A felt or heard snap at the back of the heel with loss of push-off suggests an Achilles rupture. Source still to check: AAOS guideline on acute Achilles rupture (2010).',
+    },
   },
   {
     id: 'dvt',
@@ -61,6 +73,10 @@ const redFlags: RedFlag[] = [
     urgency: 'urgent',
     referralCopy:
       'See a doctor today. Call the emergency number (112) if you are also short of breath or have chest pain.',
+    evidence: {
+      kind: 'clinicalJudgment',
+      note: 'Suspected deep vein thrombosis needs same-day medical review. Source still to check: NICE NG158 (2020).',
+    },
   },
   {
     // Septic arthritis, and Charcot foot in people with diabetes.
@@ -69,6 +85,10 @@ const redFlags: RedFlag[] = [
     details: ['Without having injured it', 'Especially if you have diabetes'],
     urgency: 'urgent',
     referralCopy: 'See a doctor today.',
+    evidence: {
+      kind: 'clinicalJudgment',
+      note: 'A hot, swollen joint with fever can be septic arthritis and needs same-day care. Source still to check: BSR/BOA guideline on the hot swollen joint. In diabetes a red, hot, swollen foot can also be Charcot foot. Source still to check: NICE NG19.',
+    },
   },
   {
     id: 'systemic',
@@ -80,6 +100,7 @@ const redFlags: RedFlag[] = [
     ],
     urgency: 'gp',
     referralCopy: 'Book an appointment with your GP.',
+    evidence: systemicEvidence,
   },
   {
     id: 'neuro',
@@ -90,6 +111,10 @@ const redFlags: RedFlag[] = [
     ],
     urgency: 'doctor',
     referralCopy: 'See a doctor before starting exercises.',
+    evidence: {
+      kind: 'clinicalJudgment',
+      note: 'Nerve symptoms need a medical assessment before loading. Still to check: whether progressive weakness should be urgent rather than routine.',
+    },
   },
 ]
 
@@ -99,6 +124,10 @@ const exclusions: ExclusionQuestion[] = [
     headline: 'Surgery, a fracture, a cast or a boot recently?',
     details: ['On this ankle or foot, in the last few months'],
     outcomeCopy: "Follow your surgeon's or doctor's rehab protocol.",
+    evidence: {
+      kind: 'scope',
+      note: "After recent surgery, a fracture, a cast or a boot the surgeon's or doctor's protocol applies. Outside the demo.",
+    },
   },
   {
     id: 'sprain',
@@ -106,6 +135,10 @@ const exclusions: ExclusionQuestion[] = [
     details: ['A sprain, or rolling the ankle over'],
     outcomeCopy:
       'Ankle sprains need a different plan, which this demo does not cover yet. Get an in-person assessment.',
+    evidence: {
+      kind: 'scope',
+      note: 'The demo covers Achilles tendinopathy only; ankle sprains need a different plan.',
+    },
   },
 ]
 

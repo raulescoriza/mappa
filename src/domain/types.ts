@@ -40,6 +40,46 @@ export interface ScreeningQuestion {
   headline: string
   /** The precise criteria, one per line. May be empty. */
   details: string[]
+  /** Where the rule comes from. Every screening question has one. */
+  evidence: Evidence
+}
+
+// --- Evidence ----------------------------------------------------------------
+
+/**
+ * Where a clinical rule comes from, so every safety question can be traced to
+ * a published source or is openly marked as the physiotherapist's judgment.
+ * Only sources that were read and checked are cited; a source still to check
+ * is named in the note of a `clinicalJudgment` entry, never cited.
+ */
+export type Evidence = CitedEvidence | UncitedEvidence
+
+export interface Source {
+  /** Short citation: authors or body, title, journal or publisher, year. */
+  cite: string
+  url: string
+}
+
+export interface CitedEvidence extends Source {
+  kind: 'guideline' | 'paper'
+  /** How Mappa differs from the source, when it does. */
+  deviation?: string
+  /**
+   * Set when Mappa refers with less urgency than the source asks for. These
+   * are open hazards in docs/clinical-safety/hazard-log.md, waiting for a
+   * clinical decision; a test keeps the list and the log in step.
+   */
+  lessUrgentThanSource?: true
+}
+
+export interface UncitedEvidence {
+  /**
+   * clinicalJudgment: no checked source yet; the rule rests on the
+   * physiotherapist's judgment. scope: a choice about what the demo covers,
+   * not a clinical rule.
+   */
+  kind: 'clinicalJudgment' | 'scope'
+  note: string
 }
 
 export interface RedFlag extends ScreeningQuestion {

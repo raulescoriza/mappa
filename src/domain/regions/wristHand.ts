@@ -16,6 +16,7 @@ import type {
   Region,
   RedFlag,
 } from '../types'
+import { sources, systemicEvidence } from '../sources'
 
 const redFlags: RedFlag[] = [
   {
@@ -29,6 +30,10 @@ const redFlags: RedFlag[] = [
     ],
     urgency: 'urgent',
     referralCopy: 'Go to A&E / urgent care today.',
+    evidence: {
+      kind: 'clinicalJudgment',
+      note: 'A fall on an outstretched hand with pain at the base of the thumb can be a scaphoid fracture. Source still to check: NICE NG38 (non-complex fractures).',
+    },
   },
   {
     id: 'infection',
@@ -36,6 +41,10 @@ const redFlags: RedFlag[] = [
     details: ['Without having injured it', 'Or after a cut or a bite'],
     urgency: 'urgent',
     referralCopy: 'See a doctor today.',
+    evidence: {
+      kind: 'clinicalJudgment',
+      note: 'A hot, swollen joint with fever can be septic arthritis and needs same-day care. Source still to check: BSR/BOA guideline on the hot swollen joint. Cuts and bites are a known route of hand infection.',
+    },
   },
   {
     // Inflammatory arthritis: early referral changes the outcome.
@@ -47,6 +56,13 @@ const redFlags: RedFlag[] = [
     ],
     urgency: 'gp',
     referralCopy: 'Book an appointment with your GP.',
+    evidence: {
+      kind: 'guideline',
+      ...sources.niceNg100,
+      deviation:
+        'NICE asks for urgent referral to a rheumatologist when the small joints of the hands are involved; Mappa refers to a routine GP appointment. NICE does not use morning stiffness: the more-than-an-hour rule comes from the older ACR 1987 criteria.',
+      lessUrgentThanSource: true,
+    },
   },
   {
     id: 'systemic',
@@ -58,6 +74,7 @@ const redFlags: RedFlag[] = [
     ],
     urgency: 'gp',
     referralCopy: 'Book an appointment with your GP.',
+    evidence: systemicEvidence,
   },
   {
     id: 'neuro',
@@ -68,6 +85,10 @@ const redFlags: RedFlag[] = [
     ],
     urgency: 'doctor',
     referralCopy: 'See a doctor before starting exercises.',
+    evidence: {
+      kind: 'clinicalJudgment',
+      note: 'Nerve symptoms need a medical assessment before loading. Still to check: whether progressive weakness should be urgent rather than routine.',
+    },
   },
 ]
 
@@ -77,6 +98,10 @@ const exclusions: ExclusionQuestion[] = [
     headline: 'Wrist or hand surgery, a fracture or a cast recently?',
     details: ['In the last few months'],
     outcomeCopy: "Follow your surgeon's or doctor's rehab protocol.",
+    evidence: {
+      kind: 'scope',
+      note: "After recent surgery, a fracture or a cast the surgeon's or doctor's protocol applies. Outside the demo.",
+    },
   },
   {
     id: 'carpalTunnel',
@@ -87,6 +112,10 @@ const exclusions: ExclusionQuestion[] = [
     ],
     outcomeCopy:
       'This sounds like a nerve squeezed at the wrist (carpal tunnel). Get an in-person assessment: it needs a different plan.',
+    evidence: {
+      kind: 'scope',
+      note: 'Carpal tunnel syndrome needs a different plan. Outside the demo.',
+    },
   },
   {
     id: 'thumbBase',
@@ -94,6 +123,10 @@ const exclusions: ExclusionQuestion[] = [
     details: ['On the thumb side of the wrist, worse when you pinch or grip'],
     outcomeCopy:
       'Pain at the base of the thumb needs a different plan, which this demo does not cover yet. Get an in-person assessment.',
+    evidence: {
+      kind: 'scope',
+      note: 'The demo covers wrist overuse pain only; pain at the base of the thumb needs a different plan.',
+    },
   },
   {
     id: 'trigger',
@@ -101,6 +134,10 @@ const exclusions: ExclusionQuestion[] = [
     details: [],
     outcomeCopy:
       'Get an in-person assessment: a finger that locks (trigger finger) needs a different treatment.',
+    evidence: {
+      kind: 'scope',
+      note: 'Trigger finger needs a different treatment. Outside the demo.',
+    },
   },
 ]
 

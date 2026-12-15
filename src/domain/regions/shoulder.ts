@@ -14,6 +14,7 @@ import type {
   Region,
   RedFlag,
 } from '../types'
+import { sources, systemicEvidence } from '../sources'
 
 const redFlags: RedFlag[] = [
   {
@@ -25,6 +26,12 @@ const redFlags: RedFlag[] = [
     ],
     urgency: 'urgent',
     referralCopy: 'Go to A&E / urgent care today.',
+    evidence: {
+      kind: 'guideline',
+      ...sources.bess2015,
+      deviation:
+        'BESS lists an unreduced dislocation and an acute traumatic cuff tear. Mappa asks one lay question for both and sends to A&E the same day.',
+    },
   },
   {
     id: 'cardiac',
@@ -35,6 +42,10 @@ const redFlags: RedFlag[] = [
     ],
     urgency: 'emergency',
     referralCopy: 'Call the emergency number (112) now.',
+    evidence: {
+      kind: 'clinicalJudgment',
+      note: 'Exertional shoulder pain with chest pain or breathlessness can be cardiac. Not in BESS 2015; standard medical screening.',
+    },
   },
   {
     id: 'infection',
@@ -42,6 +53,7 @@ const redFlags: RedFlag[] = [
     details: [],
     urgency: 'urgent',
     referralCopy: 'See a doctor today.',
+    evidence: { kind: 'guideline', ...sources.bess2015 },
   },
   {
     id: 'systemic',
@@ -53,6 +65,7 @@ const redFlags: RedFlag[] = [
     ],
     urgency: 'gp',
     referralCopy: 'Book an appointment with your GP.',
+    evidence: systemicEvidence,
   },
   {
     id: 'neuro',
@@ -63,6 +76,10 @@ const redFlags: RedFlag[] = [
     ],
     urgency: 'doctor',
     referralCopy: 'See a doctor before starting exercises.',
+    evidence: {
+      kind: 'clinicalJudgment',
+      note: 'Nerve symptoms need a medical assessment before loading. Still to check: whether progressive weakness should be urgent rather than routine.',
+    },
   },
 ]
 
@@ -72,6 +89,10 @@ const exclusions: ExclusionQuestion[] = [
     headline: 'Shoulder surgery recently?',
     details: ['In the last few months'],
     outcomeCopy: "Follow your surgeon's rehab protocol.",
+    evidence: {
+      kind: 'scope',
+      note: "After recent surgery the surgeon's protocol applies. Outside the demo.",
+    },
   },
   {
     id: 'passiveRom',
@@ -82,6 +103,10 @@ const exclusions: ExclusionQuestion[] = [
     ],
     outcomeCopy:
       'Get an in-person assessment: this needs a hands-on exam (possible stiff / frozen shoulder).',
+    evidence: {
+      kind: 'clinicalJudgment',
+      note: 'Loss of passive movement, especially external rotation, suggests a frozen shoulder, which needs a different plan. Source still to check: BESS frozen shoulder guidance.',
+    },
   },
 ]
 

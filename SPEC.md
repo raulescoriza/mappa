@@ -83,6 +83,9 @@ The `Region` type in `src/domain/types.ts` makes every field required, so a regi
 one does not compile:
 - **Red flags**: yes/no questions, each with an urgency (`emergency` > `urgent` > `gp` / `doctor`) and referral copy.
 - **Exclusions** (out of scope): yes/no questions, each with an outcome copy.
+- **Evidence** on every red flag and exclusion: a checked source (`guideline` / `paper`, with link and
+  how Mappa differs), or `clinicalJudgment` / `scope` with a note. Shared sources are in
+  `src/domain/sources.ts`; see `docs/clinical-safety/`.
 - **Irritability questions**: multiple choice; each option maps to high / moderate / low. Plus the screen title.
 - **Starting level** per irritability, and a starting-level note.
 - **Three levels**, each with frequency, a reduced-load description and its exercises (name, dosage, cue).
@@ -109,9 +112,10 @@ unique question ids, good-response pain below flare pain).
     5. Otherwise → **stay** (same level and load).
 
 ### Adding a region
-1. Write `src/domain/regions/<region>.ts` (start from an existing one), state its scope and sources in the header, and get it confirmed by Raúl.
-2. Register it in `src/domain/regions/index.ts`.
-3. On the body map, nothing to draw if the region already has a spot in `src/ui/bodyMap/shapes.ts` (front or back view): it becomes interactive once the region is registered.
+1. Write `src/domain/regions/<region>.ts` (start from an existing one), state its scope and sources in the header, give every red flag and exclusion its `evidence`, and get it confirmed by Raúl.
+2. Add its red flags to the confirmed urgency table in `src/domain/clinicalSafety.test.ts` and update `docs/clinical-safety/`.
+3. Register it in `src/domain/regions/index.ts`.
+4. On the body map, nothing to draw if the region already has a spot in `src/ui/bodyMap/shapes.ts` (front or back view): it becomes interactive once the region is registered.
 No change to the engine, the flow or the screens should be needed; `src/ui/flow.fakeRegion.test.ts` proves it.
 
 ## Design

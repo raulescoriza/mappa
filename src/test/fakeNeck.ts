@@ -19,6 +19,7 @@ export const fakeNeck: Region = {
       details: ['Fake detail A'],
       urgency: 'emergency',
       referralCopy: 'Fake referral A.',
+      evidence: { kind: 'scope', note: 'Test only.' },
     },
     {
       id: 'fake-flag-b',
@@ -26,6 +27,7 @@ export const fakeNeck: Region = {
       details: [],
       urgency: 'gp',
       referralCopy: 'Fake referral B.',
+      evidence: { kind: 'scope', note: 'Test only.' },
     },
   ],
   exclusions: [
@@ -34,6 +36,7 @@ export const fakeNeck: Region = {
       headline: 'Fake exclusion?',
       details: [],
       outcomeCopy: 'Fake out-of-scope copy.',
+      evidence: { kind: 'scope', note: 'Test only.' },
     },
   ],
   irritabilityQuestions: [

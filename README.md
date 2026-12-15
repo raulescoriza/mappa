@@ -17,10 +17,28 @@ stored or sent.
 - [Case study](https://raulescoriza.github.io/rehab-case-study.html): the clinical
   reasoning behind the flow
 - [Spec](SPEC.md): scope, flow rules and design
+- [Clinical safety](docs/clinical-safety/): hazard log and the source of every
+  clinical rule
 
 | Entry                                       | Body map                              | One question per screen                             | Plan                               |
 | ------------------------------------------- | ------------------------------------- | --------------------------------------------------- | ---------------------------------- |
 | ![Entry screen](docs/screenshots/entry.png) | ![Body map](docs/screenshots/map.png) | ![A safety question](docs/screenshots/question.png) | ![Plan](docs/screenshots/plan.png) |
+
+## Clinical safety
+
+Every red flag, exclusion and engine rule records where it comes from: a
+guideline or paper that was read and checked, or an open note that it rests on
+clinical judgment. Of the 69 red flags and exclusions, 23 cite a source, 30 rest
+on clinical judgment and 16 are scope choices for the demo.
+
+A [hazard log](docs/clinical-safety/hazard-log.md), in the structure of the NHS
+DCB0129 standard (without claiming compliance), links each safety control to the
+test that checks it. If an urgency changes, a red flag disappears or a rule loses
+its source, a test fails. Two referrals are less urgent than their source asks
+for; they are logged as open hazards until a clinical decision is made.
+
+The tests prove the code follows the documented rules, not that the rules are
+clinically right. The rules are traceable, not clinically validated.
 
 ## The flow
 
@@ -122,7 +140,8 @@ Some choices on the UI side:
 
 ## Tests
 
-- **Unit tests** (Vitest): every clinical rule in the engine, the flow reducer,
+- **Unit tests** (Vitest): every clinical rule in the engine, the safety
+  controls in the [hazard log](docs/clinical-safety/hazard-log.md), the flow reducer,
   the body map shapes, a check that every exercise has its detail page, and a
   fake region that proves a new region needs only a data file.
 - **End-to-end tests** (Playwright) at a phone (390 px) and a desktop (1280 px)
