@@ -232,8 +232,27 @@ describe('HAZ-07: a clinical rule has no traceable basis', () => {
   })
 })
 
-describe('HAZ-09 and HAZ-10 (open): referrals less urgent than their source', () => {
-  it('are exactly the ones listed as open in the hazard log', () => {
+describe('HAZ-09: a possible cancer gets a routine appointment', () => {
+  it.each(regions.map((region) => [region.id, region] as const))(
+    '%s asks for an urgent GP appointment this week',
+    (_id, region) => {
+      const flag = region.redFlags.find((entry) => entry.id === 'systemic')
+      expect(flag?.referralCopy).toMatch(/urgent appointment this week/)
+    },
+  )
+})
+
+describe('HAZ-10: inflammatory arthritis of the hands gets a routine appointment', () => {
+  it('the wrist asks for an urgent GP appointment this week', () => {
+    const flag = regions
+      .find((region) => region.id === 'wrist-hand')
+      ?.redFlags.find((entry) => entry.id === 'inflammatory')
+    expect(flag?.referralCopy).toMatch(/urgent appointment this week/)
+  })
+})
+
+describe('HAZ-07: no referral is less urgent than its source', () => {
+  it('no rule is marked as less urgent than its source', () => {
     const lessUrgent = allEvidence()
       .filter(
         ({ evidence }) =>
@@ -241,12 +260,6 @@ describe('HAZ-09 and HAZ-10 (open): referrals less urgent than their source', ()
           evidence.lessUrgentThanSource === true,
       )
       .map(({ rule }) => rule)
-      .sort()
-    expect(lessUrgent).toEqual(
-      [
-        ...regions.map((region) => `${region.id}.systemic`),
-        'wrist-hand.inflammatory',
-      ].sort(),
-    )
+    expect(lessUrgent).toEqual([])
   })
 })

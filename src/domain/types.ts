@@ -65,9 +65,9 @@ export interface CitedEvidence extends Source {
   /** How Mappa differs from the source, when it does. */
   deviation?: string
   /**
-   * Set when Mappa refers with less urgency than the source asks for. These
-   * are open hazards in docs/clinical-safety/hazard-log.md, waiting for a
-   * clinical decision; a test keeps the list and the log in step.
+   * Set when Mappa refers with less urgency than the source asks for. Such a
+   * rule is an open hazard in docs/clinical-safety/hazard-log.md, and the
+   * HAZ-07 test fails until a clinical decision closes it.
    */
   lessUrgentThanSource?: true
 }

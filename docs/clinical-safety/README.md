@@ -41,5 +41,5 @@ clinically validated.
   are has not been measured.
 - The irritability classification comes from a shoulder model (STAR-Shoulder)
   and is used in every region.
-- Two referrals are less urgent than their source asks for (HAZ-09, HAZ-10).
-  They stay open until a clinical decision is made.
+- Two referrals were less urgent than their source asked for (HAZ-09,
+  HAZ-10). Both were raised to an urgent GP appointment on 15 December 2026.

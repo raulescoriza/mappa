@@ -59,8 +59,7 @@ export const systemicEvidence: CitedEvidence = {
   kind: 'guideline',
   ...sources.finucane2020,
   deviation:
-    'The framework is for the spine; Mappa asks the same question in every region. It refers to a routine GP appointment, while BESS 2015 asks for urgent referral (2-week cancer pathway) when a tumour is suspected.',
-  lessUrgentThanSource: true,
+    'The framework is for the spine; Mappa asks the same question in every region. A single "yes" asks for an urgent GP appointment this week, in line with BESS 2015, which asks for urgent referral (2-week cancer pathway) when a tumour is suspected.',
 }
 
 /** The cauda equina red flag, asked in the lower back and every lower-limb region. */
