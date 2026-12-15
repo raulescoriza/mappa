@@ -34,8 +34,7 @@ on clinical judgment and 16 are scope choices for the demo.
 A [hazard log](docs/clinical-safety/hazard-log.md), in the structure of the NHS
 DCB0129 standard (without claiming compliance), links each safety control to the
 test that checks it. If an urgency changes, a red flag disappears or a rule loses
-its source, a test fails. Two referrals are less urgent than their source asks
-for; they are logged as open hazards until a clinical decision is made.
+its source, a test fails. The audit found two referrals less urgent than their source asked for; both were raised after a clinical decision, and a test now fails if any rule is marked less urgent than its source.
 
 The tests prove the code follows the documented rules, not that the rules are
 clinically right. The rules are traceable, not clinically validated.

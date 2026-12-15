@@ -59,7 +59,7 @@ const redFlags: RedFlag[] = [
       "Or the pain at night doesn't ease in any position",
     ],
     urgency: 'gp',
-    referralCopy: 'Book an appointment with your GP.',
+    referralCopy: 'Ask your GP for an urgent appointment this week.',
     evidence: systemicEvidence,
   },
   {

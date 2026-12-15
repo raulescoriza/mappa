@@ -55,13 +55,12 @@ const redFlags: RedFlag[] = [
       'And they are stiff for more than an hour in the morning',
     ],
     urgency: 'gp',
-    referralCopy: 'Book an appointment with your GP.',
+    referralCopy: 'Ask your GP for an urgent appointment this week.',
     evidence: {
       kind: 'guideline',
       ...sources.niceNg100,
       deviation:
-        'NICE asks for urgent referral to a rheumatologist when the small joints of the hands are involved; Mappa refers to a routine GP appointment. NICE does not use morning stiffness: the more-than-an-hour rule comes from the older ACR 1987 criteria.',
-      lessUrgentThanSource: true,
+        'NICE asks for urgent referral to a rheumatologist when the small joints of the hands are involved; Mappa asks for an urgent GP appointment this week, the route to that referral. NICE does not use morning stiffness: the more-than-an-hour rule comes from the older ACR 1987 criteria.',
     },
   },
   {
@@ -73,7 +72,7 @@ const redFlags: RedFlag[] = [
       "Or the pain at night doesn't ease in any position",
     ],
     urgency: 'gp',
-    referralCopy: 'Book an appointment with your GP.',
+    referralCopy: 'Ask your GP for an urgent appointment this week.',
     evidence: systemicEvidence,
   },
   {
