@@ -4,6 +4,13 @@
   box-sizing: border-box;
 }
 
+/* iOS and Android draw a dark box over anything tapped (a region on the
+   body, "pick from a list"). The app shows its own pressed and picked
+   states, and keyboard focus keeps its :focus-visible ring. */
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
 body {
   margin: 0;
   background: var(--bg);

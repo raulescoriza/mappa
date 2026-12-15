@@ -1,7 +1,16 @@
 import { flushSync } from 'react-dom'
 
 /** Which change is animating. styles/transitions.css picks the animation by this name. */
-export type TransitionKind = 'open' | 'close' | 'next' | 'toPlan' | 'fromPlan'
+export type TransitionKind =
+  | 'open'
+  | 'close'
+  | 'next'
+  | 'toPlan'
+  | 'fromPlan'
+  | 'pick'
+  | 'unpick'
+  | 'sheetOpen'
+  | 'sheetClose'
 
 // Runs a state change as a view transition: the browser takes a picture of
 // the page before and after the change and animates between them, using the

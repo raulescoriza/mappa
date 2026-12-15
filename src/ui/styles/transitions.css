@@ -285,3 +285,92 @@ html[data-transition='fromPlan']::view-transition-new(question-card) {
     animation-fill-mode: both;
   }
 }
+
+/* Phone, on the map: picking a region, clearing it, and opening or closing
+   the list sheet (FlowStage). The body grows or shrinks in place instead of
+   jumping, the Front / Back switch glides with it, and the sheets slide up
+   from the bottom edge or back down. Whatever else changes (the title, the
+   footer, the dim behind the list) cross-fades. */
+@media (max-width: 767.98px) {
+  html[data-transition='pick'] .body-map,
+  html[data-transition='unpick'] .body-map,
+  html[data-transition='sheetOpen'] .body-map,
+  html[data-transition='sheetClose'] .body-map {
+    view-transition-name: phone-body;
+  }
+
+  html[data-transition='pick'] .map-toggle,
+  html[data-transition='unpick'] .map-toggle,
+  html[data-transition='sheetOpen'] .map-toggle,
+  html[data-transition='sheetClose'] .map-toggle {
+    view-transition-name: phone-toggle;
+  }
+
+  html[data-transition='pick'] .panel[data-state='selected'],
+  html[data-transition='unpick'] .panel[data-state='selected'] {
+    view-transition-name: pick-sheet;
+  }
+
+  html[data-transition='sheetOpen'] .list-dialog,
+  html[data-transition='sheetClose'] .list-dialog {
+    view-transition-name: list-sheet;
+  }
+
+  /* The sheet's own slide (a CSS transition) would fight the one here. */
+  html[data-transition='pick'] .panel,
+  html[data-transition='unpick'] .panel {
+    transition: none;
+  }
+
+  html[data-transition='pick']::view-transition-group(*),
+  html[data-transition='unpick']::view-transition-group(*),
+  html[data-transition='sheetOpen']::view-transition-group(*),
+  html[data-transition='sheetClose']::view-transition-group(*),
+  html[data-transition='pick']::view-transition-old(*),
+  html[data-transition='unpick']::view-transition-old(*),
+  html[data-transition='sheetOpen']::view-transition-old(*),
+  html[data-transition='sheetClose']::view-transition-old(*),
+  html[data-transition='pick']::view-transition-new(*),
+  html[data-transition='unpick']::view-transition-new(*),
+  html[data-transition='sheetOpen']::view-transition-new(*),
+  html[data-transition='sheetClose']::view-transition-new(*) {
+    animation-duration: 340ms;
+    animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  /* The sheets stay above the body and the Front / Back switch while they
+     move, as they do on the page. */
+  ::view-transition-group(pick-sheet),
+  ::view-transition-group(list-sheet) {
+    z-index: 1;
+  }
+
+  /* :only-child: a sheet that is only in the "after" picture is arriving,
+     one only in the "before" picture is leaving. Picking another region
+     with the sheet already up just changes its text. */
+  html[data-transition='pick']::view-transition-new(pick-sheet):only-child,
+  html[data-transition='sheetOpen']::view-transition-new(
+      list-sheet
+    ):only-child {
+    animation: vt-sheet-up 340ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
+  html[data-transition='unpick']::view-transition-old(pick-sheet):only-child,
+  html[data-transition='sheetClose']::view-transition-old(
+      list-sheet
+    ):only-child {
+    animation: vt-sheet-down 260ms cubic-bezier(0.4, 0, 1, 1) both;
+  }
+}
+
+@keyframes vt-sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes vt-sheet-down {
+  to {
+    transform: translateY(100%);
+  }
+}
