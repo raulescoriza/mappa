@@ -52,6 +52,30 @@ export const sources = {
     cite: 'Silbernagel KG et al. Continued sports activity, using a pain-monitoring model, during rehabilitation in patients with Achilles tendinopathy. Am J Sports Med, 2007',
     url: 'https://search.pedro.org.au/search-results/record-detail/18389',
   },
+  niceNg158: {
+    cite: 'NICE NG158. Venous thromboembolic diseases: diagnosis, management and thrombophilia testing, 2020 (updated 2023)',
+    url: 'https://www.nice.org.uk/guidance/NG158/chapter/recommendations',
+  },
+  niceNg240: {
+    cite: 'NICE NG240. Meningitis (bacterial) and meningococcal disease: recognition, diagnosis and management, 2024',
+    url: 'https://nice.org.uk/guidance/NG240/chapter/recommendations',
+  },
+  niceNg156: {
+    cite: 'NICE NG156. Abdominal aortic aneurysm: diagnosis and management, recommendations 1.1.7 to 1.1.9, 2020',
+    url: 'https://www.nice.org.uk/guidance/ng156/resources/abdominal-aortic-aneurysm-diagnosis-and-management-pdf-66141843642565',
+  },
+  niceNg19: {
+    cite: 'NICE NG19. Diabetic foot problems: prevention and management, recommendations 1.4.1 and 1.7.2 to 1.7.3, 2015',
+    url: 'https://nice.org.uk/guidance/ng19/resources/diabetic-foot-problems-prevention-andmanagement-1837279828933',
+  },
+  appelboam2008: {
+    cite: 'Appelboam A et al. Elbow extension test to rule out elbow fracture: multicentre, prospective validation. BMJ 337:a2428, 2008',
+    url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC2600962',
+  },
+  bessFrozenShoulder2015: {
+    cite: 'Rangan A et al. Frozen shoulder (BESS patient care pathway). Shoulder & Elbow 7(4):299-307, 2015',
+    url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC4935124',
+  },
 } satisfies Record<string, Source>
 
 /** The systemic red flag, the same in every region. */

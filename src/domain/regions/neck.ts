@@ -58,8 +58,10 @@ const redFlags: RedFlag[] = [
     urgency: 'emergency',
     referralCopy: 'Call the emergency number (112) now.',
     evidence: {
-      kind: 'clinicalJudgment',
-      note: 'Fever, stiff neck and headache are the classic signs of meningitis. Source still to check: NICE NG240 (2024).',
+      kind: 'guideline',
+      ...sources.niceNg240,
+      deviation:
+        'NICE strongly suspects meningitis with fever, headache, neck stiffness and altered consciousness. Mappa asks for the first three, so it is more sensitive; rash and light hurting the eyes are listed as extra signs.',
     },
   },
   {
@@ -75,7 +77,7 @@ const redFlags: RedFlag[] = [
     referralCopy: 'See a doctor today.',
     evidence: {
       kind: 'clinicalJudgment',
-      note: 'Clumsy hands, unsteady walking or symptoms in both arms or legs suggest spinal cord compression. Source still to check: Cook et al. 2010 clinical cluster for cervical myelopathy.',
+      note: 'Clumsy hands, unsteady walking or symptoms in both arms or legs suggest spinal cord compression. Checked: the Cook et al. 2010 cluster uses examination tests (Hoffmann, Babinski, gait), so it does not support these self-report questions.',
     },
   },
   {

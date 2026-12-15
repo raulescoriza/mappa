@@ -104,8 +104,10 @@ const exclusions: ExclusionQuestion[] = [
     outcomeCopy:
       'Get an in-person assessment: this needs a hands-on exam (possible stiff / frozen shoulder).',
     evidence: {
-      kind: 'clinicalJudgment',
-      note: 'Loss of passive movement, especially external rotation, suggests a frozen shoulder, which needs a different plan. Source still to check: BESS frozen shoulder guidance.',
+      kind: 'guideline',
+      ...sources.bessFrozenShoulder2015,
+      deviation:
+        'BESS diagnoses frozen shoulder by a disproportionate loss of passive external rotation on examination. Mappa asks the person whether movement stays very limited when someone else moves the arm, and refers for that examination.',
     },
   },
 ]

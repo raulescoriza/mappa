@@ -16,7 +16,7 @@ import type {
   Region,
   RedFlag,
 } from '../types'
-import { caudaEquinaEvidence, systemicEvidence } from '../sources'
+import { caudaEquinaEvidence, sources, systemicEvidence } from '../sources'
 
 const redFlags: RedFlag[] = [
   {
@@ -71,8 +71,10 @@ const redFlags: RedFlag[] = [
     referralCopy:
       'See a doctor today. Call the emergency number (112) if you are also short of breath or have chest pain.',
     evidence: {
-      kind: 'clinicalJudgment',
-      note: 'Suspected deep vein thrombosis needs same-day medical review. Source still to check: NICE NG158 (2020).',
+      kind: 'guideline',
+      ...sources.niceNg158,
+      deviation:
+        "NICE uses the Wells score and asks for an ultrasound or D-dimer result within 4 hours. Mappa asks the person's own signs (swollen, warm, painful calf) and sends to a doctor the same day.",
     },
   },
   {
