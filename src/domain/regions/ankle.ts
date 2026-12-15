@@ -74,8 +74,10 @@ const redFlags: RedFlag[] = [
     referralCopy:
       'See a doctor today. Call the emergency number (112) if you are also short of breath or have chest pain.',
     evidence: {
-      kind: 'clinicalJudgment',
-      note: 'Suspected deep vein thrombosis needs same-day medical review. Source still to check: NICE NG158 (2020).',
+      kind: 'guideline',
+      ...sources.niceNg158,
+      deviation:
+        "NICE uses the Wells score and asks for an ultrasound or D-dimer result within 4 hours. Mappa asks the person's own signs (swollen, warm, painful calf) and sends to a doctor the same day.",
     },
   },
   {
@@ -86,8 +88,10 @@ const redFlags: RedFlag[] = [
     urgency: 'urgent',
     referralCopy: 'See a doctor today.',
     evidence: {
-      kind: 'clinicalJudgment',
-      note: 'A hot, swollen joint with fever can be septic arthritis and needs same-day care. Source still to check: BSR/BOA guideline on the hot swollen joint. In diabetes a red, hot, swollen foot can also be Charcot foot. Source still to check: NICE NG19.',
+      kind: 'guideline',
+      ...sources.niceNg19,
+      deviation:
+        'NICE refers suspected acute Charcot foot (red, warm, swollen) within 1 working day, and limb-threatening infection immediately. Mappa asks for any red, hot, swollen ankle or foot and sends to a doctor the same day, which is stricter. The other regions still rest on clinical judgment for infection.',
     },
   },
   {

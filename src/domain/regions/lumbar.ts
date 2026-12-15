@@ -42,8 +42,10 @@ const redFlags: RedFlag[] = [
     urgency: 'emergency',
     referralCopy: 'Call the emergency number (112) now.',
     evidence: {
-      kind: 'clinicalJudgment',
-      note: 'Sudden severe back or tummy pain with feeling faint can be an aortic aneurysm. Source still to check: NICE NG156.',
+      kind: 'guideline',
+      ...sources.niceNg156,
+      deviation:
+        'NICE asks clinicians to think of a ruptured aneurysm with new abdominal or back pain, collapse or loss of consciousness, especially over 60, in smokers or with high blood pressure. Mappa asks for sudden severe pain together with feeling faint, sweaty or dizzy, and does not ask the risk factors.',
     },
   },
   {

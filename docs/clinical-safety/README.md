@@ -34,8 +34,11 @@ clinically validated.
 
 ## Known limits
 
-- 30 of the 69 red flags and exclusions rest on clinical judgment; for several,
-  a candidate source is named in `sources.md` but not yet checked.
+- 22 of the 69 red flags and exclusions rest on clinical judgment. For
+  infection (BSR/BOA hot swollen joint guideline) and Achilles rupture (AAOS
+  2010), a candidate source is named but its full text has not been checked.
+  For scaphoid fracture and cervical myelopathy, the candidate sources were
+  checked and do not cover self-report questions.
 - The trauma questions use only the parts of the Ottawa and Canadian C-spine
   rules that a person can answer alone. How sensitive these shortened versions
   are has not been measured.
@@ -43,3 +46,6 @@ clinically validated.
   and is used in every region.
 - Two referrals were less urgent than their source asked for (HAZ-09,
   HAZ-10). Both were raised to an urgent GP appointment on 15 December 2026.
+- The lower-back aneurysm question needs pain plus feeling faint. It does not
+  ask NICE NG156's risk factors (over 60, smoking, high blood pressure); this
+  is an accepted limit (HAZ-11).

@@ -16,7 +16,7 @@ import type {
   Region,
   RedFlag,
 } from '../types'
-import { systemicEvidence } from '../sources'
+import { sources, systemicEvidence } from '../sources'
 
 const redFlags: RedFlag[] = [
   {
@@ -31,8 +31,10 @@ const redFlags: RedFlag[] = [
     urgency: 'urgent',
     referralCopy: 'Go to A&E / urgent care today.',
     evidence: {
-      kind: 'clinicalJudgment',
-      note: 'Not being able to fully straighten the elbow after a fall suggests a fracture. Source still to check: elbow extension test (Appelboam et al., BMJ 2008).',
+      kind: 'guideline',
+      ...sources.appelboam2008,
+      deviation:
+        'The test is done by a clinician; Mappa asks the person whether they can fully straighten the elbow after the fall, and sends to A&E the same day, where the paper recommends an X-ray.',
     },
   },
   {

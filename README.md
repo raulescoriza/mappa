@@ -28,7 +28,7 @@ stored or sent.
 
 Every red flag, exclusion and engine rule records where it comes from: a
 guideline or paper that was read and checked, or an open note that it rests on
-clinical judgment. Of the 69 red flags and exclusions, 23 cite a source, 30 rest
+clinical judgment. Of the 69 red flags and exclusions, 31 cite a source, 22 rest
 on clinical judgment and 16 are scope choices for the demo.
 
 A [hazard log](docs/clinical-safety/hazard-log.md), in the structure of the NHS

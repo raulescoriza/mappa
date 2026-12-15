@@ -32,7 +32,7 @@ const redFlags: RedFlag[] = [
     referralCopy: 'Go to A&E / urgent care today.',
     evidence: {
       kind: 'clinicalJudgment',
-      note: 'A fall on an outstretched hand with pain at the base of the thumb can be a scaphoid fracture. Source still to check: NICE NG38 (non-complex fractures).',
+      note: 'A fall on an outstretched hand with pain at the base of the thumb can be a scaphoid fracture. Checked: NICE NG38 covers only imaging (MRI first) and does not define these signs.',
     },
   },
   {
